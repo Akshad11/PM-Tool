@@ -14,7 +14,6 @@ import {
   Building2,
   CheckCircle2,
   HelpCircle,
-  Sparkles,
   ShieldCheck,
   ChevronDown,
 } from 'lucide-react';
@@ -24,8 +23,8 @@ export default function EmployeeLoginPage() {
   const router = useRouter();
   const { login, isLoggedIn, currentUser, logout, tenants, activeTenant, setActiveTenant, addToast } = useUI();
 
-  const [email, setEmail] = useState('alex.rivera@acme.internal');
-  const [password, setPassword] = useState('Admin@123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
@@ -81,16 +80,6 @@ export default function EmployeeLoginPage() {
       setError(err?.message || 'Invalid email or password. Please verify your credentials.');
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const handleQuickFill = (demoEmail: string, demoTenantSlug?: string) => {
-    setEmail(demoEmail);
-    setPassword('Admin@123');
-    setError(null);
-    if (demoTenantSlug && tenants.length > 0) {
-      const found = tenants.find((t) => t.slug === demoTenantSlug);
-      if (found) setActiveTenant(found);
     }
   };
 
@@ -243,47 +232,6 @@ export default function EmployeeLoginPage() {
               </Button>
             </div>
           </form>
-
-          {/* Quick Demo Employee Profiles */}
-          <div className="mt-6 pt-5 border-t border-slate-800/80">
-            <div className="flex items-center justify-between mb-2.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <Sparkles className="w-3 h-3 text-indigo-400" />
-                Demo Employee Profiles
-              </span>
-              <span className="text-[10px] text-slate-500 font-mono">Password: Admin@123</span>
-            </div>
-
-            <div className="space-y-1.5">
-              <button
-                type="button"
-                onClick={() => handleQuickFill('alex.rivera@acme.internal', 'acme-technologies')}
-                className="w-full p-2.5 bg-slate-950/60 hover:bg-slate-800/70 border border-slate-800 rounded-lg flex items-center justify-between text-left transition-all group"
-              >
-                <div>
-                  <div className="text-xs font-semibold text-slate-200 group-hover:text-indigo-300">Alex Rivera</div>
-                  <div className="text-[10px] text-slate-400">Lead Engineer • Acme Tech</div>
-                </div>
-                <span className="text-[10px] font-mono bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded border border-indigo-800/60">
-                  Fill
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickFill('sarah.chen@acme.internal', 'acme-technologies')}
-                className="w-full p-2.5 bg-slate-950/60 hover:bg-slate-800/70 border border-slate-800 rounded-lg flex items-center justify-between text-left transition-all group"
-              >
-                <div>
-                  <div className="text-xs font-semibold text-slate-200 group-hover:text-indigo-300">Sarah Chen</div>
-                  <div className="text-[10px] text-slate-400">Product Owner • Acme Tech</div>
-                </div>
-                <span className="text-[10px] font-mono bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded border border-indigo-800/60">
-                  Fill
-                </span>
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Link to Super Admin Console */}

@@ -6,9 +6,9 @@ import { Input } from '@/components/common/Input';
 
 export const TenantAdminLogin: React.FC = () => {
   const { login, navigateTo, addToast } = useUI();
-  const [tenantSlug, setTenantSlug] = useState('acme');
-  const [email, setEmail] = useState('admin@system.com');
-  const [password, setPassword] = useState('Admin@123');
+  const [tenantSlug, setTenantSlug] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

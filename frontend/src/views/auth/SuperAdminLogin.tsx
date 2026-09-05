@@ -7,8 +7,8 @@ import { Input } from '@/components/common/Input';
 
 export const SuperAdminLogin: React.FC = () => {
   const { login } = useUI();
-  const [email, setEmail] = useState('superadmin@system.com');
-  const [password, setPassword] = useState('Admin@123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

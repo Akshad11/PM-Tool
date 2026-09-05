@@ -88,9 +88,9 @@ async function main() {
     data: { userId: superAdminUser.id, roleId: superAdminRole.id },
   });
 
-  // ─── 4. Default Seed Tenants ──────────────────────────────────────────────
-  const tenantsData = [
-    {
+  // ─── 4. Default Seed Tenant (Only 1 Initial Primary Tenant) ────────────────
+  const primaryTenant = await prisma.tenant.create({
+    data: {
       id: '00000000-0000-0000-0000-000000000001',
       name: 'Acme Technologies',
       slug: 'acme-technologies',
@@ -106,50 +106,12 @@ async function main() {
       mfaEnforced: true,
       ssoEnabled: true,
     },
-    {
-      id: '00000000-0000-0000-0000-000000000002',
-      name: 'Globex Corporation',
-      slug: 'globex-corp',
-      domain: 'globex.io',
-      plan: 'Professional',
-      status: 'ACTIVE',
-      ownerName: 'Hank Scorpio',
-      ownerEmail: 'hank@globex.io',
-      timezone: 'America/New_York (UTC-4)',
-      maxUsers: 100,
-      maxStorageGb: 200,
-      billingCycle: 'Monthly',
-      mfaEnforced: true,
-      ssoEnabled: false,
-    },
-    {
-      id: '00000000-0000-0000-0000-000000000003',
-      name: 'Vertex Labs',
-      slug: 'vertex-labs',
-      domain: 'vertexlabs.co',
-      plan: 'Professional',
-      status: 'ACTIVE',
-      ownerName: 'Liam Zhao',
-      ownerEmail: 'liam@vertexlabs.co',
-      timezone: 'Asia/Singapore (UTC+8)',
-      maxUsers: 100,
-      maxStorageGb: 200,
-      billingCycle: 'Annual',
-      mfaEnforced: true,
-      ssoEnabled: true,
-    },
-  ];
-
-  for (const tData of tenantsData) {
-    await prisma.tenant.create({
-      data: tData,
-    });
-  }
+  });
 
   // ─── 5. Initial Super Admin Audit Entry ────────────────────────────────────
   await prisma.auditLog.create({
     data: {
-      tenantId: tenantsData[0].id,
+      tenantId: primaryTenant.id,
       userId: superAdminUser.id,
       action: 'Initialized Platform Seed',
       resource: 'Platform Engine',
@@ -160,9 +122,10 @@ async function main() {
 
   console.log('\n✅ Clean database seeding completed successfully.');
   console.log('─────────────────────────────────────────────────────────────');
-  console.log('  Only Super Admin Account Seeded:');
+  console.log('  Seeded Credentials & Tenant Details:');
   console.log('  Super Admin  →  superadmin@system.com  /  Admin@123');
-  console.log('  No dummy/mock users, projects, issues, or teams seeded.');
+  console.log('  Primary Tenant → Acme Technologies (acme-technologies)');
+  console.log('  No dummy/demo tenants or users seeded.');
   console.log('─────────────────────────────────────────────────────────────\n');
 }
 

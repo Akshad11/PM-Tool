@@ -5,7 +5,7 @@ setlocal enabledelayedexpansion
 cd /d "%~dp0.."
 
 echo ==============================================================================
-echo   PM-TOOL: PULL UPDATES & RECREATE CONTAINERS
+echo   PM-TOOL: PULL UPDATES AND RECREATE CONTAINERS
 echo ==============================================================================
 echo Working Directory: %CD%
 echo.

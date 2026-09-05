@@ -5,7 +5,7 @@ setlocal enabledelayedexpansion
 cd /d "%~dp0.."
 
 echo ==============================================================================
-echo   PM-TOOL: FULL DOCKER DEPLOYMENT WITH PRISMA SYNC & SEED
+echo   PM-TOOL: FULL DOCKER DEPLOYMENT WITH PRISMA SYNC AND SEED
 echo ==============================================================================
 echo Working Directory: %CD%
 echo.

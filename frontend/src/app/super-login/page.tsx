@@ -14,7 +14,6 @@ import {
   Shield,
   Activity,
   CheckCircle2,
-  Terminal,
   Server,
   Zap,
 } from 'lucide-react';
@@ -24,8 +23,8 @@ export default function SuperAdminLoginPage() {
   const router = useRouter();
   const { login, isLoggedIn, authRole, currentUser, logout } = useUI();
 
-  const [email, setEmail] = useState('superadmin@system.com');
-  const [password, setPassword] = useState('Admin@123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,12 +83,6 @@ export default function SuperAdminLoginPage() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleFillCredentials = () => {
-    setEmail('superadmin@system.com');
-    setPassword('Admin@123');
-    setError(null);
   };
 
   return (
@@ -208,30 +201,6 @@ export default function SuperAdminLoginPage() {
               </Button>
             </div>
           </form>
-
-          {/* Seed Credentials Quick Fill */}
-          <div className="mt-6 pt-5 border-t border-slate-800/80">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-2.5">
-              <Terminal className="w-3 h-3 text-amber-400" />
-              Seeded Super Admin Credentials
-            </div>
-
-            <button
-              type="button"
-              onClick={handleFillCredentials}
-              className="w-full p-2.5 bg-slate-950/70 hover:bg-slate-800/80 border border-amber-500/20 hover:border-amber-500/40 rounded-lg flex items-center justify-between text-left transition-all group"
-            >
-              <div>
-                <div className="text-xs font-semibold text-amber-400 group-hover:text-amber-300">
-                  superadmin@system.com
-                </div>
-                <div className="text-[10px] text-slate-400 font-mono">Password: Admin@123</div>
-              </div>
-              <span className="text-[10px] font-mono bg-amber-500/10 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded">
-                Auto-Fill
-              </span>
-            </button>
-          </div>
         </div>
 
         {/* Link back to Employee Login */}
