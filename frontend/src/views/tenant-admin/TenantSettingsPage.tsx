@@ -1,0 +1,155 @@
+import React, { useState } from 'react';
+import { useUI } from '@/context/UIContext';
+import { SettingsLayout, SettingsSection } from '@/components/common/SettingsLayout';
+import { Button } from '@/components/common/Button';
+import { Input } from '@/components/common/Input';
+import { Select } from '@/components/common/Select';
+import { Building2, Save, Trash2, Globe, ShieldCheck } from 'lucide-react';
+
+export const TenantSettingsPage: React.FC = () => {
+  const { activeTenant, updateTenant, deleteTenant, showConfirmation, navigateTo } = useUI();
+
+  const [name, setName] = useState(activeTenant.name);
+  const [domain, setDomain] = useState(activeTenant.domain);
+  const [timezone, setTimezone] = useState(activeTenant.timezone);
+  const [billingCycle, setBillingCycle] = useState(activeTenant.billingCycle || 'Annual');
+  const [mfaEnforced, setMfaEnforced] = useState(activeTenant.mfaEnforced ?? false);
+  const [ssoEnabled, setSsoEnabled] = useState(activeTenant.ssoEnabled ?? false);
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateTenant(activeTenant.id, {
+      name,
+      domain,
+      timezone,
+      billingCycle: billingCycle as any,
+      mfaEnforced,
+      ssoEnabled,
+    });
+  };
+
+  const handleDeleteWorkspace = () => {
+    showConfirmation({
+      title: `Delete Workspace "${activeTenant.name}"?`,
+      description: `This action will permanently delete all projects, issues, sprints, and user associations. This cannot be undone.`,
+      confirmLabel: 'Delete Workspace',
+      variant: 'danger',
+      onConfirm: () => {
+        deleteTenant(activeTenant.id);
+        navigateTo('login');
+      },
+    });
+  };
+
+  return (
+    <SettingsLayout title="Tenant & Workspace Settings" description="Configure workspace parameters, security policies, and custom domains."
+    >
+      <form onSubmit={handleSave} className="space-y-6">
+        <SettingsSection
+          title="General Workspace Profile"
+          description="Basic information visible to all organization members."
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Input
+              label="Organization Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+            <Input
+              label="Custom Domain"
+              value={domain}
+              onChange={(e) => setDomain(e.target.value)}
+              required
+            />
+          </div>
+
+          <Select
+            label="Default Organization Timezone"
+            value={timezone}
+            onChange={(e) => setTimezone(e.target.value)}
+            options={[
+              { value: 'America/Los_Angeles (UTC-7)', label: 'Pacific Time (UTC-7)' },
+              { value: 'America/New_York (UTC-4)', label: 'Eastern Time (UTC-4)' },
+              { value: 'Europe/London (UTC+1)', label: 'London / GMT (UTC+1)' },
+              { value: 'Asia/Singapore (UTC+8)', label: 'Singapore / Asia (UTC+8)' },
+            ]}
+          />
+
+          <div className="flex justify-end pt-2">
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              leftIcon={<Save className="w-3.5 h-3.5" />}
+            >
+              Save Organization Settings
+            </Button>
+          </div>
+        </SettingsSection>
+
+        {/* Security & Authentication Policies */}
+        <SettingsSection
+          title="Security & Access Policies"
+          description="Enforce multi-factor authentication and single sign-on."
+        >
+          <div className="space-y-3">
+            <label className="flex items-start gap-3 p-3 bg-zinc-50 border border-zinc-200/80 rounded-[5px] cursor-pointer hover:bg-zinc-100/50">
+              <input
+                type="checkbox"
+                checked={mfaEnforced}
+                onChange={(e) => setMfaEnforced(e.target.checked)}
+                className="mt-0.5 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-500"
+              />
+              <div>
+                <div className="font-semibold text-xs text-zinc-900">Enforce Multi-Factor Authentication (MFA)</div>
+                <div className="text-zinc-500 text-[11px] mt-0.5">
+                  Require all workspace members to configure TOTP authenticator apps before accessing resources.
+                </div>
+              </div>
+            </label>
+
+            <label className="flex items-start gap-3 p-3 bg-zinc-50 border border-zinc-200/80 rounded-[5px] cursor-pointer hover:bg-zinc-100/50">
+              <input
+                type="checkbox"
+                checked={ssoEnabled}
+                onChange={(e) => setSsoEnabled(e.target.checked)}
+                className="mt-0.5 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-500"
+              />
+              <div>
+                <div className="font-semibold text-xs text-zinc-900">SAML 2.0 / Okta Single Sign-On (SSO)</div>
+                <div className="text-zinc-500 text-[11px] mt-0.5">
+                  Route organization logins through your central identity provider.
+                </div>
+              </div>
+            </label>
+          </div>
+        </SettingsSection>
+
+        {/* Danger Zone */}
+        <SettingsSection
+          title="Danger Zone"
+          description="Irreversible actions regarding this tenant organization."
+        >
+          <div className="p-4 bg-red-50/50 border border-red-200 rounded-[5px] flex items-center justify-between gap-4">
+            <div>
+              <div className="font-semibold text-red-900">Delete this Workspace</div>
+              <div className="text-red-700 text-[11px] mt-0.5">
+                Permanently destroys all project data, sprints, and membership records.
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={handleDeleteWorkspace}
+              leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+            >
+              Delete Workspace
+            </Button>
+          </div>
+        </SettingsSection>
+      </form>
+    </SettingsLayout>
+  );
+};
