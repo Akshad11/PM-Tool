@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useUI } from '@/context/UIContext';
-import { Crown, Mail, Lock, ArrowRight, KeyRound } from 'lucide-react';
+import { Crown, Mail, Lock, KeyRound } from 'lucide-react';
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
 
 export const SuperAdminLogin: React.FC = () => {
-  const { login, navigateTo, addToast } = useUI();
+  const { login } = useUI();
   const [email, setEmail] = useState('superadmin@system.com');
   const [password, setPassword] = useState('Admin@123');
   const [isLoading, setIsLoading] = useState(false);
@@ -72,6 +73,18 @@ export const SuperAdminLogin: React.FC = () => {
               Enter Platform Console
             </Button>
           </form>
+
+          <div className="mt-6 pt-5 border-t border-slate-800 text-center">
+            <p className="text-xs text-slate-400">
+              Employee or workspace member?{' '}
+              <Link
+                href="/login"
+                className="font-semibold text-indigo-400 hover:text-indigo-300 underline underline-offset-4 transition-colors"
+              >
+                Go to Employee Login →
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

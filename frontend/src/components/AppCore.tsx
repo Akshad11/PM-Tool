@@ -277,9 +277,5 @@ const AppCore: React.FC = () => {
 };
 
 export const MockApp: React.FC = () => {
-  return (
-    <UIProvider>
-      <AppCore />
-    </UIProvider>
-  );
+  return <AppCore />;
 };
