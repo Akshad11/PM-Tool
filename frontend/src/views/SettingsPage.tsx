@@ -29,8 +29,8 @@ export const SettingsPage: React.FC = () => {
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input label="Full Name" defaultValue={currentUser?.name || 'Rahul Mehta'} />
-            <Input label="Email Address" defaultValue={currentUser?.email || 'rahul.mehta@pulsepm.cloud'} disabled />
+            <Input label="Full Name" defaultValue={currentUser?.name || 'Root Super Admin'} />
+            <Input label="Email Address" defaultValue={currentUser?.email || 'superadmin@system.com'} disabled />
           </div>
 
           <div className="pt-4 border-t border-slate-800 flex justify-end">

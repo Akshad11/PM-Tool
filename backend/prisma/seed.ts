@@ -26,19 +26,50 @@ async function main() {
   await prisma.permission.deleteMany();
   await prisma.tenant.deleteMany();
 
-  // ─── 1. Platform Permissions ──────────────────────────────────────────────
+  // ─── 1. Platform & Tenant Permissions ─────────────────────────────────────
   const permissionsData = [
+    // Tasks & Sub-tasks
+    { name: 'View Issues & Sub-tasks', code: 'issue.view', description: 'Can view work items, tickets, and task hierarchy' },
+    { name: 'Create Work Items', code: 'issue.create', description: 'Can create stories, bugs, epics, and tasks' },
+    { name: 'Update Issues', code: 'issue.update', description: 'Can edit descriptions, story points, and transition issue states' },
+    { name: 'Edit Assigned Tasks', code: 'issue.edit_own', description: 'Can update details of tasks assigned to self' },
+    { name: 'Edit All Tasks', code: 'issue.edit_all', description: 'Can edit any task across the project' },
+    { name: 'Assign & Reassign', code: 'issue.assign', description: 'Can assign tasks and sub-tasks to members' },
+    { name: 'Delete Work Items', code: 'issue.delete', description: 'Can delete tasks, stories, and child work items' },
+    { name: 'Manage Sub-tasks', code: 'subtask.manage', description: 'Can create, update, and decompose Azure DevOps sub-tasks' },
+    
+    // Sprints & Boards
+    { name: 'View Sprints & Boards', code: 'sprint.view', description: 'Can view active sprint board, backlog, and velocity' },
+    { name: 'Manage Sprints', code: 'sprint.manage', description: 'Can start, complete, and plan sprint iterations' },
+    { name: 'Reorder Board Columns', code: 'board.reorder', description: 'Can move work items across board swimlanes and rank backlogs' },
+    
+    // Projects
+    { name: 'View Projects', code: 'project.view', description: 'Can view project roadmap, boards, and overview' },
+    { name: 'Create Projects', code: 'project.create', description: 'Can provision new team project workspaces and keys' },
+    { name: 'Edit Project Settings', code: 'project.update', description: 'Can update project properties, leads, and configurations' },
+    { name: 'Manage Projects', code: 'project.manage', description: 'Create, update, and administer projects' },
+    { name: 'Delete & Archive Projects', code: 'project.delete', description: 'Can archive or remove project spaces' },
+    
+    // Teams & Collaboration
+    { name: 'View Team Members', code: 'team.view', description: 'Can view team directory and member workload' },
+    { name: 'Post Comments & Worklogs', code: 'comments.create', description: 'Can post comments and update discussion threads' },
+    { name: 'Upload Attachments', code: 'attachments.upload', description: 'Can attach documents and artifacts to tasks' },
+    
+    // Identity & Access Management
+    { name: 'View Members', code: 'user.view', description: 'Can view tenant members and profile listings' },
+    { name: 'Manage Users & Invitations', code: 'user.manage', description: 'Can invite members, deactivate accounts, and manage users' },
+    { name: 'View Tenant Roles', code: 'role.view', description: 'Can inspect role definitions and permission scopes' },
+    { name: 'Manage Roles & Permissions', code: 'role.manage', description: 'Can create and configure custom tenant roles and permissions' },
+    
+    // Tenant & Platform Operations
     { name: 'View Tenants', code: 'tenant.view', description: 'View tenant workspace details' },
     { name: 'Create Tenant', code: 'tenant.create', description: 'Provision new tenant nodes' },
-    { name: 'Update Tenant', code: 'tenant.update', description: 'Modify tenant parameters' },
+    { name: 'Tenant Settings', code: 'tenant.update', description: 'Can update organization timezone, vanity settings, and policies' },
     { name: 'Delete Tenant', code: 'tenant.delete', description: 'Delete tenant nodes' },
-    { name: 'Manage Roles', code: 'role.manage', description: 'Manage roles and permission maps' },
-    { name: 'Manage Users', code: 'user.manage', description: 'Manage user access and invitations' },
-    { name: 'Manage Projects', code: 'project.manage', description: 'Create and update projects' },
-    { name: 'Manage Issues', code: 'issue.manage', description: 'Create, update, and reorder issues' },
-    { name: 'Manage Sprints', code: 'sprint.manage', description: 'Manage sprint lifecycle' },
-    { name: 'Export Audit Logs', code: 'audit.export', description: 'Export audit logs' },
-    { name: 'Update Settings', code: 'settings.update', description: 'Modify platform/tenant settings' },
+    { name: 'Manage Billing & Invoices', code: 'tenant.billing', description: 'Can manage subscriptions, payment methods, and invoices' },
+    { name: 'View Audit Logs', code: 'audit.view', description: 'Can view workspace security audit history' },
+    { name: 'Export Audit Logs', code: 'audit.export', description: 'Export workspace audit log ledgers to CSV/JSON' },
+    { name: 'Platform/Tenant Settings', code: 'settings.update', description: 'Can update workspace integrations and default settings' },
   ];
 
   const permissionsList = [];
@@ -73,10 +104,10 @@ async function main() {
     data: {
       tenantId: null,
       email: 'superadmin@system.com',
-      name: 'Rahul Mehta',
+      name: 'Root Super Admin',
       jobTitle: 'Super Admin',
       department: 'Platform Ops',
-      initials: 'RM',
+      initials: 'SA',
       passwordHash: superAdminHash,
       status: 'ACTIVE',
       isActive: true,
@@ -108,7 +139,44 @@ async function main() {
     },
   });
 
-  // ─── 5. Initial Super Admin Audit Entry ────────────────────────────────────
+  // ─── 5. Seed Tenant Administrator User (with tenantId set) ────────────────
+  const acmeAdminRole = await prisma.role.create({
+    data: {
+      tenantId: primaryTenant.id,
+      name: 'Tenant Administrator',
+      code: `admin_${primaryTenant.id.replace(/-/g, '_')}`,
+      description: 'Full administrative access for Acme Technologies',
+      isSystem: true,
+    },
+  });
+
+  for (const perm of permissionsList) {
+    await prisma.rolePermission.create({
+      data: { roleId: acmeAdminRole.id, permissionId: perm.id },
+    });
+  }
+
+  const acmeAdminHash = await bcrypt.hash('Admin@123', 10);
+  const acmeAdminUser = await prisma.user.create({
+    data: {
+      tenantId: primaryTenant.id,
+      email: 'sarah.chen@acme.internal',
+      name: 'Sarah Chen',
+      jobTitle: 'Tenant Administrator',
+      department: 'Executive Operations',
+      initials: 'SC',
+      passwordHash: acmeAdminHash,
+      status: 'ACTIVE',
+      isActive: true,
+      lastActivity: 'Just now',
+    },
+  });
+
+  await prisma.userRole.create({
+    data: { userId: acmeAdminUser.id, roleId: acmeAdminRole.id },
+  });
+
+  // ─── 6. Initial Super Admin Audit Entry ────────────────────────────────────
   await prisma.auditLog.create({
     data: {
       tenantId: primaryTenant.id,
@@ -123,9 +191,9 @@ async function main() {
   console.log('\n✅ Clean database seeding completed successfully.');
   console.log('─────────────────────────────────────────────────────────────');
   console.log('  Seeded Credentials & Tenant Details:');
-  console.log('  Super Admin  →  superadmin@system.com  /  Admin@123');
+  console.log('  Super Admin   → superadmin@system.com  /  Admin@123');
+  console.log('  Tenant Admin  → sarah.chen@acme.internal / Admin@123 (Tenant ID: ' + primaryTenant.id + ')');
   console.log('  Primary Tenant → Acme Technologies (acme-technologies)');
-  console.log('  No dummy/demo tenants or users seeded.');
   console.log('─────────────────────────────────────────────────────────────\n');
 }
 

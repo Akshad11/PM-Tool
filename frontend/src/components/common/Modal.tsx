@@ -54,19 +54,19 @@ export const Modal: React.FC<ModalProps> = ({
 
       {/* Modal Dialog */}
       <div
-        className={`relative w-full ${sizeStyles} bg-white rounded-[8px] border border-zinc-200 shadow-xl overflow-hidden z-10 flex flex-col max-h-[90vh] animate-in zoom-in-95 fade-in duration-150`}
+        className={`relative w-full ${sizeStyles} bg-white dark:bg-slate-900 rounded-[8px] border border-zinc-200 dark:border-slate-800 shadow-xl overflow-hidden z-10 flex flex-col max-h-[90vh] animate-in zoom-in-95 fade-in duration-150`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
       >
         {/* Header */}
-        <div className="flex items-start justify-between px-5 py-3.5 border-b border-zinc-100 bg-white">
+        <div className="flex items-start justify-between px-5 py-3.5 border-b border-zinc-100 dark:border-slate-800 bg-white dark:bg-slate-900">
           <div>
-            <h3 id="modal-title" className="text-sm font-semibold text-zinc-900 leading-tight">
+            <h3 id="modal-title" className="text-sm font-semibold text-zinc-900 dark:text-white leading-tight">
               {title}
             </h3>
             {description && (
-              <p className="text-xs text-zinc-500 mt-0.5 leading-normal">{description}</p>
+              <p className="text-xs text-zinc-500 dark:text-slate-400 mt-0.5 leading-normal">{description}</p>
             )}
           </div>
           <Button
@@ -74,18 +74,18 @@ export const Modal: React.FC<ModalProps> = ({
             size="icon-sm"
             onClick={onClose}
             aria-label="Close dialog"
-            className="text-zinc-400 hover:text-zinc-700 -mr-1"
+            className="text-zinc-400 hover:text-zinc-700 dark:text-slate-400 dark:hover:text-slate-200 -mr-1"
           >
             <X className="w-4 h-4" />
           </Button>
         </div>
 
         {/* Content */}
-        <div className="p-5 overflow-y-auto text-xs text-zinc-700 flex-1">{children}</div>
+        <div className="p-5 overflow-y-auto text-xs text-zinc-700 dark:text-slate-300 flex-1">{children}</div>
 
         {/* Footer */}
         {footer && (
-          <div className="px-5 py-3 border-t border-zinc-100 bg-zinc-50/70 flex items-center justify-end gap-2">
+          <div className="px-5 py-3 border-t border-zinc-100 dark:border-slate-800 bg-zinc-50/70 dark:bg-slate-850/80 flex items-center justify-end gap-2">
             {footer}
           </div>
         )}

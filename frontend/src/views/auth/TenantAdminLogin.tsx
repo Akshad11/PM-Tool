@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useUI } from '@/context/UIContext';
 import { Shield, Mail, Lock, ArrowRight, Building } from 'lucide-react';
 import { Button } from '@/components/common/Button';
@@ -6,7 +7,6 @@ import { Input } from '@/components/common/Input';
 
 export const TenantAdminLogin: React.FC = () => {
   const { login, navigateTo, addToast } = useUI();
-  const [tenantSlug, setTenantSlug] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -17,7 +17,7 @@ export const TenantAdminLogin: React.FC = () => {
     setIsLoading(true);
     setError(null);
     try {
-      await login(email, password);
+      await login(email.trim(), password, 'TENANT_ADMIN');
     } catch (err: any) {
       setError(err?.message || 'Invalid administrator credentials');
     } finally {
@@ -26,7 +26,16 @@ export const TenantAdminLogin: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-950 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 border-t border-slate-800">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md mb-6">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors"
+        >
+          <span>← Back to Overview</span>
+        </Link>
+      </div>
+
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <div className="w-12 h-12 bg-emerald-600 rounded-xl flex items-center justify-center mx-auto mb-4 text-white shadow-lg shadow-emerald-600/30">
           <Shield className="w-7 h-7" />
@@ -44,14 +53,6 @@ export const TenantAdminLogin: React.FC = () => {
           )}
 
           <form className="space-y-5" onSubmit={handleSubmit}>
-            <Input
-              label="Organization Handle / Slug"
-              value={tenantSlug}
-              onChange={(e) => setTenantSlug(e.target.value)}
-              placeholder="acme"
-              leftIcon={<Building className="w-4 h-4 text-slate-500" />}
-              required
-            />
             <Input
               label="Admin Email"
               type="email"
@@ -81,6 +82,27 @@ export const TenantAdminLogin: React.FC = () => {
               Access Tenant Dashboard
             </Button>
           </form>
+
+          <div className="mt-6 pt-5 border-t border-slate-800 text-center space-y-2">
+            <p className="text-xs text-slate-400">
+              Regular team member or employee?{' '}
+              <Link
+                href="/login"
+                className="font-semibold text-indigo-400 hover:text-indigo-300 underline underline-offset-4 transition-colors"
+              >
+                Go to Employee Login →
+              </Link>
+            </p>
+            <p className="text-xs text-slate-400">
+              Platform Super Admin?{' '}
+              <Link
+                href="/super-admin"
+                className="font-semibold text-amber-400 hover:text-amber-300 underline underline-offset-4 transition-colors"
+              >
+                Super Admin Console →
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

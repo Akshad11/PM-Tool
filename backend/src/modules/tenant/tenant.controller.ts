@@ -23,6 +23,11 @@ export class TenantController {
     return this.tenantService.getDashboardMetrics(tenantId);
   }
 
+  @Get('permissions')
+  async getPermissions() {
+    return this.tenantService.getPermissions();
+  }
+
   // Users
   @Get('users')
   async getUsers(@CurrentUser() user: any) {

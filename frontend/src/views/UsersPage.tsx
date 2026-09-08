@@ -7,16 +7,27 @@ import { UserAvatar } from '@/components/common/UserAvatar';
 import { RoleBadge } from '@/components/common/RoleBadge';
 
 export const UsersPage: React.FC = () => {
-  const { users, setIsInviteUserOpen } = useUI();
+  const { users, setIsCreateUserOpen, setIsInviteUserOpen } = useUI();
 
   return (
     <div className="space-y-6">
       <PageHeader title="Members Directory"
         subtitle="View workspace members, roles, and status."
         actions={
-          <Button variant="primary" leftIcon={<UserPlus className="w-4 h-4" />} onClick={() => setIsInviteUserOpen(true)}>
-            Invite Member
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setIsInviteUserOpen(true)}>
+              Invite Member
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<UserPlus className="w-4 h-4" />}
+              onClick={() => setIsCreateUserOpen(true)}
+              className="bg-blue-600 hover:bg-blue-500 text-white font-medium"
+            >
+              Add Employee
+            </Button>
+          </div>
         }
       />
 

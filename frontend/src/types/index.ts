@@ -19,6 +19,8 @@ export interface User {
   initials: string;
   createdAt?: string;
   title?: string;
+  tenantId?: string | null;
+  authRole?: AuthRole;
 }
 
 export interface PlatformUser {
@@ -52,10 +54,20 @@ export interface Epic {
   status: IssueStatus;
 }
 
+export type SubtaskStatus = 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE' | 'BLOCKED';
+
+export type SubtaskActivityType = 'Development' | 'Design' | 'Testing' | 'DevOps' | 'Documentation';
+
 export interface Subtask {
   id: string;
   title: string;
   completed: boolean;
+  status?: SubtaskStatus;
+  activityType?: SubtaskActivityType | string;
+  estimatedHours?: number;
+  remainingHours?: number;
+  assigneeId?: string | null;
+  order?: number;
 }
 
 export interface Comment {
@@ -207,6 +219,41 @@ export interface RoleDef {
   permissions: RolePermission[];
 }
 
+export interface TenantAdminUser {
+  id: string;
+  tenantId: string;
+  tenantName: string;
+  tenantSlug: string;
+  tenantStatus: string;
+  name: string;
+  email: string;
+  role: string;
+  status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
+  isActive: boolean;
+  lastLoginAt?: string | null;
+  createdAt: string;
+  permissions: string[];
+}
+
+export interface PlatformPermissionDef {
+  code: string;
+  module: string;
+  action: string;
+  name: string;
+  description: string;
+}
+
+export interface GlobalSeedRole {
+  id: string;
+  name: string;
+  displayName: string;
+  description: string;
+  isSystem: boolean;
+  tenantId: string | null;
+  permissions: string[];
+  userCount?: number;
+}
+
 export type PageId =
   // User pages
   | 'dashboard'
@@ -233,13 +280,18 @@ export type PageId =
   | 'super-admin-tenants'
   | 'super-admin-tenant-detail'
   | 'super-admin-users'
+  | 'super-admin-admin-users'
+  | 'super-admin-roles-permissions'
   | 'super-admin-audit-logs'
   | 'super-admin-settings'
   // Legacy alias
   | 'super-admin'
   | 'users'
+  | 'tenants'
   | 'roles'
   | 'settings'
+  // Public pages
+  | 'landing'
   // Auth pages
   | 'login'
   | 'tenant-admin-login'

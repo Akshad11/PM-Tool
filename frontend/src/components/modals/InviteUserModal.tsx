@@ -27,23 +27,23 @@ export const InviteUserModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-      <div className="w-full max-w-md bg-white border border-zinc-200 rounded-[8px] shadow-2xl p-4 sm:p-5 space-y-4 animate-in fade-in zoom-in-98 duration-150 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-[8px] shadow-2xl p-4 sm:p-5 space-y-4 animate-in fade-in zoom-in-98 duration-150 max-h-[90vh] overflow-y-auto">
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+        <div className="flex items-center justify-between border-b border-zinc-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded bg-blue-50 text-blue-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-300 flex items-center justify-center">
               <UserPlus className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-zinc-900">Invite Members to Workspace</h2>
-              <p className="text-[11px] text-zinc-500">Send invitations to join your organization</p>
+              <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Invite Members to Workspace</h2>
+              <p className="text-[11px] text-zinc-500 dark:text-slate-400">Send invitations to join your organization</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setIsInviteUserOpen(false)}
-            className="text-zinc-400 hover:text-zinc-700 cursor-pointer"
+            className="text-zinc-400 hover:text-zinc-700 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -52,7 +52,7 @@ export const InviteUserModal: React.FC = () => {
         {/* Modal Form */}
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block text-zinc-700 font-semibold mb-1">
+            <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-1">
               Email Addresses (one per line or comma-separated)
             </label>
             <textarea
@@ -61,20 +61,20 @@ export const InviteUserModal: React.FC = () => {
               onChange={(e) => setEmailsText(e.target.value)}
               required
               placeholder="developer@acme.corp, designer@acme.corp"
-              className="w-full px-3 py-2 bg-zinc-50 border border-zinc-300 rounded-[5px] text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 resize-none font-mono text-xs"
+              className="w-full px-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-300 dark:border-slate-700 rounded-[5px] text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-slate-500 focus:outline-none focus:border-zinc-900 dark:focus:border-purple-500 resize-none font-mono text-xs"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-zinc-700 font-semibold mb-1">Assigned Role</label>
+              <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-1">Assigned Role</label>
               <select
                 value={selectedRole}
                 onChange={(e) => setSelectedRole(e.target.value)}
-                className="w-full px-2.5 py-1.5 bg-zinc-50 border border-zinc-300 rounded-[5px] text-zinc-900 font-medium focus:outline-none focus:border-zinc-900 cursor-pointer"
+                className="w-full px-2.5 py-1.5 bg-zinc-50 dark:bg-slate-800 border border-zinc-300 dark:border-slate-700 rounded-[5px] text-zinc-900 dark:text-white font-medium focus:outline-none focus:border-zinc-900 dark:focus:border-purple-500 cursor-pointer"
               >
                 {roles.map((r) => (
-                  <option key={r.id} value={r.name}>
+                  <option key={r.id} value={r.name} className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-white">
                     {r.name}
                   </option>
                 ))}
@@ -82,14 +82,14 @@ export const InviteUserModal: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-zinc-700 font-semibold mb-1">Assigned Team</label>
+              <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-1">Assigned Team</label>
               <select
                 value={selectedTeamId}
                 onChange={(e) => setSelectedTeamId(e.target.value)}
-                className="w-full px-2.5 py-1.5 bg-zinc-50 border border-zinc-300 rounded-[5px] text-zinc-900 font-medium focus:outline-none focus:border-zinc-900 cursor-pointer"
+                className="w-full px-2.5 py-1.5 bg-zinc-50 dark:bg-slate-800 border border-zinc-300 dark:border-slate-700 rounded-[5px] text-zinc-900 dark:text-white font-medium focus:outline-none focus:border-zinc-900 dark:focus:border-purple-500 cursor-pointer"
               >
                 {teams.map((t) => (
-                  <option key={t.id} value={t.id}>
+                  <option key={t.id} value={t.id} className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-white">
                     {t.name}
                   </option>
                 ))}
@@ -97,7 +97,7 @@ export const InviteUserModal: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-100">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-100 dark:border-slate-800">
             <Button
               type="button"
               variant="secondary"

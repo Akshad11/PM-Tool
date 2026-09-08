@@ -55,28 +55,28 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         break;
     }
 
-    // Color/Variant styles - restrained, professional Light Mode palette
+    // Color/Variant styles - restrained, professional Light & Dark Mode palette
     let variantStyles = '';
     switch (variant) {
       case 'primary':
         variantStyles =
-          'bg-zinc-900 text-white hover:bg-zinc-800 active:bg-black shadow-xs border border-zinc-900';
+          'bg-zinc-900 text-white hover:bg-zinc-800 active:bg-black shadow-xs border border-zinc-900 dark:bg-purple-600 dark:hover:bg-purple-500 dark:border-purple-600 dark:text-white';
         break;
       case 'secondary':
         variantStyles =
-          'bg-white text-zinc-800 border border-zinc-200 hover:bg-zinc-50 hover:border-zinc-300 active:bg-zinc-100 shadow-2xs';
+          'bg-white text-zinc-800 border border-zinc-200 hover:bg-zinc-50 hover:border-zinc-300 active:bg-zinc-100 shadow-2xs dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700 dark:hover:bg-slate-750 dark:hover:border-slate-600';
         break;
       case 'outline':
         variantStyles =
-          'bg-transparent text-zinc-700 border border-zinc-200 hover:bg-zinc-50 hover:border-zinc-300 active:bg-zinc-100';
+          'bg-transparent text-zinc-700 border border-zinc-200 hover:bg-zinc-50 hover:border-zinc-300 active:bg-zinc-100 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-800 dark:hover:border-slate-600';
         break;
       case 'ghost':
         variantStyles =
-          'bg-transparent text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/80 active:bg-zinc-200/70 border border-transparent';
+          'bg-transparent text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/80 active:bg-zinc-200/70 border border-transparent dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/70';
         break;
       case 'destructive':
         variantStyles =
-          'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 active:bg-red-200/80 focus:ring-red-300';
+          'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 active:bg-red-200/80 focus:ring-red-300 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900/60 dark:hover:bg-red-900/40';
         break;
     }
 

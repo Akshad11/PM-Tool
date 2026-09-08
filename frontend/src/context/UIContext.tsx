@@ -20,8 +20,22 @@ import {
   PlatformUser,
   PlatformAuditLog,
   RolePermission,
+  Subtask,
+  TenantAdminUser,
+  GlobalSeedRole,
+  PlatformPermissionDef,
 } from '@/types';
-import { api, setAuthToken, setHeaderTenantId, getAuthToken } from '@/api/client';
+import {
+  api,
+  setAuthToken,
+  setRefreshToken,
+  setHeaderTenantId,
+  getAuthToken,
+  getRefreshToken,
+  clearAuthTokens,
+  onAuthExpired,
+  refreshTokens,
+} from '@/api/client';
 
 export interface Toast {
   id: string;
@@ -48,7 +62,7 @@ interface UIContextType {
   setAuthRole: (role: AuthRole) => void;
   isLoggedIn: boolean;
   setIsLoggedIn: (loggedIn: boolean) => void;
-  login: (email: string, pass: string) => Promise<boolean>;
+  login: (email: string, pass: string, portal?: AuthRole, tenantId?: string, tenantSlug?: string) => Promise<boolean>;
   loginAs: (role: AuthRole, tenantId?: string) => Promise<void>;
   logout: () => void;
 
@@ -63,7 +77,7 @@ interface UIContextType {
   suspendTenant: (id: string) => Promise<void>;
   activateTenant: (id: string) => Promise<void>;
   deleteTenant: (id: string) => Promise<void>;
-  provisionTenantAdmin: (tenantId: string, data: { email: string; name?: string; password?: string; jobTitle?: string }) => Promise<any>;
+  provisionTenantAdmin: (tenantId: string, data: { email: string; name?: string; password?: string; jobTitle?: string; tenantId?: string }) => Promise<any>;
   impersonateTenantAdmin: (tenantId: string) => Promise<void>;
   exitImpersonation: () => Promise<void>;
   isImpersonating: boolean;
@@ -78,6 +92,20 @@ interface UIContextType {
   platformAuditLogs: PlatformAuditLog[];
   createPlatformUser: (data: Partial<PlatformUser>) => Promise<void>;
   addPlatformAuditLog: (action: string, resource: string, details?: string, status?: 'Success' | 'Failure' | 'Warning') => void;
+
+  // Super Admin: Tenant Admin Users & Seed Roles
+  tenantAdmins: TenantAdminUser[];
+  seedRoles: GlobalSeedRole[];
+  platformPermissions: PlatformPermissionDef[];
+  fetchTenantAdmins: () => Promise<TenantAdminUser[]>;
+  updateTenantAdminStatus: (userId: string, status: 'ACTIVE' | 'INACTIVE') => Promise<void>;
+  updateTenantAdminPermissions: (userId: string, permissions: string[]) => Promise<void>;
+  resetTenantAdminPassword: (userId: string, newPassword?: string) => Promise<{ temporaryPassword?: string; message: string }>;
+  createTenantAdmin: (data: { tenantId: string; email: string; name: string; jobTitle?: string; password?: string }) => Promise<any>;
+  fetchSeedRolesAndPermissions: () => Promise<{ roles: GlobalSeedRole[]; permissions: PlatformPermissionDef[] }>;
+  updateSeedRole: (roleId: string, data: { name?: string; description?: string; permissions?: string[] }) => Promise<void>;
+  createSeedRole: (data: { name: string; description: string; permissions: string[] }) => Promise<void>;
+  syncSeedRolesToTenant: (tenantId: string) => Promise<{ count: number }>;
 
   // Workspace & Navigation
   workspaces: Workspace[];
@@ -99,7 +127,21 @@ interface UIContextType {
   setCurrentUser: (user: User) => void;
   users: User[];
   teams: Team[];
-  createUser: (data: { firstName: string; lastName: string; email: string; role: string; teamId: string; status?: 'ACTIVE' | 'INVITED' | 'INACTIVE' }) => Promise<User>;
+  createUser: (data: {
+    firstName?: string;
+    lastName?: string;
+    fullName?: string;
+    email: string;
+    role?: string;
+    roleId?: string;
+    presetRole?: string;
+    customPermissions?: string[];
+    teamId?: string;
+    department?: string;
+    jobTitle?: string;
+    password?: string;
+    status?: 'ACTIVE' | 'INVITED' | 'INACTIVE';
+  }) => Promise<User>;
   inviteUsers: (emails: string[], role: string, teamId: string) => Promise<void>;
   updateUser: (id: string, updates: Partial<User>) => Promise<void>;
   deactivateUser: (id: string) => Promise<void>;
@@ -110,6 +152,7 @@ interface UIContextType {
   createRole: (data: { name: string; description: string; permissions: RolePermission[] }) => Promise<RoleDef>;
   updateRole: (id: string, updates: Partial<RoleDef>) => Promise<void>;
   deleteRole: (id: string) => Promise<void>;
+  fetchPermissions: () => Promise<any>;
 
   // Sprints & Epics
   sprints: Sprint[];
@@ -129,7 +172,9 @@ interface UIContextType {
   moveIssueStatus: (issueId: string, newStatus: IssueStatus) => Promise<void>;
   addCommentToIssue: (issueId: string, content: string) => Promise<void>;
   toggleSubtask: (issueId: string, subtaskId: string) => Promise<void>;
-  addSubtask: (issueId: string, title: string) => Promise<void>;
+  addSubtask: (issueId: string, subtaskData: string | Partial<Subtask>) => Promise<void>;
+  updateSubtask: (issueId: string, subtaskId: string, data: Partial<Subtask>) => Promise<void>;
+  deleteSubtask: (issueId: string, subtaskId: string) => Promise<void>;
 
   // Notifications
   notifications: NotificationItem[];
@@ -191,6 +236,11 @@ interface UIContextType {
   isMobileSidebarOpen: boolean;
   setIsMobileSidebarOpen: (open: boolean) => void;
   toggleMobileSidebar: () => void;
+
+  // Theme (Dark / Light Mode)
+  theme: 'light' | 'dark';
+  setTheme: (theme: 'light' | 'dark') => void;
+  toggleTheme: () => void;
 }
 
 const UIContext = createContext<UIContextType | undefined>(undefined);
@@ -207,7 +257,7 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   });
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
-      return Boolean(localStorage.getItem('pm_auth_token'));
+      return Boolean(localStorage.getItem('pm_auth_token') || localStorage.getItem('pm_refresh_token'));
     }
     return false;
   });
@@ -218,6 +268,41 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       localStorage.setItem('pm_auth_role', role);
     }
   }, []);
+
+  // Theme State (Dark / Light)
+  const [theme, setThemeState] = useState<'light' | 'dark'>('dark');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const cached = localStorage.getItem('pm_theme') as 'light' | 'dark';
+      if (cached === 'light' || cached === 'dark') {
+        setThemeState(cached);
+        if (cached === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+    }
+  }, []);
+
+  const setTheme = useCallback((newTheme: 'light' | 'dark') => {
+    setThemeState(newTheme);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('pm_theme', newTheme);
+      if (newTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  }, [theme, setTheme]);
 
   // Multi-Tenant Platform State
   const [tenants, setTenants] = useState<Tenant[]>([]);
@@ -247,6 +332,9 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [selectedTenantId, setSelectedTenantId] = useState<string>('00000000-0000-0000-0000-000000000001');
   const [platformUsers, setPlatformUsers] = useState<PlatformUser[]>([]);
   const [platformAuditLogs, setPlatformAuditLogs] = useState<PlatformAuditLog[]>([]);
+  const [tenantAdmins, setTenantAdmins] = useState<TenantAdminUser[]>([]);
+  const [seedRoles, setSeedRoles] = useState<GlobalSeedRole[]>([]);
+  const [platformPermissions, setPlatformPermissions] = useState<PlatformPermissionDef[]>([]);
 
   // Workspaces & Navigation
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
@@ -261,9 +349,9 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [currentPage, setCurrentPageState] = useState<PageId>(() => {
     if (typeof window !== 'undefined') {
       const cached = localStorage.getItem('pm_current_page') as PageId;
-      if (cached) return cached;
+      if (cached && !['landing', 'login', 'tenant-admin-login', 'super-admin-login'].includes(cached)) return cached;
     }
-    return 'login';
+    return 'dashboard';
   });
 
   const setCurrentPage = useCallback((page: PageId) => {
@@ -318,7 +406,9 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [targetTenantForAdminProvision, setTargetTenantForAdminProvision] = useState<Tenant | null>(null);
   const [isImpersonating, setIsImpersonating] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('pm_is_impersonating') === 'true';
+      const isImp = localStorage.getItem('pm_is_impersonating') === 'true';
+      const hasSuperAdminBackup = Boolean(localStorage.getItem('pm_super_admin_token'));
+      return isImp && hasSuperAdminBackup;
     }
     return false;
   });
@@ -379,6 +469,28 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     }, 4000);
   }, [removeToast]);
 
+  // Register auto-refresh expiration listener
+  useEffect(() => {
+    const unsubscribe = onAuthExpired(() => {
+      setIsLoggedIn(false);
+      clearAuthTokens();
+      setHeaderTenantId(null);
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('pm_auth_role');
+        localStorage.removeItem('pm_current_page');
+        localStorage.removeItem('pm_super_admin_token');
+        localStorage.removeItem('pm_super_admin_refresh_token');
+      }
+      setCurrentPage('login');
+      addToast({
+        title: 'Session Expired',
+        description: 'Your session has expired. Please sign in again.',
+        type: 'warning',
+      });
+    });
+    return unsubscribe;
+  }, [addToast, setCurrentPage]);
+
   const showConfirmation = (config: Omit<ConfirmationDialogConfig, 'isOpen'>) => {
     setConfirmationDialog({ ...config, isOpen: true });
   };
@@ -387,10 +499,19 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   };
 
   // Initial Auto-Login & Data Fetching
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (explicitTenantId?: string) => {
     if (!isLoggedIn) return;
     try {
-      setHeaderTenantId(activeTenant.id);
+      const targetTenantId =
+        authRole === 'SUPER_ADMIN'
+          ? null
+          : explicitTenantId || currentUser?.tenantId || activeTenant?.id;
+
+      if (authRole === 'SUPER_ADMIN') {
+        setHeaderTenantId(null);
+      } else {
+        setHeaderTenantId(targetTenantId || null);
+      }
 
       // Super Admin Data
       if (authRole === 'SUPER_ADMIN') {
@@ -406,6 +527,15 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
         const logs = await api.get('/super-admin/audit-logs').catch(() => []);
         if (Array.isArray(logs)) setPlatformAuditLogs(logs);
+
+        const admins = await api.get('/super-admin/admin-users').catch(() => []);
+        if (Array.isArray(admins)) setTenantAdmins(admins);
+
+        const seedRes = await api.get('/super-admin/seed-roles').catch(() => null);
+        if (seedRes && Array.isArray(seedRes.roles)) {
+          setSeedRoles(seedRes.roles);
+          if (Array.isArray(seedRes.permissions)) setPlatformPermissions(seedRes.permissions);
+        }
       }
 
       // Projects
@@ -424,7 +554,6 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       const userList = await api.get('/tenant/users').catch(() => []);
       if (Array.isArray(userList)) {
         setUsers(userList);
-        if (userList.length > 0) setCurrentUser(userList[0]);
       }
 
       const roleList = await api.get('/tenant/roles').catch(() => []);
@@ -443,22 +572,55 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     } catch (err: any) {
       console.warn('API sync connection error:', err?.message || err);
     }
-  }, [isLoggedIn, authRole, activeTenant.id, activeProjectId, selectedTenantForDetail]);
+  }, [isLoggedIn, authRole, activeTenant.id, activeProjectId, selectedTenantForDetail, currentUser?.tenantId]);
 
   // Real Login Method
-  const login = async (email: string, pass: string): Promise<boolean> => {
+  const login = async (
+    email: string,
+    pass: string,
+    portal?: AuthRole,
+    tenantId?: string,
+    tenantSlug?: string,
+  ): Promise<boolean> => {
     try {
       const loginRes = await api.post('/auth/login', {
         email: email.trim(),
         password: pass,
+        portal,
+        tenantId,
+        tenantSlug,
       });
 
       if (loginRes?.accessToken) {
         setAuthToken(loginRes.accessToken);
+        if (loginRes.refreshToken) {
+          setRefreshToken(loginRes.refreshToken);
+        }
         setIsLoggedIn(true);
+
+        // Clear any previous impersonation session when directly signing in
+        setIsImpersonating(false);
+        setImpersonatedTenant(null);
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('pm_is_impersonating');
+          localStorage.removeItem('pm_impersonated_tenant');
+          localStorage.removeItem('pm_super_admin_token');
+          localStorage.removeItem('pm_super_admin_refresh_token');
+        }
 
         const profile = await api.get('/auth/me').catch(() => loginRes.user);
         if (profile) {
+          // Determine role persona - Super Admin CANNOT belong to a tenant
+          const isSuper =
+            !profile.tenantId &&
+            (profile.authRole === 'SUPER_ADMIN' ||
+              profile.roles?.includes('super_admin') ||
+              email.toLowerCase().includes('superadmin'));
+          const isTenantAdmin =
+            Boolean(profile.tenantId) &&
+            (profile.authRole === 'TENANT_ADMIN' ||
+              profile.roles?.some((r: string) => r.toLowerCase().includes('admin')));
+
           setCurrentUser({
             id: profile.id || 'usr-1',
             name: profile.name || profile.fullName || 'User',
@@ -468,11 +630,9 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
             status: 'ACTIVE',
             lastActivity: 'Just now',
             initials: profile.initials || 'US',
+            tenantId: profile.tenantId || null,
+            authRole: profile.authRole || (isSuper ? 'SUPER_ADMIN' : isTenantAdmin ? 'TENANT_ADMIN' : 'USER'),
           });
-
-          // Determine role persona
-          const isSuper = profile.roles?.includes('super_admin') || email.toLowerCase().includes('superadmin');
-          const isTenantAdmin = profile.roles?.includes('acme_admin') || email.toLowerCase().includes('admin@system');
 
           if (isSuper) {
             setAuthRole('SUPER_ADMIN');
@@ -487,8 +647,38 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
             setCurrentPage('dashboard');
             addToast({ title: 'Welcome Back', description: `Logged in as ${profile.name || email}`, type: 'success' });
           }
+
+          const targetRole = isSuper ? 'SUPER_ADMIN' : isTenantAdmin ? 'TENANT_ADMIN' : 'USER';
+          const targetHome = isSuper ? 'super-admin-dashboard' : isTenantAdmin ? 'tenant-admin-dashboard' : 'dashboard';
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('pm_auth_role', targetRole);
+            localStorage.setItem('pm_current_page', targetHome);
+            if (profile.tenantId) {
+              localStorage.setItem('pm_tenant_id', profile.tenantId);
+            }
+          }
+
+          // If tenant user, bind active tenant directly to user's assigned tenant
+          if (profile.tenantId) {
+            setHeaderTenantId(profile.tenantId);
+            if (loginRes.tenant) {
+              setActiveTenant(loginRes.tenant);
+            } else {
+              let matchedTenant = tenants.find((t) => t.id === profile.tenantId);
+              if (!matchedTenant) {
+                const publicWorkspaces = await api.get('/auth/workspaces').catch(() => []);
+                if (Array.isArray(publicWorkspaces) && publicWorkspaces.length > 0) {
+                  setTenants(publicWorkspaces);
+                  matchedTenant = publicWorkspaces.find((w: any) => w.id === profile.tenantId);
+                }
+              }
+              if (matchedTenant) {
+                setActiveTenant(matchedTenant);
+              }
+            }
+          }
         }
-        await loadData();
+        await loadData(profile?.tenantId);
         return true;
       }
       return false;
@@ -514,16 +704,23 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   const logout = async () => {
     try {
-      await api.post('/auth/logout').catch(() => {});
+      const rfToken = getRefreshToken();
+      await api.post('/auth/logout', { refreshToken: rfToken }).catch(() => {});
     } finally {
-      setAuthToken(null);
+      clearAuthTokens();
       setHeaderTenantId(null);
       if (typeof window !== 'undefined') {
         localStorage.removeItem('pm_auth_role');
         localStorage.removeItem('pm_current_page');
+        localStorage.removeItem('pm_super_admin_token');
+        localStorage.removeItem('pm_super_admin_refresh_token');
+        localStorage.removeItem('pm_is_impersonating');
+        localStorage.removeItem('pm_impersonated_tenant');
       }
+      setIsImpersonating(false);
+      setImpersonatedTenant(null);
       setIsLoggedIn(false);
-      setCurrentPage('login');
+      setCurrentPage('landing');
       addToast({ title: 'Signed Out', description: 'You have been logged out.', type: 'info' });
     }
   };
@@ -531,8 +728,30 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   // Check initial session on mount
   useEffect(() => {
     const checkSession = async () => {
+      // Load public workspaces for login dropdown
+      try {
+        const publicWorkspaces = await api.get('/auth/workspaces').catch(() => []);
+        if (Array.isArray(publicWorkspaces) && publicWorkspaces.length > 0) {
+          setTenants(publicWorkspaces);
+          setActiveTenant((prev) => {
+            const found = publicWorkspaces.find((w) => w.id === prev.id);
+            return found || publicWorkspaces[0];
+          });
+        }
+      } catch (_) {}
+
       const token = getAuthToken();
-      if (token) {
+      const rfToken = getRefreshToken();
+      const hasSuperBackup = typeof window !== 'undefined' && Boolean(localStorage.getItem('pm_super_admin_token'));
+      if (!hasSuperBackup) {
+        setIsImpersonating(false);
+        setImpersonatedTenant(null);
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('pm_is_impersonating');
+          localStorage.removeItem('pm_impersonated_tenant');
+        }
+      }
+      if (token || rfToken) {
         try {
           const profile = await api.get('/auth/me');
           if (profile) {
@@ -546,33 +765,59 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
               status: 'ACTIVE',
               lastActivity: 'Just now',
               initials: profile.initials || 'US',
+              tenantId: profile.tenantId || null,
+              authRole: profile.authRole || 'USER',
             });
 
-            const isSuper = profile.roles?.includes('super_admin') || profile.email?.includes('superadmin');
-            const isTenantAdmin = profile.roles?.includes('acme_admin') || profile.email?.includes('admin@system');
+            const isSuper =
+              !profile.tenantId &&
+              (profile.authRole === 'SUPER_ADMIN' ||
+                profile.roles?.includes('super_admin') ||
+                profile.email?.includes('superadmin'));
+            const isTenantAdmin =
+              Boolean(profile.tenantId) &&
+              (profile.authRole === 'TENANT_ADMIN' ||
+                profile.roles?.some((r: string) => r.toLowerCase().includes('admin')));
+
+            if (profile.tenantId) {
+              setHeaderTenantId(profile.tenantId);
+              let matchedTenant = tenants.find((t) => t.id === profile.tenantId);
+              if (!matchedTenant) {
+                const publicWorkspaces = await api.get('/auth/workspaces').catch(() => []);
+                if (Array.isArray(publicWorkspaces) && publicWorkspaces.length > 0) {
+                  setTenants(publicWorkspaces);
+                  matchedTenant = publicWorkspaces.find((w: any) => w.id === profile.tenantId);
+                }
+              }
+              if (matchedTenant) {
+                setActiveTenant(matchedTenant);
+              }
+            }
 
             const savedPage = typeof window !== 'undefined' ? (localStorage.getItem('pm_current_page') as PageId) : null;
 
+            const invalidPages = ['landing', 'login', 'tenant-admin-login', 'super-admin-login', 'not-authorized'];
+
             if (isSuper) {
               setAuthRole('SUPER_ADMIN');
-              const targetPage = savedPage && !['login', 'tenant-admin-login', 'super-admin-login', 'not-authorized'].includes(savedPage) ? savedPage : 'super-admin-dashboard';
+              const targetPage = savedPage && !invalidPages.includes(savedPage) ? savedPage : 'super-admin-dashboard';
               setCurrentPage(targetPage);
             } else if (isTenantAdmin) {
               setAuthRole('TENANT_ADMIN');
               const isSuperPage = savedPage?.startsWith('super-admin');
-              const targetPage = savedPage && !isSuperPage && !['login', 'tenant-admin-login', 'super-admin-login', 'not-authorized'].includes(savedPage) ? savedPage : 'tenant-admin-dashboard';
+              const targetPage = savedPage && !isSuperPage && !invalidPages.includes(savedPage) ? savedPage : 'tenant-admin-dashboard';
               setCurrentPage(targetPage);
             } else {
               setAuthRole('USER');
               const isAdminPage = savedPage?.startsWith('super-admin') || savedPage?.startsWith('tenant-admin');
-              const targetPage = savedPage && !isAdminPage && !['login', 'tenant-admin-login', 'super-admin-login', 'not-authorized'].includes(savedPage) ? savedPage : 'dashboard';
+              const targetPage = savedPage && !isAdminPage && !invalidPages.includes(savedPage) ? savedPage : 'dashboard';
               setCurrentPage(targetPage);
             }
 
-            await loadData();
+            await loadData(profile.tenantId);
           }
         } catch (_) {
-          setAuthToken(null);
+          clearAuthTokens();
           if (typeof window !== 'undefined') {
             localStorage.removeItem('pm_auth_role');
             localStorage.removeItem('pm_current_page');
@@ -644,8 +889,8 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const newLog: PlatformAuditLog = {
       id: `log-${Date.now()}`,
       timestamp: 'Just now',
-      actor: currentUser.name || 'Rahul Mehta',
-      actorEmail: currentUser.email || 'rahul.mehta@pulsepm.cloud',
+      actor: currentUser.name || 'Root Super Admin',
+      actorEmail: currentUser.email || 'superadmin@system.com',
       actorRole: authRole,
       action,
       resource,
@@ -693,7 +938,7 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   const provisionTenantAdmin = async (
     tenantId: string,
-    data: { email: string; name?: string; password?: string; jobTitle?: string }
+    data: { email: string; name?: string; password?: string; jobTitle?: string; tenantId?: string }
   ) => {
     const res = await api.post(`/super-admin/tenants/${tenantId}/provision-admin`, data);
     addToast(`Tenant Administrator provisioned for ${res.tenant?.name || 'tenant'}`, 'success');
@@ -703,14 +948,19 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   const impersonateTenantAdmin = async (tenantId: string) => {
     const originalSuperToken = getAuthToken();
-    if (originalSuperToken && typeof window !== 'undefined') {
-      localStorage.setItem('pm_super_admin_token', originalSuperToken);
+    const originalSuperRefreshToken = getRefreshToken();
+    if (typeof window !== 'undefined') {
+      if (originalSuperToken) localStorage.setItem('pm_super_admin_token', originalSuperToken);
+      if (originalSuperRefreshToken) localStorage.setItem('pm_super_admin_refresh_token', originalSuperRefreshToken);
     }
 
     try {
       const res = await api.post(`/super-admin/tenants/${tenantId}/impersonate`);
       if (res?.accessToken) {
         setAuthToken(res.accessToken);
+        if (res.refreshToken) {
+          setRefreshToken(res.refreshToken);
+        }
         setHeaderTenantId(res.tenant?.id || tenantId);
         if (typeof window !== 'undefined') {
           localStorage.setItem('pm_is_impersonating', 'true');
@@ -754,10 +1004,15 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   const exitImpersonation = async () => {
     const superToken = typeof window !== 'undefined' ? localStorage.getItem('pm_super_admin_token') : null;
+    const superRefreshToken = typeof window !== 'undefined' ? localStorage.getItem('pm_super_admin_refresh_token') : null;
     if (superToken) {
       setAuthToken(superToken);
+      if (superRefreshToken) {
+        setRefreshToken(superRefreshToken);
+      }
       if (typeof window !== 'undefined') {
         localStorage.removeItem('pm_super_admin_token');
+        localStorage.removeItem('pm_super_admin_refresh_token');
         localStorage.removeItem('pm_is_impersonating');
         localStorage.removeItem('pm_impersonated_tenant');
         localStorage.setItem('pm_auth_role', 'SUPER_ADMIN');
@@ -775,6 +1030,200 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       type: 'info',
     });
     await loadData();
+  };
+
+  // --- Super Admin: Tenant Admin Users & Seed Roles ---
+  const fetchTenantAdmins = async (): Promise<TenantAdminUser[]> => {
+    try {
+      const res = await api.get('/super-admin/admin-users');
+      if (Array.isArray(res)) {
+        setTenantAdmins(res);
+        return res;
+      }
+      return [];
+    } catch (err: any) {
+      console.error('Failed to fetch tenant admins:', err);
+      return [];
+    }
+  };
+
+  const updateTenantAdminStatus = async (userId: string, status: 'ACTIVE' | 'INACTIVE') => {
+    try {
+      await api.patch(`/super-admin/admin-users/${userId}/status`, { status });
+      setTenantAdmins((prev) =>
+        prev.map((adm) =>
+          adm.id === userId
+            ? { ...adm, status, isActive: status === 'ACTIVE' }
+            : adm
+        )
+      );
+      addToast({
+        title: 'Status Updated',
+        description: `Admin user status set to ${status}.`,
+        type: 'success',
+      });
+      loadData();
+    } catch (err: any) {
+      addToast({
+        title: 'Update Failed',
+        description: err?.message || 'Could not update admin user status.',
+        type: 'error',
+      });
+      throw err;
+    }
+  };
+
+  const updateTenantAdminPermissions = async (userId: string, permissions: string[]) => {
+    try {
+      await api.patch(`/super-admin/admin-users/${userId}/permissions`, { permissions });
+      setTenantAdmins((prev) =>
+        prev.map((adm) => (adm.id === userId ? { ...adm, permissions } : adm))
+      );
+      addToast({
+        title: 'Permissions Saved',
+        description: 'Tenant admin permissions updated successfully.',
+        type: 'success',
+      });
+      loadData();
+    } catch (err: any) {
+      addToast({
+        title: 'Update Failed',
+        description: err?.message || 'Could not update permissions.',
+        type: 'error',
+      });
+      throw err;
+    }
+  };
+
+  const resetTenantAdminPassword = async (userId: string, newPassword?: string) => {
+    try {
+      const res = await api.post(`/super-admin/admin-users/${userId}/reset-password`, {
+        password: newPassword,
+      });
+      addToast({
+        title: 'Password Reset',
+        description: `Password for ${res.email || 'administrator'} has been updated.`,
+        type: 'success',
+      });
+      return res;
+    } catch (err: any) {
+      addToast({
+        title: 'Reset Failed',
+        description: err?.message || 'Could not reset password.',
+        type: 'error',
+      });
+      throw err;
+    }
+  };
+
+  const createTenantAdmin = async (data: {
+    tenantId: string;
+    email: string;
+    name: string;
+    jobTitle?: string;
+    password?: string;
+  }) => {
+    try {
+      const res = await api.post('/super-admin/admin-users', data);
+      addToast({
+        title: 'Admin Created',
+        description: `New administrator ${data.name} added to tenant.`,
+        type: 'success',
+      });
+      await loadData();
+      return res;
+    } catch (err: any) {
+      addToast({
+        title: 'Creation Failed',
+        description: err?.message || 'Could not create administrator.',
+        type: 'error',
+      });
+      throw err;
+    }
+  };
+
+  const fetchSeedRolesAndPermissions = async () => {
+    try {
+      const res = await api.get('/super-admin/seed-roles');
+      if (res) {
+        if (Array.isArray(res.roles)) setSeedRoles(res.roles);
+        if (Array.isArray(res.permissions)) setPlatformPermissions(res.permissions);
+        return res;
+      }
+      return { roles: [], permissions: [] };
+    } catch (err: any) {
+      console.error('Failed to fetch seed roles:', err);
+      return { roles: [], permissions: [] };
+    }
+  };
+
+  const updateSeedRole = async (
+    roleId: string,
+    data: { name?: string; description?: string; permissions?: string[] }
+  ) => {
+    try {
+      const res = await api.patch(`/super-admin/seed-roles/${roleId}`, data);
+      setSeedRoles((prev) =>
+        prev.map((r) => (r.id === roleId ? { ...r, ...data } : r))
+      );
+      addToast({
+        title: 'Seed Role Updated',
+        description: `Template role ${data.name || 'role'} updated.`,
+        type: 'success',
+      });
+      loadData();
+    } catch (err: any) {
+      addToast({
+        title: 'Update Failed',
+        description: err?.message || 'Could not update seed role.',
+        type: 'error',
+      });
+      throw err;
+    }
+  };
+
+  const createSeedRole = async (data: {
+    name: string;
+    description: string;
+    permissions: string[];
+  }) => {
+    try {
+      const res = await api.post('/super-admin/seed-roles', data);
+      setSeedRoles((prev) => [...prev, res]);
+      addToast({
+        title: 'Seed Role Created',
+        description: `Template role "${data.name}" added to global seed roles.`,
+        type: 'success',
+      });
+      loadData();
+    } catch (err: any) {
+      addToast({
+        title: 'Creation Failed',
+        description: err?.message || 'Could not create seed role.',
+        type: 'error',
+      });
+      throw err;
+    }
+  };
+
+  const syncSeedRolesToTenant = async (tenantId: string) => {
+    try {
+      const res = await api.post(`/super-admin/seed-roles/sync/${tenantId}`);
+      addToast({
+        title: 'Sync Complete',
+        description: `Successfully provisioned ${res.count || 'all'} seed roles to the tenant.`,
+        type: 'success',
+      });
+      loadData();
+      return res;
+    } catch (err: any) {
+      addToast({
+        title: 'Sync Failed',
+        description: err?.message || 'Could not sync seed roles to tenant.',
+        type: 'error',
+      });
+      throw err;
+    }
   };
 
   const createPlatformUser = async (data: Partial<PlatformUser>) => {
@@ -796,11 +1245,34 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   };
 
   // User Management APIs
-  const createUser = async (data: { firstName: string; lastName: string; email: string; role: string; teamId: string; status?: 'ACTIVE' | 'INVITED' | 'INACTIVE' }): Promise<User> => {
+  const createUser = async (data: {
+    firstName?: string;
+    lastName?: string;
+    fullName?: string;
+    email: string;
+    role?: string;
+    roleId?: string;
+    presetRole?: string;
+    customPermissions?: string[];
+    teamId?: string;
+    department?: string;
+    jobTitle?: string;
+    password?: string;
+    status?: 'ACTIVE' | 'INVITED' | 'INACTIVE';
+  }): Promise<User> => {
     const res = await api.post('/tenant/users', data);
-    addToast(`User ${res.name || data.firstName} created`, 'success');
+    addToast(`User ${res.name || data.fullName || data.firstName || 'Member'} created successfully`, 'success');
     loadData();
     return res;
+  };
+
+  const fetchPermissions = async () => {
+    try {
+      return await api.get('/tenant/permissions');
+    } catch (err: any) {
+      console.error('Failed to fetch tenant permissions:', err);
+      return [];
+    }
   };
 
   const inviteUsers = async (emails: string[], role: string, teamId: string) => {
@@ -969,30 +1441,86 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   };
 
   const toggleSubtask = async (issueId: string, subtaskId: string) => {
+    let nextStatus: string = 'TODO';
     setIssues((prev) =>
       prev.map((i) => {
         if (i.id === issueId) {
           return {
             ...i,
-            subtasks: i.subtasks.map((st) => (st.id === subtaskId ? { ...st, completed: !st.completed } : st)),
+            subtasks: i.subtasks.map((st) => {
+              if (st.id === subtaskId) {
+                const nextCompleted = !st.completed;
+                nextStatus = nextCompleted ? 'DONE' : 'TODO';
+                return { ...st, completed: nextCompleted, status: nextStatus as any };
+              }
+              return st;
+            }),
           };
         }
         return i;
       })
     );
     try {
-      await api.patch(`/issues/${issueId}/subtasks/${subtaskId}`);
+      await api.patch(`/issues/${issueId}/subtasks/${subtaskId}`, { status: nextStatus });
     } catch (err: any) {
       loadData();
     }
   };
 
-  const addSubtask = async (issueId: string, title: string) => {
+  const addSubtask = async (issueId: string, titleOrData: string | Partial<Subtask>) => {
     try {
-      const res = await api.post(`/issues/${issueId}/subtasks`, { title });
+      const payload = typeof titleOrData === 'string' ? { title: titleOrData } : titleOrData;
+      const res = await api.post(`/issues/${issueId}/subtasks`, payload);
       setIssues((prev) =>
         prev.map((i) => (i.id === issueId ? { ...i, subtasks: [...i.subtasks, res] } : i))
       );
+    } catch (err: any) {
+      loadData();
+    }
+  };
+
+  const updateSubtask = async (issueId: string, subtaskId: string, data: Partial<Subtask>) => {
+    setIssues((prev) =>
+      prev.map((i) => {
+        if (i.id === issueId) {
+          return {
+            ...i,
+            subtasks: i.subtasks.map((st) => {
+              if (st.id === subtaskId) {
+                const updated = { ...st, ...data };
+                if (data.status) {
+                  updated.completed = data.status === 'DONE';
+                }
+                return updated;
+              }
+              return st;
+            }),
+          };
+        }
+        return i;
+      })
+    );
+    try {
+      await api.patch(`/issues/${issueId}/subtasks/${subtaskId}`, data);
+    } catch (err: any) {
+      loadData();
+    }
+  };
+
+  const deleteSubtask = async (issueId: string, subtaskId: string) => {
+    setIssues((prev) =>
+      prev.map((i) => {
+        if (i.id === issueId) {
+          return {
+            ...i,
+            subtasks: i.subtasks.filter((st) => st.id !== subtaskId),
+          };
+        }
+        return i;
+      })
+    );
+    try {
+      await api.delete(`/issues/${issueId}/subtasks/${subtaskId}`);
     } catch (err: any) {
       loadData();
     }
@@ -1047,6 +1575,18 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         platformAuditLogs,
         createPlatformUser,
         addPlatformAuditLog,
+        tenantAdmins,
+        seedRoles,
+        platformPermissions,
+        fetchTenantAdmins,
+        updateTenantAdminStatus,
+        updateTenantAdminPermissions,
+        resetTenantAdminPassword,
+        createTenantAdmin,
+        fetchSeedRolesAndPermissions,
+        updateSeedRole,
+        createSeedRole,
+        syncSeedRolesToTenant,
         workspaces,
         activeWorkspace,
         setActiveWorkspace,
@@ -1071,6 +1611,7 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         createRole,
         updateRole,
         deleteRole,
+        fetchPermissions,
         sprints,
         epics,
         createSprint,
@@ -1087,6 +1628,8 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         addCommentToIssue,
         toggleSubtask,
         addSubtask,
+        updateSubtask,
+        deleteSubtask,
         notifications,
         unreadNotifCount,
         markNotificationAsRead,
@@ -1133,6 +1676,9 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         isMobileSidebarOpen,
         setIsMobileSidebarOpen,
         toggleMobileSidebar,
+        theme,
+        setTheme,
+        toggleTheme,
       }}
     >
       {children}

@@ -61,23 +61,23 @@ export const CreateTenantModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-      <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-xl shadow-2xl p-4 sm:p-6 space-y-4 animate-in fade-in zoom-in-98 duration-150 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-xs">
+      <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-xl shadow-2xl p-4 sm:p-6 space-y-4 animate-in fade-in zoom-in-98 duration-150 max-h-[90vh] overflow-y-auto">
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 flex items-center justify-center">
               <Building2 className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-100">Provision Organization Tenant Node</h2>
-              <p className="text-[11px] text-slate-400">Configure new customer isolated database schema and SLA limits</p>
+              <h2 className="text-sm font-bold text-zinc-900 dark:text-slate-100">Provision Organization Tenant Node</h2>
+              <p className="text-[11px] text-zinc-500 dark:text-slate-400">Configure new customer isolated database schema and SLA limits</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setIsCreateTenantOpen(false)}
-            className="text-slate-400 hover:text-slate-200 cursor-pointer"
+            className="text-zinc-400 hover:text-zinc-700 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -87,28 +87,28 @@ export const CreateTenantModal: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Company / Tenant Name</label>
+              <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-1">Company / Tenant Name</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => handleNameChange(e.target.value)}
                 required
                 placeholder="e.g. Wayne Enterprises"
-                className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
               />
             </div>
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Subdomain Slug</label>
-              <div className="flex rounded-lg border border-slate-700 overflow-hidden bg-slate-800">
+              <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-1">Subdomain Slug</label>
+              <div className="flex rounded-lg border border-zinc-200 dark:border-slate-700 overflow-hidden bg-zinc-50 dark:bg-slate-800">
                 <input
                   type="text"
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
                   required
                   placeholder="wayne-ent"
-                  className="w-full pl-3 py-2 bg-transparent text-slate-100 placeholder:text-slate-500 focus:outline-none"
+                  className="w-full pl-3 py-2 bg-transparent text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none"
                 />
-                <span className="bg-slate-850 px-2 py-2 text-slate-400 font-mono text-[11px] border-l border-slate-700">
+                <span className="bg-zinc-100 dark:bg-slate-850 px-2.5 py-2 text-zinc-500 dark:text-slate-400 font-mono text-[11px] border-l border-zinc-200 dark:border-slate-700">
                   .cloud
                 </span>
               </div>
@@ -117,36 +117,36 @@ export const CreateTenantModal: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Primary Admin Name</label>
+              <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-1">Primary Admin Name</label>
               <input
                 type="text"
                 value={ownerName}
                 onChange={(e) => setOwnerName(e.target.value)}
                 required
                 placeholder="Bruce Wayne"
-                className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
               />
             </div>
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Primary Admin Email</label>
+              <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-1">Primary Admin Email</label>
               <input
                 type="email"
                 value={ownerEmail}
                 onChange={(e) => setOwnerEmail(e.target.value)}
                 required
                 placeholder="bruce@wayne.corp"
-                className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Plan Tier</label>
+              <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-1">Plan Tier</label>
               <select
                 value={plan}
                 onChange={(e) => setPlan(e.target.value as TenantPlan)}
-                className="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 font-medium focus:outline-none focus:border-blue-500 cursor-pointer"
+                className="w-full px-2.5 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 font-medium focus:outline-none focus:border-blue-500 cursor-pointer"
               >
                 <option value="Enterprise">Enterprise</option>
                 <option value="Professional">Professional</option>
@@ -155,28 +155,28 @@ export const CreateTenantModal: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Seat Cap</label>
+              <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-1">Seat Cap</label>
               <input
                 type="number"
                 value={maxUsers}
                 onChange={(e) => setMaxUsers(Number(e.target.value))}
                 min={1}
-                className="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-blue-500"
+                className="w-full px-2.5 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
               />
             </div>
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Storage (GB)</label>
+              <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-1">Storage (GB)</label>
               <input
                 type="number"
                 value={storageLimitGb}
                 onChange={(e) => setStorageLimitGb(Number(e.target.value))}
                 min={10}
-                className="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-blue-500"
+                className="w-full px-2.5 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-200 dark:border-slate-800">
             <Button
               type="button"
               variant="ghost"

@@ -72,35 +72,35 @@ export const TenantUserDetailPage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigateTo('tenant-admin-users')}
-          className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors font-medium cursor-pointer mb-2"
+          className="inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-white transition-colors font-medium cursor-pointer mb-2"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Member Directory</span>
         </button>
 
         {/* Top Header Card */}
-        <div className="bg-white border border-zinc-200 rounded-[6px] p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-[6px] p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-full bg-zinc-900 text-white font-bold text-base flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-full bg-zinc-900 dark:bg-purple-600 text-white font-bold text-base flex items-center justify-center shrink-0">
               {user.initials}
             </div>
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-lg font-bold text-zinc-900 leading-tight">{user.name}</h1>
+                <h1 className="text-lg font-bold text-zinc-900 dark:text-white leading-tight">{user.name}</h1>
                 <RoleBadge role={user.role} />
                 <span
                   className={`inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-semibold border ${
                     user.status === 'ACTIVE'
-                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60'
                       : user.status === 'INVITED'
-                      ? 'bg-blue-50 text-blue-700 border-blue-200'
-                      : 'bg-zinc-100 text-zinc-600 border-zinc-200'
+                      ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800/60'
+                      : 'bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400 border-zinc-200 dark:border-slate-700'
                   }`}
                 >
                   {user.status}
                 </span>
               </div>
-              <p className="text-xs text-zinc-500 mt-1 font-mono break-all sm:break-normal">
+              <p className="text-xs text-zinc-500 dark:text-slate-400 mt-1 font-mono break-all sm:break-normal">
                 {user.email} • {assignedTeam ? assignedTeam.name : 'No Team Assigned'}
               </p>
             </div>
@@ -125,44 +125,44 @@ export const TenantUserDetailPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Col: Account Info */}
         <div className="space-y-4">
-          <div className="bg-white border border-zinc-200 rounded-[6px] p-5 shadow-2xs space-y-3.5 text-xs">
-            <h2 className="text-xs font-bold text-zinc-900 uppercase tracking-wider border-b border-zinc-100 pb-2">
+          <div className="bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-[6px] p-5 shadow-2xs space-y-3.5 text-xs">
+            <h2 className="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-wider border-b border-zinc-100 dark:border-slate-800 pb-2">
               Member Profile Details
             </h2>
 
             <div>
-              <span className="text-zinc-500 font-medium">Job Title / Role:</span>
-              <p className="font-semibold text-zinc-900 mt-0.5">{user.role}</p>
+              <span className="text-zinc-500 dark:text-slate-400 font-medium">Job Title / Role:</span>
+              <p className="font-semibold text-zinc-900 dark:text-white mt-0.5">{user.role}</p>
             </div>
 
             <div>
-              <span className="text-zinc-500 font-medium">Assigned Team:</span>
-              <p className="font-semibold text-zinc-900 mt-0.5">{assignedTeam?.name || 'Unassigned'}</p>
+              <span className="text-zinc-500 dark:text-slate-400 font-medium">Assigned Team:</span>
+              <p className="font-semibold text-zinc-900 dark:text-white mt-0.5">{assignedTeam?.name || 'Unassigned'}</p>
             </div>
 
             <div>
-              <span className="text-zinc-500 font-medium">Last Activity:</span>
-              <p className="font-semibold text-zinc-900 mt-0.5 font-mono">{user.lastActivity}</p>
+              <span className="text-zinc-500 dark:text-slate-400 font-medium">Last Activity:</span>
+              <p className="font-semibold text-zinc-900 dark:text-white mt-0.5 font-mono">{user.lastActivity}</p>
             </div>
 
             <div>
-              <span className="text-zinc-500 font-medium">Member Since:</span>
-              <p className="font-semibold text-zinc-900 mt-0.5 font-mono">{user.createdAt || '2025-01-15'}</p>
+              <span className="text-zinc-500 dark:text-slate-400 font-medium">Member Since:</span>
+              <p className="font-semibold text-zinc-900 dark:text-white mt-0.5 font-mono">{user.createdAt || '2025-01-15'}</p>
             </div>
           </div>
         </div>
 
         {/* Right 2 Cols: Assigned Work */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="bg-white border border-zinc-200 rounded-[6px] p-5 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
-              <h2 className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
+          <div className="bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-[6px] p-5 shadow-2xs space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-slate-800 pb-3">
+              <h2 className="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-wider">
                 Assigned Issues & Tasks ({userIssues.length})
               </h2>
             </div>
 
             {userIssues.length === 0 ? (
-              <div className="p-6 text-center text-xs text-zinc-500 bg-zinc-50 border border-zinc-200/60 rounded">
+              <div className="p-6 text-center text-xs text-zinc-500 dark:text-slate-400 bg-zinc-50 dark:bg-slate-850/60 border border-zinc-200/60 dark:border-slate-800 rounded">
                 No active issues assigned to this member.
               </div>
             ) : (
@@ -170,16 +170,16 @@ export const TenantUserDetailPage: React.FC = () => {
                 {userIssues.map((iss) => (
                   <div
                     key={iss.id}
-                    className="p-3 bg-zinc-50/70 border border-zinc-200 rounded-[5px] flex items-center justify-between gap-3 text-xs"
+                    className="p-3 bg-zinc-50/70 dark:bg-slate-850/60 border border-zinc-200 dark:border-slate-700/70 rounded-[5px] flex items-center justify-between gap-3 text-xs"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-zinc-900">{iss.key}</span>
-                        <span className="font-medium text-zinc-800 truncate">{iss.title}</span>
+                        <span className="font-mono font-bold text-zinc-900 dark:text-white">{iss.key}</span>
+                        <span className="font-medium text-zinc-800 dark:text-slate-200 truncate">{iss.title}</span>
                       </div>
-                      <div className="text-[11px] text-zinc-500 mt-1">
-                        Status: <span className="font-mono text-zinc-700">{iss.status}</span> • Priority:{' '}
-                        <span className="font-mono text-zinc-700">{iss.priority}</span>
+                      <div className="text-[11px] text-zinc-500 dark:text-slate-400 mt-1">
+                        Status: <span className="font-mono text-zinc-700 dark:text-slate-300">{iss.status}</span> • Priority:{' '}
+                        <span className="font-mono text-zinc-700 dark:text-slate-300">{iss.priority}</span>
                       </div>
                     </div>
                   </div>

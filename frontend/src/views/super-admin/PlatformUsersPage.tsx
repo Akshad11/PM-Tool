@@ -64,25 +64,25 @@ export const PlatformUsersPage: React.FC = () => {
 
       <div className="px-4 sm:px-6 pb-6 space-y-6">
         {/* Search Bar */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-3.5 shadow-sm flex items-center justify-between">
+        <div className="bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-xl p-3.5 shadow-xs flex items-center justify-between">
           <div className="relative w-full sm:w-96">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-zinc-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search platform operators by name or email..."
-              className="w-full pl-9 pr-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+              className="w-full pl-9 pr-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-xs text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
             />
           </div>
         </div>
 
         {/* Table */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden">
+        <div className="bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-xl shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse min-w-[650px]">
             <thead>
-              <tr className="bg-slate-850 border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
+              <tr className="bg-zinc-50 dark:bg-slate-850 border-b border-zinc-200 dark:border-slate-800 text-zinc-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
                 <th className="py-3 px-4">Operator Name</th>
                 <th className="py-3 px-4">Global IAM Role</th>
                 <th className="py-3 px-4">Tenant Scope</th>
@@ -91,42 +91,42 @@ export const PlatformUsersPage: React.FC = () => {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-zinc-100 dark:divide-slate-800">
               {filteredUsers.map((user) => (
-                <tr key={user.id} className="hover:bg-slate-850/50 transition-colors">
+                <tr key={user.id} className="hover:bg-zinc-50 dark:hover:bg-slate-850/50 transition-colors">
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-indigo-950 text-indigo-300 border border-indigo-800 font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 font-mono text-xs font-bold flex items-center justify-center shrink-0">
                         {user.initials || 'SA'}
                       </div>
                       <div>
-                        <div className="font-semibold text-slate-100">{user.name}</div>
-                        <div className="text-[11px] text-slate-400 font-mono">{user.email}</div>
+                        <div className="font-semibold text-zinc-900 dark:text-slate-100">{user.name}</div>
+                        <div className="text-[11px] text-zinc-500 dark:text-slate-400 font-mono">{user.email}</div>
                       </div>
                     </div>
                   </td>
 
                   <td className="py-3 px-4">
-                    <span className="font-semibold text-indigo-300 bg-indigo-950/80 border border-indigo-800 px-2 py-0.5 rounded text-[11px]">
+                    <span className="font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 px-2 py-0.5 rounded text-[11px]">
                       {user.role}
                     </span>
                   </td>
 
-                  <td className="py-3 px-4 text-slate-300 font-mono text-[11px]">
+                  <td className="py-3 px-4 text-zinc-700 dark:text-slate-300 font-mono text-[11px]">
                     {user.tenantAccess === 'ALL' ? (
-                      <span className="text-emerald-400 font-semibold">All Tenants (Global)</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold">All Tenants (Global)</span>
                     ) : (
                       user.tenantAccess
                     )}
                   </td>
 
                   <td className="py-3 px-4">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-800">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                       {user.status || 'ACTIVE'}
                     </span>
                   </td>
 
-                  <td className="py-3 px-4 text-slate-400 font-mono text-[11px]">
+                  <td className="py-3 px-4 text-zinc-500 dark:text-slate-400 font-mono text-[11px]">
                     {user.lastActive || 'Just now'}
                   </td>
 
@@ -134,7 +134,7 @@ export const PlatformUsersPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => addToast({ title: 'Access Token Refreshed', description: `Security key rotated for ${user.email}`, type: 'info' })}
-                      className="text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors cursor-pointer"
+                      className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors cursor-pointer"
                     >
                       Rotate Key
                     </button>
@@ -148,17 +148,17 @@ export const PlatformUsersPage: React.FC = () => {
 
       {/* Add Platform User Modal */}
       {isCreateOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-xl shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-                <Shield className="w-4 h-4 text-indigo-400" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-xs">
+          <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-xl shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-zinc-200 dark:border-slate-800 pb-3">
+              <h2 className="text-sm font-bold text-zinc-900 dark:text-slate-100 flex items-center gap-2">
+                <Shield className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 <span>Provision Platform Administrator</span>
               </h2>
               <button
                 type="button"
                 onClick={() => setIsCreateOpen(false)}
-                className="text-slate-400 hover:text-slate-200"
+                className="text-zinc-400 hover:text-zinc-700 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -166,35 +166,35 @@ export const PlatformUsersPage: React.FC = () => {
 
             <form onSubmit={handleCreate} className="space-y-4 text-xs">
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Operator Full Name</label>
+                <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-1">Operator Full Name</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
                   placeholder="e.g. Liam Vance"
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Corporate Email</label>
+                <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-1">Corporate Email</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   placeholder="liam.vance@pulsepm.cloud"
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Global Privilege Level</label>
+                <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-1">Global Privilege Level</label>
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value as any)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
                 >
                   <option value="Super Admin">Super Administrator (Unrestricted)</option>
                   <option value="Platform Admin">Platform Administrator</option>
@@ -202,7 +202,7 @@ export const PlatformUsersPage: React.FC = () => {
                 </select>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-zinc-200 dark:border-slate-800">
                 <Button type="button" variant="ghost" size="sm" onClick={() => setIsCreateOpen(false)}>
                   Cancel
                 </Button>

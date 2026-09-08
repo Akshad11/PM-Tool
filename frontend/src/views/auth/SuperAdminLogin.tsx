@@ -17,7 +17,7 @@ export const SuperAdminLogin: React.FC = () => {
     setIsLoading(true);
     setError(null);
     try {
-      await login(email, password);
+      await login(email, password, 'SUPER_ADMIN');
     } catch (err: any) {
       setError(err?.message || 'Invalid Super Admin credentials');
     } finally {

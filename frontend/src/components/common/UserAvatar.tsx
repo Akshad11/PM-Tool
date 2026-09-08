@@ -36,10 +36,10 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
 
   // Deterministic neutral-friendly color based on name length
   const colors = [
-    'bg-zinc-100 text-zinc-700 border-zinc-200',
-    'bg-slate-100 text-slate-700 border-slate-200',
-    'bg-stone-100 text-stone-700 border-stone-200',
-    'bg-neutral-100 text-neutral-700 border-neutral-200',
+    'bg-zinc-100 dark:bg-slate-800 text-zinc-700 dark:text-slate-200 border-zinc-200 dark:border-slate-700',
+    'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700',
+    'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200 border-stone-200 dark:border-slate-700',
+    'bg-neutral-100 dark:bg-slate-800 text-neutral-700 dark:text-slate-200 border-neutral-200 dark:border-slate-700',
   ];
   const colorIndex = (displayName.length || 0) % colors.length;
   const colorClass = colors[colorIndex];
@@ -51,7 +51,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
     >
       <span>{displayInitials}</span>
       {showStatus && user?.status === 'ACTIVE' && (
-        <span className="absolute bottom-0 right-0 w-1.5 h-1.5 bg-emerald-500 rounded-full ring-1 ring-white" />
+        <span className="absolute bottom-0 right-0 w-1.5 h-1.5 bg-emerald-500 rounded-full ring-1 ring-white dark:ring-slate-900" />
       )}
     </div>
   );

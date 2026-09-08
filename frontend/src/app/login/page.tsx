@@ -31,50 +31,15 @@ export default function EmployeeLoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [showHelpModal, setShowHelpModal] = useState(false);
 
-  // If already logged in
-  if (isLoggedIn) {
-    return (
-      <div className="min-h-screen bg-[#070a12] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-slate-900/90 border border-slate-800 p-8 rounded-2xl shadow-2xl backdrop-blur-xl text-center space-y-6">
-          <div className="w-16 h-16 bg-gradient-to-tr from-indigo-500 to-purple-600 rounded-2xl mx-auto flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
-            <CheckCircle2 className="w-9 h-9" />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold text-white">Active Session Detected</h2>
-            <p className="text-xs text-slate-400 mt-1">
-              You are currently signed in as <span className="font-semibold text-indigo-400">{currentUser?.name || currentUser?.email}</span>
-            </p>
-          </div>
-          <div className="pt-2 flex flex-col gap-3">
-            <Button
-              variant="primary"
-              onClick={() => router.push('/')}
-              className="w-full justify-center bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2.5"
-              leftIcon={<ArrowRight className="w-4 h-4" />}
-            >
-              Continue to Workspace Dashboard
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={logout}
-              className="w-full justify-center text-slate-400 hover:text-slate-200"
-            >
-              Sign Out / Switch Account
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
     try {
-      const success = await login(email, password);
+      const cleanEmail = email.trim();
+      const success = await login(cleanEmail, password);
       if (success) {
-        router.push('/');
+        window.location.href = '/';
       }
     } catch (err: any) {
       setError(err?.message || 'Invalid email or password. Please verify your credentials.');
@@ -84,22 +49,27 @@ export default function EmployeeLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070a12] relative overflow-hidden flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-      {/* Dynamic Background Glows */}
-      <div className="absolute top-[-15%] left-[20%] w-[550px] h-[550px] bg-indigo-600/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[15%] w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[140px] pointer-events-none" />
+    <div className="min-h-screen bg-[#090d16] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 border-t border-slate-800">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md mb-6">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors"
+        >
+          <span>← Back to Overview</span>
+        </Link>
+      </div>
 
       {/* Header Branding */}
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center relative z-10">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-semibold mb-5 shadow-sm">
-          <Briefcase className="w-3.5 h-3.5" />
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-300 text-xs font-medium mb-4">
+          <Briefcase className="w-3.5 h-3.5 text-indigo-400" />
           <span>Employee & Team Workspace</span>
         </div>
 
-        <h1 className="text-3xl font-extrabold text-white tracking-tight sm:text-4xl">
-          Welcome to <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">PulsePM</span>
+        <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          Sign In to PulsePM
         </h1>
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-1.5 text-xs text-slate-400">
           Sign in with your organization work email to access your sprints, boards, and tasks.
         </p>
       </div>
@@ -107,6 +77,35 @@ export default function EmployeeLoginPage() {
       {/* Main Login Card */}
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10">
         <div className="bg-slate-900/80 border border-slate-800/90 py-8 px-6 sm:px-10 shadow-2xl rounded-2xl backdrop-blur-xl">
+          {isLoggedIn && (
+            <div className="mb-5 p-3.5 bg-indigo-950/40 border border-indigo-800/60 rounded-xl space-y-2">
+              <div className="flex items-center gap-2 text-xs text-indigo-300">
+                <CheckCircle2 className="w-4 h-4 text-indigo-400 shrink-0" />
+                <span>Signed in as <strong className="text-white">{currentUser?.email}</strong></span>
+              </div>
+              <div className="flex items-center gap-2 pt-1">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  type="button"
+                  onClick={() => { window.location.href = '/'; }}
+                  className="bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] py-1 px-2.5 h-7"
+                >
+                  Continue to Workspace →
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  onClick={logout}
+                  className="text-slate-400 hover:text-slate-200 text-[11px] py-1 px-2.5 h-7"
+                >
+                  Sign Out
+                </Button>
+              </div>
+            </div>
+          )}
+
           {error && (
             <div className="mb-5 p-3.5 bg-red-950/70 border border-red-800 text-red-300 rounded-xl text-xs font-medium flex items-start gap-2.5 animate-fadeIn">
               <span className="text-base leading-none">⚠️</span>
@@ -115,36 +114,6 @@ export default function EmployeeLoginPage() {
           )}
 
           <form className="space-y-4" onSubmit={handleSubmit}>
-            {/* Organization Selector */}
-            {tenants && tenants.length > 0 && (
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5">
-                    <Building2 className="w-3.5 h-3.5 text-slate-400" />
-                    Organization Workspace
-                  </span>
-                  <span className="text-[10px] text-slate-500">Tenant Node</span>
-                </label>
-                <div className="relative">
-                  <select
-                    value={activeTenant?.id}
-                    onChange={(e) => {
-                      const t = tenants.find((x) => x.id === e.target.value);
-                      if (t) setActiveTenant(t);
-                    }}
-                    className="w-full bg-slate-950/70 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-200 appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
-                  >
-                    {tenants.map((t) => (
-                      <option key={t.id} value={t.id} className="bg-slate-900 text-slate-200">
-                        {t.name} ({t.slug})
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                </div>
-              </div>
-            )}
-
             {/* Work Email */}
             <div>
               <label className="block text-xs font-medium text-slate-300 mb-1.5">
@@ -234,12 +203,21 @@ export default function EmployeeLoginPage() {
           </form>
         </div>
 
-        {/* Link to Super Admin Console */}
-        <div className="mt-6 text-center">
+        {/* Links to Tenant Admin & Super Admin */}
+        <div className="mt-6 text-center space-y-2">
+          <p className="text-xs text-slate-400">
+            Organization Administrator?{' '}
+            <Link
+              href="/admin/login"
+              className="font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-4 transition-colors"
+            >
+              Sign in to Tenant Admin Portal →
+            </Link>
+          </p>
           <p className="text-xs text-slate-400">
             Platform Operator or Super Administrator?{' '}
             <Link
-              href="/super-login"
+              href="/super-admin"
               className="font-semibold text-amber-400 hover:text-amber-300 underline underline-offset-4 transition-colors"
             >
               Access Super Admin Console →

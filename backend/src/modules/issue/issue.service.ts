@@ -73,10 +73,16 @@ export class IssueService {
       createdAt: iss.createdAt.toISOString(),
       updatedAt: iss.updatedAt.toISOString(),
       position: iss.position,
-      subtasks: iss.subtasks.map((st) => ({
+      subtasks: iss.subtasks.map((st: any) => ({
         id: st.id,
         title: st.title,
-        completed: st.completed,
+        completed: st.completed || st.status === 'DONE',
+        status: st.status || (st.completed ? 'DONE' : 'TODO'),
+        activityType: st.activityType || 'Development',
+        estimatedHours: st.estimatedHours ? Number(st.estimatedHours) : undefined,
+        remainingHours: st.remainingHours ? Number(st.remainingHours) : undefined,
+        assigneeId: st.assigneeId,
+        order: st.order || 0,
       })),
       comments: iss.comments.map((c) => ({
         id: c.id,
@@ -125,10 +131,16 @@ export class IssueService {
       createdAt: iss.createdAt.toISOString(),
       updatedAt: iss.updatedAt.toISOString(),
       position: iss.position,
-      subtasks: iss.subtasks.map((st) => ({
+      subtasks: iss.subtasks.map((st: any) => ({
         id: st.id,
         title: st.title,
-        completed: st.completed,
+        completed: st.completed || st.status === 'DONE',
+        status: st.status || (st.completed ? 'DONE' : 'TODO'),
+        activityType: st.activityType || 'Development',
+        estimatedHours: st.estimatedHours ? Number(st.estimatedHours) : undefined,
+        remainingHours: st.remainingHours ? Number(st.remainingHours) : undefined,
+        assigneeId: st.assigneeId,
+        order: st.order || 0,
       })),
       comments: iss.comments.map((c) => ({
         id: c.id,
@@ -303,27 +315,128 @@ export class IssueService {
     return this.db.issue.delete({ where: { id: issueId } });
   }
 
-  // Subtasks
-  async addSubtask(tenantId: string, issueId: string, title: string) {
+  // Subtasks (Azure DevOps Decomposition)
+  async addSubtask(tenantId: string, issueId: string, data: any) {
     const issue = await this.db.issue.findFirst({
       where: { id: issueId, tenantId },
     });
     if (!issue) throw new NotFoundException('Issue not found');
 
+    const title = typeof data === 'string' ? data : data.title || 'New Sub-task';
+    const status = (typeof data === 'object' && data.status) || 'TODO';
+    const activityType = (typeof data === 'object' && data.activityType) || 'Development';
+    const estimatedHours =
+      typeof data === 'object' && data.estimatedHours
+        ? Number(data.estimatedHours)
+        : null;
+    const remainingHours =
+      typeof data === 'object' && data.remainingHours !== undefined
+        ? Number(data.remainingHours)
+        : estimatedHours;
+    const assigneeId =
+      typeof data === 'object' && data.assigneeId ? data.assigneeId : null;
+    const order = typeof data === 'object' && data.order ? Number(data.order) : 0;
+    const completed = status === 'DONE';
+
     return this.db.issueSubtask.create({
-      data: { issueId, title, completed: false },
+      data: {
+        issueId,
+        title,
+        status,
+        completed,
+        activityType,
+        estimatedHours,
+        remainingHours,
+        assigneeId,
+        order,
+      },
+      include: {
+        assignee: {
+          select: { id: true, name: true, email: true, initials: true, avatar: true },
+        },
+      },
+    });
+  }
+
+  async updateSubtask(
+    tenantId: string,
+    issueId: string,
+    subtaskId: string,
+    data: any,
+  ) {
+    const subtask = await this.db.issueSubtask.findUnique({
+      where: { id: subtaskId },
+      include: { issue: true },
+    });
+    if (!subtask || subtask.issue.tenantId !== tenantId) {
+      throw new NotFoundException('Subtask not found in tenant issue');
+    }
+
+    const updateData: any = {};
+    if (data.title !== undefined) updateData.title = data.title;
+    if (data.status !== undefined) {
+      updateData.status = data.status;
+      updateData.completed = data.status === 'DONE';
+    } else if (data.completed !== undefined) {
+      updateData.completed = Boolean(data.completed);
+      updateData.status = data.completed ? 'DONE' : 'TODO';
+    }
+    if (data.activityType !== undefined) updateData.activityType = data.activityType;
+    if (data.estimatedHours !== undefined) {
+      updateData.estimatedHours = data.estimatedHours
+        ? Number(data.estimatedHours)
+        : null;
+    }
+    if (data.remainingHours !== undefined) {
+      updateData.remainingHours =
+        data.remainingHours !== null ? Number(data.remainingHours) : null;
+    }
+    if (data.assigneeId !== undefined) {
+      updateData.assigneeId = data.assigneeId || null;
+    }
+    if (data.order !== undefined) updateData.order = Number(data.order);
+
+    return this.db.issueSubtask.update({
+      where: { id: subtaskId },
+      data: updateData,
+      include: {
+        assignee: {
+          select: { id: true, name: true, email: true, initials: true, avatar: true },
+        },
+      },
     });
   }
 
   async toggleSubtask(tenantId: string, issueId: string, subtaskId: string) {
     const subtask = await this.db.issueSubtask.findUnique({
       where: { id: subtaskId },
+      include: { issue: true },
     });
-    if (!subtask) throw new NotFoundException('Subtask not found');
+    if (!subtask || subtask.issue.tenantId !== tenantId) {
+      throw new NotFoundException('Subtask not found in tenant issue');
+    }
 
+    const newCompleted = !subtask.completed;
     return this.db.issueSubtask.update({
       where: { id: subtaskId },
-      data: { completed: !subtask.completed },
+      data: {
+        completed: newCompleted,
+        status: newCompleted ? 'DONE' : 'TODO',
+      },
+    });
+  }
+
+  async deleteSubtask(tenantId: string, issueId: string, subtaskId: string) {
+    const subtask = await this.db.issueSubtask.findUnique({
+      where: { id: subtaskId },
+      include: { issue: true },
+    });
+    if (!subtask || subtask.issue.tenantId !== tenantId) {
+      throw new NotFoundException('Subtask not found in tenant issue');
+    }
+
+    return this.db.issueSubtask.delete({
+      where: { id: subtaskId },
     });
   }
 }

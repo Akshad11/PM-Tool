@@ -20,14 +20,25 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Public()
+  @Get('workspaces')
+  async getWorkspaces() {
+    return this.authService.getPublicWorkspaces();
+  }
+
+  @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Body() body: any) {
-    const user = await this.authService.validateUser(body.email, body.password);
+    const cleanEmail = body?.email?.trim();
+    const user = await this.authService.validateUser(cleanEmail, body?.password);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials.');
     }
-    return this.authService.login(user);
+    return this.authService.login(user, {
+      portal: body.portal,
+      tenantId: body.tenantId,
+      tenantSlug: body.tenantSlug,
+    });
   }
 
   @UseGuards(RefreshTokenGuard)
@@ -40,8 +51,11 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async logout(@Req() req: any, @CurrentUser() user: any) {
-    const token = req.headers.authorization?.replace('Bearer ', '').trim();
+  async logout(@Req() req: any, @CurrentUser() user: any, @Body() body: any) {
+    const token =
+      body?.refreshToken ||
+      req.cookies?.refreshToken ||
+      req.headers.authorization?.replace('Bearer ', '').trim();
     await this.authService.logout(user.id, token);
   }
 

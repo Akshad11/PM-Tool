@@ -76,6 +76,7 @@ model User {
   notifications  Notification[]  @relation("UserNotifications")
   actedNotifs    Notification[]  @relation("ActorNotifications")
   activities     IssueActivity[]
+  assignedSubtasks IssueSubtask[] @relation("SubtaskAssignee")
 
   @@map("users")
 }
@@ -289,14 +290,21 @@ model Issue {
 }
 
 model IssueSubtask {
-  id        String   @id @default(uuid()) @db.Uuid
-  issueId   String   @map("issue_id") @db.Uuid
-  title     String
-  completed Boolean  @default(false)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id             String    @id @default(uuid()) @db.Uuid
+  issueId        String    @map("issue_id") @db.Uuid
+  title          String
+  status         String    @default("TODO") // TODO, IN_PROGRESS, IN_REVIEW, DONE, BLOCKED
+  completed      Boolean   @default(false)
+  activityType   String?   @default("Development") @map("activity_type")
+  estimatedHours Decimal?  @map("estimated_hours") @db.Decimal(5, 2)
+  remainingHours Decimal?  @map("remaining_hours") @db.Decimal(5, 2)
+  assigneeId     String?   @map("assignee_id") @db.Uuid
+  order          Int       @default(0)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
 
-  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  issue          Issue     @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  assignee       User?     @relation("SubtaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
 
   @@map("issue_subtasks")
 }

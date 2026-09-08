@@ -5,7 +5,7 @@ import { Briefcase, Mail, Lock, ArrowRight, Eye, EyeOff, Building2, ShieldCheck 
 import { Button } from '@/components/common/Button';
 
 export const UserLogin: React.FC = () => {
-  const { login, tenants, activeTenant, setActiveTenant } = useUI();
+  const { login, tenants, activeTenant, setActiveTenant, navigateTo } = useUI();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -18,7 +18,7 @@ export const UserLogin: React.FC = () => {
     setIsLoading(true);
     setError(null);
     try {
-      await login(email, password);
+      await login(email.trim(), password);
     } catch (err: any) {
       setError(err?.message || 'Invalid credentials. Please verify your email and password.');
     } finally {
@@ -27,25 +27,31 @@ export const UserLogin: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#070a12] relative overflow-hidden flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="absolute top-[-15%] left-[20%] w-[550px] h-[550px] bg-indigo-600/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[15%] w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[140px] pointer-events-none" />
+    <div className="min-h-screen bg-[#090d16] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 border-t border-slate-800">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md mb-6">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors"
+        >
+          <span>← Back to Overview</span>
+        </Link>
+      </div>
 
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center relative z-10">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-semibold mb-5 shadow-sm">
-          <Briefcase className="w-3.5 h-3.5" />
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-300 text-xs font-medium mb-4">
+          <Briefcase className="w-3.5 h-3.5 text-indigo-400" />
           <span>Employee & Team Workspace</span>
         </div>
 
-        <h1 className="text-3xl font-extrabold text-white tracking-tight sm:text-4xl">
-          PulsePM <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">Portal</span>
+        <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          PulsePM Workspace
         </h1>
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-1.5 text-xs text-slate-400">
           Sign in with your organization work email to access your sprints and tasks.
         </p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10">
+      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-slate-900/80 border border-slate-800/90 py-8 px-6 sm:px-10 shadow-2xl rounded-2xl backdrop-blur-xl">
           {error && (
             <div className="mb-5 p-3.5 bg-red-950/70 border border-red-800 text-red-300 rounded-xl text-xs font-medium flex items-start gap-2.5">
@@ -55,31 +61,6 @@ export const UserLogin: React.FC = () => {
           )}
 
           <form className="space-y-4" onSubmit={handleSubmit}>
-            {tenants && tenants.length > 0 && (
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5">
-                    <Building2 className="w-3.5 h-3.5 text-slate-400" />
-                    Organization Workspace
-                  </span>
-                  <span className="text-[10px] text-slate-500">Tenant Node</span>
-                </label>
-                <select
-                  value={activeTenant?.id}
-                  onChange={(e) => {
-                    const t = tenants.find((x) => x.id === e.target.value);
-                    if (t) setActiveTenant(t);
-                  }}
-                  className="w-full bg-slate-950/70 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
-                >
-                  {tenants.map((t) => (
-                    <option key={t.id} value={t.id} className="bg-slate-900 text-slate-200">
-                      {t.name} ({t.slug})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
 
             <div>
               <label className="block text-xs font-medium text-slate-300 mb-1.5">
@@ -157,11 +138,20 @@ export const UserLogin: React.FC = () => {
           </form>
         </div>
 
-        <div className="mt-6 text-center">
+        <div className="mt-6 text-center space-y-2">
+          <p className="text-xs text-slate-400">
+            Organization Administrator?{' '}
+            <Link
+              href="/admin/login"
+              className="font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-4 transition-colors"
+            >
+              Sign in to Tenant Admin Portal →
+            </Link>
+          </p>
           <p className="text-xs text-slate-400">
             Platform Operator or Super Administrator?{' '}
             <Link
-              href="/super-login"
+              href="/super-admin"
               className="font-semibold text-amber-400 hover:text-amber-300 underline underline-offset-4 transition-colors"
             >
               Access Super Admin Console →

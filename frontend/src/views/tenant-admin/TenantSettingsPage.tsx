@@ -94,31 +94,31 @@ export const TenantSettingsPage: React.FC = () => {
           description="Enforce multi-factor authentication and single sign-on."
         >
           <div className="space-y-3">
-            <label className="flex items-start gap-3 p-3 bg-zinc-50 border border-zinc-200/80 rounded-[5px] cursor-pointer hover:bg-zinc-100/50">
+            <label className="flex items-start gap-3 p-3 bg-zinc-50 dark:bg-slate-800/60 border border-zinc-200/80 dark:border-slate-700/80 rounded-[5px] cursor-pointer hover:bg-zinc-100/50 dark:hover:bg-slate-800 transition-colors">
               <input
                 type="checkbox"
                 checked={mfaEnforced}
                 onChange={(e) => setMfaEnforced(e.target.checked)}
-                className="mt-0.5 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-500"
+                className="mt-0.5 rounded border-zinc-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500 bg-white dark:bg-slate-700 cursor-pointer"
               />
               <div>
-                <div className="font-semibold text-xs text-zinc-900">Enforce Multi-Factor Authentication (MFA)</div>
-                <div className="text-zinc-500 text-[11px] mt-0.5">
+                <div className="font-semibold text-xs text-zinc-900 dark:text-white">Enforce Multi-Factor Authentication (MFA)</div>
+                <div className="text-zinc-500 dark:text-slate-400 text-[11px] mt-0.5">
                   Require all workspace members to configure TOTP authenticator apps before accessing resources.
                 </div>
               </div>
             </label>
 
-            <label className="flex items-start gap-3 p-3 bg-zinc-50 border border-zinc-200/80 rounded-[5px] cursor-pointer hover:bg-zinc-100/50">
+            <label className="flex items-start gap-3 p-3 bg-zinc-50 dark:bg-slate-800/60 border border-zinc-200/80 dark:border-slate-700/80 rounded-[5px] cursor-pointer hover:bg-zinc-100/50 dark:hover:bg-slate-800 transition-colors">
               <input
                 type="checkbox"
                 checked={ssoEnabled}
                 onChange={(e) => setSsoEnabled(e.target.checked)}
-                className="mt-0.5 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-500"
+                className="mt-0.5 rounded border-zinc-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500 bg-white dark:bg-slate-700 cursor-pointer"
               />
               <div>
-                <div className="font-semibold text-xs text-zinc-900">SAML 2.0 / Okta Single Sign-On (SSO)</div>
-                <div className="text-zinc-500 text-[11px] mt-0.5">
+                <div className="font-semibold text-xs text-zinc-900 dark:text-white">SAML 2.0 / Okta Single Sign-On (SSO)</div>
+                <div className="text-zinc-500 dark:text-slate-400 text-[11px] mt-0.5">
                   Route organization logins through your central identity provider.
                 </div>
               </div>
@@ -130,11 +130,12 @@ export const TenantSettingsPage: React.FC = () => {
         <SettingsSection
           title="Danger Zone"
           description="Irreversible actions regarding this tenant organization."
+          danger
         >
-          <div className="p-4 bg-red-50/50 border border-red-200 rounded-[5px] flex items-center justify-between gap-4">
+          <div className="p-4 bg-red-50/50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/60 rounded-[5px] flex items-center justify-between gap-4">
             <div>
-              <div className="font-semibold text-red-900">Delete this Workspace</div>
-              <div className="text-red-700 text-[11px] mt-0.5">
+              <div className="font-semibold text-red-900 dark:text-red-300">Delete this Workspace</div>
+              <div className="text-red-700 dark:text-red-400 text-[11px] mt-0.5">
                 Permanently destroys all project data, sprints, and membership records.
               </div>
             </div>

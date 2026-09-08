@@ -14,32 +14,46 @@ export const TenantInvitationsPage: React.FC = () => {
 
   return (
     <div>
-      <PageHeader title="Pending Invitations"
+      <PageHeader
+        title="Pending Invitations"
         subtitle="Track active email invitations sent to prospective team members."
         actions={
-          <Button variant="primary" leftIcon={<UserPlus className="w-4 h-4" />} onClick={() => setIsInviteUserOpen(true)}>
+          <Button
+            variant="primary"
+            leftIcon={<UserPlus className="w-4 h-4" />}
+            onClick={() => setIsInviteUserOpen(true)}
+          >
             Send Invitation
           </Button>
         }
       />
 
-      <div className="px-4 sm:px-6 pb-6 space-y-6">
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-          <div className="divide-y divide-slate-800">
-            {invitations.map(inv => (
-              <div key={inv.id} className="py-3 px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="px-4 sm:px-6 py-6 space-y-6">
+        <div className="bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-xl p-4 shadow-2xs">
+          <div className="divide-y divide-zinc-100 dark:divide-slate-800">
+            {invitations.map((inv) => (
+              <div
+                key={inv.id}
+                className="py-3 px-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-50 dark:hover:bg-slate-800/60 rounded-lg transition-colors"
+              >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="w-8 h-8 bg-indigo-500/10 text-indigo-400 rounded-full flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center shrink-0">
                     <Mail className="w-4 h-4" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold text-slate-200 truncate">{inv.email}</div>
-                    <div className="text-xs text-slate-400 truncate">Invited as {inv.role} • {inv.sentAt}</div>
+                    <div className="text-sm font-semibold text-zinc-900 dark:text-slate-100 truncate">{inv.email}</div>
+                    <div className="text-xs text-zinc-500 dark:text-slate-400 truncate">
+                      Invited as <span className="font-medium text-zinc-700 dark:text-slate-300">{inv.role}</span> • {inv.sentAt}
+                    </div>
                   </div>
                 </div>
                 <div className="flex gap-2 shrink-0 self-end sm:self-auto">
-                  <Button variant="ghost" size="sm" leftIcon={<RefreshCw className="w-3.5 h-3.5" />}>Resend</Button>
-                  <Button variant="ghost" size="sm" leftIcon={<XCircle className="w-3.5 h-3.5 text-rose-400" />}>Revoke</Button>
+                  <Button variant="secondary" size="xs" leftIcon={<RefreshCw className="w-3 h-3" />}>
+                    Resend
+                  </Button>
+                  <Button variant="destructive" size="xs" leftIcon={<XCircle className="w-3 h-3 text-rose-500" />}>
+                    Revoke
+                  </Button>
                 </div>
               </div>
             ))}

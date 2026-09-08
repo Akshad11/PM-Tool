@@ -15,34 +15,36 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full flex flex-col gap-1 text-left">
         {label && (
-          <label htmlFor={inputId} className="text-xs font-medium text-zinc-700 select-none">
+          <label htmlFor={inputId} className="text-xs font-medium text-zinc-700 dark:text-slate-300 select-none">
             {label}
           </label>
         )}
         <div className="relative flex items-center">
           {leftIcon && (
-            <div className="absolute left-2.5 text-zinc-400 pointer-events-none flex items-center">
+            <div className="absolute left-2.5 text-zinc-400 dark:text-slate-500 pointer-events-none flex items-center">
               {leftIcon}
             </div>
           )}
           <input
             id={inputId}
             ref={ref}
-            className={`w-full h-8 px-2.5 text-xs bg-white text-zinc-900 placeholder:text-zinc-400 border rounded-[5px] transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-1 disabled:bg-zinc-50 disabled:text-zinc-400 disabled:cursor-not-allowed ${
+            className={`w-full h-8 px-2.5 text-xs bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 border rounded-[5px] transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-purple-500/50 focus:ring-offset-1 disabled:bg-zinc-50 dark:disabled:bg-slate-900 disabled:text-zinc-400 dark:disabled:text-slate-600 disabled:cursor-not-allowed ${
               leftIcon ? 'pl-8' : ''
             } ${rightIcon ? 'pr-8' : ''} ${
-              error ? 'border-red-300 focus:border-red-400 focus:ring-red-200' : 'border-zinc-200 hover:border-zinc-300 focus:border-zinc-400'
+              error
+                ? 'border-red-300 dark:border-red-800 focus:border-red-400 focus:ring-red-200'
+                : 'border-zinc-200 dark:border-slate-700 hover:border-zinc-300 dark:hover:border-slate-600 focus:border-zinc-400 dark:focus:border-purple-500'
             } ${className}`}
             {...props}
           />
           {rightIcon && (
-            <div className="absolute right-2.5 text-zinc-400 pointer-events-none flex items-center">
+            <div className="absolute right-2.5 text-zinc-400 dark:text-slate-500 pointer-events-none flex items-center">
               {rightIcon}
             </div>
           )}
         </div>
-        {error && <p className="text-[11px] text-red-600 mt-0.5">{error}</p>}
-        {!error && hint && <p className="text-[11px] text-zinc-500 mt-0.5">{hint}</p>}
+        {error && <p className="text-[11px] text-red-600 dark:text-red-400 mt-0.5">{error}</p>}
+        {!error && hint && <p className="text-[11px] text-zinc-500 dark:text-slate-400 mt-0.5">{hint}</p>}
       </div>
     );
   }

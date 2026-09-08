@@ -6,7 +6,8 @@ import { SuperAdminShell } from '@/components/shell/SuperAdminShell';
 import { TenantAdminShell } from '@/components/shell/TenantAdminShell';
 import { UserShell } from '@/components/shell/UserShell';
 
-// Auth Pages
+// Public & Auth Pages
+import { LandingPage } from '@/views/LandingPage';
 import { UserLogin } from '@/views/auth/UserLogin';
 import { TenantAdminLogin } from '@/views/auth/TenantAdminLogin';
 import { SuperAdminLogin } from '@/views/auth/SuperAdminLogin';
@@ -37,6 +38,8 @@ import { TenantDetailPage } from '@/views/super-admin/TenantDetailPage';
 import { PlatformUsersPage } from '@/views/super-admin/PlatformUsersPage';
 import { PlatformAuditLogsPage } from '@/views/super-admin/PlatformAuditLogsPage';
 import { PlatformSettingsPage } from '@/views/super-admin/PlatformSettingsPage';
+import { TenantAdminsPage } from '@/views/super-admin/TenantAdminsPage';
+import { GlobalRolesPermissionsPage } from '@/views/super-admin/GlobalRolesPermissionsPage';
 
 // Tenant Admin Pages
 import { TenantAdminDashboard } from '@/views/tenant-admin/TenantAdminDashboard';
@@ -76,6 +79,10 @@ const SuperAdminContentRouter: React.FC = () => {
       return <TenantDetailPage />;
     case 'super-admin-users':
       return <PlatformUsersPage />;
+    case 'super-admin-admin-users':
+      return <TenantAdminsPage />;
+    case 'super-admin-roles-permissions':
+      return <GlobalRolesPermissionsPage />;
     case 'super-admin-audit-logs':
       return <PlatformAuditLogsPage />;
     case 'super-admin-settings':
@@ -220,21 +227,10 @@ const AppCore: React.FC = () => {
     );
   }
 
-  // 1. Unauthenticated or Login views
+  // 1. Unauthenticated: always render LandingPage on root /
   if (!isLoggedIn) {
-    if (currentPage === 'tenant-admin-login') {
-      return <TenantAdminLogin />;
-    }
-    if (currentPage === 'super-admin-login') {
-      return <SuperAdminLogin />;
-    }
-    return <UserLogin />;
+    return <LandingPage />;
   }
-
-  // Explicit Auth page requests while logged in
-  if (currentPage === 'login') return <UserLogin />;
-  if (currentPage === 'tenant-admin-login') return <TenantAdminLogin />;
-  if (currentPage === 'super-admin-login') return <SuperAdminLogin />;
 
   // 2. Authenticated shell routing based on authRole
   return (

@@ -106,19 +106,30 @@ export class IssueController {
   async addSubtask(
     @CurrentUser() user: any,
     @Param('id') id: string,
-    @Body('title') title: string,
+    @Body() body: any,
   ) {
     const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
-    return this.issueService.addSubtask(tenantId, id, title);
+    return this.issueService.addSubtask(tenantId, id, body);
   }
 
   @Patch(':id/subtasks/:subtaskId')
-  async toggleSubtask(
+  async updateSubtask(
+    @CurrentUser() user: any,
+    @Param('id') id: string,
+    @Param('subtaskId') subtaskId: string,
+    @Body() body: any,
+  ) {
+    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    return this.issueService.updateSubtask(tenantId, id, subtaskId, body);
+  }
+
+  @Delete(':id/subtasks/:subtaskId')
+  async deleteSubtask(
     @CurrentUser() user: any,
     @Param('id') id: string,
     @Param('subtaskId') subtaskId: string,
   ) {
     const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
-    return this.issueService.toggleSubtask(tenantId, id, subtaskId);
+    return this.issueService.deleteSubtask(tenantId, id, subtaskId);
   }
 }

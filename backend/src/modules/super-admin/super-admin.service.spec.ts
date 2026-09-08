@@ -49,7 +49,17 @@ describe('SuperAdminService', () => {
         },
       ]),
       findUnique: jest.fn().mockImplementation(({ where }) => {
-        if (where.id === 't-1') {
+        if (where.id === 't-1' || where.slug === 'acme-technologies') {
+          return Promise.resolve({
+            id: 't-1',
+            name: 'Acme Technologies',
+            status: 'ACTIVE',
+          });
+        }
+        return Promise.resolve(null);
+      }),
+      findFirst: jest.fn().mockImplementation(({ where }) => {
+        if (where?.id === 't-1' || where?.slug === 'acme-technologies' || where?.slug === 't-1') {
           return Promise.resolve({
             id: 't-1',
             name: 'Acme Technologies',
@@ -74,11 +84,11 @@ describe('SuperAdminService', () => {
       findMany: jest.fn().mockResolvedValue([
         {
           id: 'u-1',
-          name: 'Rahul Mehta',
+          name: 'Root Super Admin',
           email: 'superadmin@system.com',
           status: 'ACTIVE',
           createdAt: new Date(),
-          initials: 'RM',
+          initials: 'SA',
         },
       ]),
       findUnique: jest.fn().mockImplementation(({ where }) => {

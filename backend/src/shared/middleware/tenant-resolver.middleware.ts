@@ -11,6 +11,19 @@ export class TenantResolverMiddleware implements NestMiddleware {
   constructor(private readonly tenantContext: TenantContextService) {}
 
   use(req: Request, res: Response, next: NextFunction) {
+    // Super Admin and Auth routes operate platform-wide across all tenants and must not be restricted to a single tenant context
+    const isExcludedRoute =
+      req.originalUrl?.includes('/super-admin') ||
+      req.baseUrl?.includes('/super-admin') ||
+      req.path?.includes('/super-admin') ||
+      req.originalUrl?.includes('/auth') ||
+      req.baseUrl?.includes('/auth') ||
+      req.path?.includes('/auth');
+
+    if (isExcludedRoute) {
+      return next();
+    }
+
     let tenantId = req.headers['x-tenant-id'] as string;
 
     // Fallback: Resolve subdomain only if host is NOT an IP address or localhost

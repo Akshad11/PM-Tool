@@ -33,7 +33,9 @@ export class AuthService {
         where: { userId: user.id },
         include: { role: true },
       });
-      const roles = userRoles.map((ur) => ur.role.code);
+      const roles = userRoles
+        .filter((ur) => !user.tenantId || ur.role.tenantId === user.tenantId)
+        .map((ur) => ur.role.code);
 
       const { passwordHash, ...result } = user;
       return { ...result, roles };
@@ -41,7 +43,104 @@ export class AuthService {
     return null;
   }
 
-  async login(user: any) {
+  async getPublicWorkspaces() {
+    return this.db.tenant.findMany({
+      where: { isActive: true, deletedAt: null },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        plan: true,
+        status: true,
+      },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async login(
+    user: any,
+    options?: { portal?: string; tenantId?: string; tenantSlug?: string },
+  ) {
+    const portal = options?.portal;
+    const requestedTenantId = options?.tenantId;
+    const requestedTenantSlug = options?.tenantSlug;
+
+    const isSuperAdmin = !user.tenantId && user.roles?.includes('super_admin');
+    const isTenantAdmin =
+      !!user.tenantId &&
+      user.roles?.some((r: string) => r.toLowerCase().includes('admin'));
+
+    // ─── Rule 1: Super Admin Portal Enforcement ──────────────────────────────
+    if (portal === 'SUPER_ADMIN') {
+      if (!isSuperAdmin) {
+        let orgHint = '';
+        if (user.tenantId) {
+          const tenant = await this.db.tenant.findUnique({
+            where: { id: user.tenantId },
+            select: { name: true },
+          });
+          if (tenant) {
+            orgHint = ` '${user.email}' is a Workspace Administrator for '${tenant.name}'. Please sign in at the Organization Portal (/admin/login).`;
+          }
+        }
+        throw new UnauthorizedException(
+          orgHint ||
+            'Access denied. Only Super Administrators can sign in through the Platform Super Admin Portal.',
+        );
+      }
+    } else if (portal === 'USER' || portal === 'TENANT_ADMIN') {
+      if (isSuperAdmin) {
+        throw new UnauthorizedException(
+          'Super Administrators must sign in through the Platform Super Admin Portal (/super-login).',
+        );
+      }
+    }
+
+    // ─── Rule 2: Tenant Admin Portal Enforcement ─────────────────────────────
+    if (portal === 'TENANT_ADMIN') {
+      if (!isTenantAdmin) {
+        throw new UnauthorizedException(
+          'Access denied. Organization Administrator privileges are required for the Tenant Admin Portal.',
+        );
+      }
+    }
+
+    // ─── Rule 3: Tenant Scoping for Tenant Users ─────────────────────────────
+    if (!isSuperAdmin && user.tenantId) {
+      const userTenant = await this.db.tenant.findUnique({
+        where: { id: user.tenantId },
+      });
+      if (
+        !userTenant ||
+        !userTenant.isActive ||
+        userTenant.status === 'SUSPENDED'
+      ) {
+        throw new UnauthorizedException(
+          'Your organization workspace is suspended or inactive. Please contact platform operations.',
+        );
+      }
+
+      // If tenant slug is specified, it must match user's tenant slug, name, or ID
+      if (requestedTenantSlug) {
+        const cleanSlug = requestedTenantSlug.trim().toLowerCase();
+        const matchesSlug = userTenant.slug?.toLowerCase() === cleanSlug;
+        const matchesName = userTenant.name?.toLowerCase() === cleanSlug;
+        const matchesId = userTenant.id === requestedTenantSlug.trim();
+        if (!matchesSlug && !matchesName && !matchesId) {
+          throw new UnauthorizedException(
+            'Access denied. You can only sign in to your assigned organization workspace.',
+          );
+        }
+      }
+
+      // If tenantId is specified, it must match user's tenantId
+      if (requestedTenantId && requestedTenantId !== user.tenantId) {
+        throw new UnauthorizedException(
+          'Access denied. You do not belong to the selected organization workspace.',
+        );
+      }
+    }
+
     if (user.isMfaEnabled) {
       const mfaToken = this.jwtService.sign(
         { sub: user.id, email: user.email, tempMfa: true },
@@ -55,9 +154,16 @@ export class AuthService {
 
     const tokens = await this.generateTokens(user);
     const profile = await this.getProfile(user.id);
+    const tenant = user.tenantId
+      ? await this.db.tenant.findUnique({
+          where: { id: user.tenantId },
+        })
+      : null;
+
     return {
       ...tokens,
       user: profile,
+      tenant,
     };
   }
 
@@ -152,10 +258,13 @@ export class AuthService {
       where: { userId },
       include: { role: true },
     });
-    const roles = rolesData.map((ur) => ur.role.code);
+    const filteredRolesData = rolesData.filter(
+      (ur) => !user.tenantId || ur.role.tenantId === user.tenantId,
+    );
+    const roles = filteredRolesData.map((ur) => ur.role.code);
 
     const permissions: string[] = [];
-    for (const roleData of rolesData) {
+    for (const roleData of filteredRolesData) {
       const rpData = await this.db.rolePermission.findMany({
         where: { roleId: roleData.roleId },
         include: { permission: true },
@@ -164,9 +273,14 @@ export class AuthService {
     }
 
     let authRole = 'USER';
-    if (roles.includes('super_admin')) {
+    if (!user.tenantId && roles.includes('super_admin')) {
       authRole = 'SUPER_ADMIN';
-    } else if (roles.some((r) => r.toLowerCase().includes('admin'))) {
+    } else if (
+      user.tenantId &&
+      (roles.some((r) => r.toLowerCase().includes('admin')) ||
+        roles.some((r) => r.toLowerCase().includes('lead')) ||
+        roles.some((r) => r.toLowerCase().includes('manager')))
+    ) {
       authRole = 'TENANT_ADMIN';
     }
 

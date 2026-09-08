@@ -41,23 +41,23 @@ export const CreateRoleModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-      <div className="w-full max-w-2xl bg-white border border-zinc-200 rounded-[8px] shadow-2xl p-5 space-y-4 animate-in fade-in zoom-in-98 duration-150 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+      <div className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-[8px] shadow-2xl p-5 space-y-4 animate-in fade-in zoom-in-98 duration-150 max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+        <div className="flex items-center justify-between border-b border-zinc-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded bg-purple-50 text-purple-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 flex items-center justify-center">
               <Shield className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-zinc-900">Create Custom Access Role</h2>
-              <p className="text-[11px] text-zinc-500">Define custom capabilities across resources</p>
+              <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Create Custom Access Role</h2>
+              <p className="text-[11px] text-zinc-500 dark:text-slate-400">Define custom capabilities across resources</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setIsCreateRoleOpen(false)}
-            className="text-zinc-400 hover:text-zinc-700 cursor-pointer"
+            className="text-zinc-400 hover:text-zinc-700 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -66,31 +66,31 @@ export const CreateRoleModal: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div className="grid grid-cols-1 gap-3">
             <div>
-              <label className="block text-zinc-700 font-semibold mb-1">Role Title</label>
+              <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-1">Role Title</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
                 placeholder="e.g. Release Manager or QA Specialist"
-                className="w-full px-3 py-1.5 bg-zinc-50 border border-zinc-300 rounded-[5px] text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900"
+                className="w-full px-3 py-1.5 bg-zinc-50 dark:bg-slate-800 border border-zinc-300 dark:border-slate-700 rounded-[5px] text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-slate-500 focus:outline-none focus:border-zinc-900 dark:focus:border-purple-500"
               />
             </div>
 
             <div>
-              <label className="block text-zinc-700 font-semibold mb-1">Description</label>
+              <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-1">Description</label>
               <input
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="e.g. Authorizes deployment tagging and release candidate tracking"
-                className="w-full px-3 py-1.5 bg-zinc-50 border border-zinc-300 rounded-[5px] text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900"
+                className="w-full px-3 py-1.5 bg-zinc-50 dark:bg-slate-800 border border-zinc-300 dark:border-slate-700 rounded-[5px] text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-slate-500 focus:outline-none focus:border-zinc-900 dark:focus:border-purple-500"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-zinc-700 font-semibold mb-2">Resource Permission Matrix</label>
+            <label className="block text-zinc-700 dark:text-slate-300 font-semibold mb-2">Resource Permission Matrix</label>
             <PermissionMatrix
               permissions={permissions}
               editable={true}
@@ -98,7 +98,7 @@ export const CreateRoleModal: React.FC = () => {
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-100">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-100 dark:border-slate-800">
             <Button
               type="button"
               variant="secondary"

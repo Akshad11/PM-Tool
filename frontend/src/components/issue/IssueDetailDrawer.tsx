@@ -7,7 +7,7 @@ import { IssueTypeIcon } from '../common/IssueTypeIcon';
 import { PriorityBadge } from '../common/PriorityBadge';
 import { StatusBadge } from '../common/StatusBadge';
 import { UserAvatar } from '../common/UserAvatar';
-import { IssueStatus, Priority, IssueType } from '@/types';
+import { IssueStatus, Priority, IssueType, SubtaskStatus, SubtaskActivityType } from '@/types';
 import {
   Calendar,
   CheckSquare,
@@ -20,6 +20,18 @@ import {
   X,
   ExternalLink,
   Layers,
+  Clock,
+  UserCheck,
+  CheckCircle2,
+  Code2,
+  Terminal,
+  Palette,
+  FileText,
+  Check,
+  ChevronDown,
+  Sparkles,
+  AlertCircle,
+  TrendingUp,
 } from 'lucide-react';
 
 export const IssueDetailDrawer: React.FC = () => {
@@ -37,12 +49,17 @@ export const IssueDetailDrawer: React.FC = () => {
     addCommentToIssue,
     toggleSubtask,
     addSubtask,
+    updateSubtask,
+    deleteSubtask,
     navigateTo,
   } = useUI();
 
   const [activeTab, setActiveTab] = useState<'comments' | 'activity' | 'attachments'>('comments');
   const [commentInput, setCommentInput] = useState('');
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
+  const [newSubtaskActivity, setNewSubtaskActivity] = useState<string>('Development');
+  const [newSubtaskAssigneeId, setNewSubtaskAssigneeId] = useState<string>('');
+  const [newSubtaskEstHours, setNewSubtaskEstHours] = useState<string>('2');
   const [isAddingSubtask, setIsAddingSubtask] = useState(false);
   const [newLabelInput, setNewLabelInput] = useState('');
   const [showAddLabel, setShowAddLabel] = useState(false);
@@ -67,7 +84,14 @@ export const IssueDetailDrawer: React.FC = () => {
   const handleAddSubtaskSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newSubtaskTitle.trim()) return;
-    addSubtask(issue.id, newSubtaskTitle);
+    addSubtask(issue.id, {
+      title: newSubtaskTitle.trim(),
+      status: 'TODO',
+      activityType: newSubtaskActivity || 'Development',
+      estimatedHours: newSubtaskEstHours ? parseFloat(newSubtaskEstHours) : 2,
+      remainingHours: newSubtaskEstHours ? parseFloat(newSubtaskEstHours) : 2,
+      assigneeId: newSubtaskAssigneeId || currentUser.id,
+    });
     setNewSubtaskTitle('');
     setIsAddingSubtask(false);
   };
@@ -384,66 +408,339 @@ export const IssueDetailDrawer: React.FC = () => {
           />
         </div>
 
-        {/* Subtasks / Checklist */}
-        <div className="border border-zinc-200 rounded-[6px] p-3 bg-zinc-50/40">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-zinc-800 flex items-center gap-1.5">
-              <CheckSquare className="w-3.5 h-3.5 text-zinc-500" />
-              Subtasks ({issue.subtasks.filter((s) => s.completed).length}/{issue.subtasks.length})
-            </span>
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={() => setIsAddingSubtask(true)}
-              leftIcon={<Plus className="w-3 h-3" />}
-            >
-              Add subtask
-            </Button>
-          </div>
+        {/* Azure DevOps-Style Child Work Items / Sub-tasks */}
+        <div className="border border-zinc-200 rounded-[8px] p-4 bg-zinc-50/70 space-y-3">
+          {/* Section Header & Rollup Metrics */}
+          {(() => {
+            const totalSubtasks = issue.subtasks.length;
+            const completedCount = issue.subtasks.filter(
+              (s) => s.completed || s.status === 'DONE'
+            ).length;
+            const percentComplete = totalSubtasks > 0 ? Math.round((completedCount / totalSubtasks) * 100) : 0;
+            const totalEstimated = issue.subtasks.reduce(
+              (sum, s) => sum + (Number(s.estimatedHours) || 0),
+              0
+            );
+            const totalRemaining = issue.subtasks.reduce(
+              (sum, s) => (s.status === 'DONE' ? sum : sum + (Number(s.remainingHours ?? s.estimatedHours) || 0)),
+              0
+            );
+            const allCompleted = totalSubtasks > 0 && completedCount === totalSubtasks;
 
-          <div className="space-y-1.5">
-            {issue.subtasks.map((st) => (
-              <div
-                key={st.id}
-                onClick={() => toggleSubtask(issue.id, st.id)}
-                className="flex items-center gap-2 px-2 py-1 rounded hover:bg-white transition-colors cursor-pointer border border-transparent hover:border-zinc-200"
-              >
-                <input
-                  type="checkbox"
-                  checked={st.completed}
-                  onChange={() => {}}
-                  className="rounded border-zinc-300 text-zinc-900 focus:ring-0 w-3.5 h-3.5"
-                />
-                <span
-                  className={`text-xs ${
-                    st.completed ? 'line-through text-zinc-400' : 'text-zinc-800'
+            return (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-6 h-6 rounded bg-blue-500/10 text-blue-600 flex items-center justify-center font-bold text-xs">
+                      <CheckSquare className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <span className="text-xs font-bold text-zinc-900">Child Work Items & Sub-tasks</span>
+                      <span className="ml-2 text-[11px] font-semibold text-zinc-500">
+                        {completedCount} of {totalSubtasks} completed ({percentComplete}%)
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {totalEstimated > 0 && (
+                      <span className="text-[11px] font-medium text-zinc-500 bg-white border border-zinc-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <Clock className="w-3 h-3 text-zinc-400" />
+                        {totalRemaining}h rem / {totalEstimated}h total
+                      </span>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => setIsAddingSubtask(!isAddingSubtask)}
+                      leftIcon={<Plus className="w-3 h-3" />}
+                    >
+                      {isAddingSubtask ? 'Close' : 'Add Child'}
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Progress Roll-up Bar */}
+                {totalSubtasks > 0 && (
+                  <div className="w-full bg-zinc-200 h-2 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full transition-all duration-300 ${
+                        percentComplete === 100 ? 'bg-emerald-500' : 'bg-blue-600'
+                      }`}
+                      style={{ width: `${percentComplete}%` }}
+                    />
+                  </div>
+                )}
+
+                {/* Auto-transition prompt if all subtasks done */}
+                {allCompleted && issue.status !== 'DONE' && (
+                  <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between text-xs text-emerald-900 animate-in fade-in duration-200">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>All child work items completed! Transition parent story to <strong>Done</strong>?</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => updateIssue(issue.id, { status: 'DONE' })}
+                      className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] rounded transition-colors cursor-pointer shadow-xs"
+                    >
+                      Mark Story Done
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* Subtasks Item List */}
+          <div className="space-y-2 pt-1">
+            {issue.subtasks.map((st, idx) => {
+              const subAssignee = users.find((u) => u.id === st.assigneeId);
+              const isDone = st.completed || st.status === 'DONE';
+              const currentStatus = st.status || (st.completed ? 'DONE' : 'TODO');
+              const activity = st.activityType || 'Development';
+
+              // Activity color mapping
+              const activityStyles: Record<string, string> = {
+                Development: 'bg-blue-50 text-blue-700 border-blue-200',
+                DevOps: 'bg-amber-50 text-amber-700 border-amber-200',
+                Testing: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                Design: 'bg-purple-50 text-purple-700 border-purple-200',
+                Documentation: 'bg-sky-50 text-sky-700 border-sky-200',
+              };
+
+              const statusStyles: Record<string, string> = {
+                TODO: 'bg-zinc-100 text-zinc-700 border-zinc-200',
+                IN_PROGRESS: 'bg-blue-50 text-blue-700 border-blue-300 font-semibold',
+                IN_REVIEW: 'bg-amber-50 text-amber-700 border-amber-300 font-semibold',
+                DONE: 'bg-emerald-50 text-emerald-700 border-emerald-300 font-semibold',
+                BLOCKED: 'bg-rose-50 text-rose-700 border-rose-300 font-semibold',
+              };
+
+              return (
+                <div
+                  key={st.id || idx}
+                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg border transition-all ${
+                    isDone
+                      ? 'bg-zinc-100/60 border-zinc-200 opacity-75'
+                      : 'bg-white border-zinc-200/90 shadow-xs hover:border-zinc-300'
                   }`}
                 >
-                  {st.title}
-                </span>
-              </div>
-            ))}
+                  {/* Left: Checkbox + Title */}
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <button
+                      type="button"
+                      onClick={() => toggleSubtask(issue.id, st.id)}
+                      className={`w-4 h-4 rounded border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                        isDone
+                          ? 'bg-emerald-600 border-emerald-600 text-white'
+                          : 'border-zinc-300 bg-white hover:border-zinc-400'
+                      }`}
+                    >
+                      {isDone && <Check className="w-3 h-3 stroke-[3]" />}
+                    </button>
 
+                    <div className="min-w-0 flex-1">
+                      <span
+                        className={`text-xs font-medium block truncate ${
+                          isDone ? 'line-through text-zinc-400' : 'text-zinc-900'
+                        }`}
+                      >
+                        {st.title}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Right: Metadata Pills (Status, Activity, Assignee, Hours, Delete) */}
+                  <div className="flex items-center gap-2 shrink-0 pl-6 sm:pl-0 flex-wrap">
+                    {/* Status Picker */}
+                    <select
+                      value={currentStatus}
+                      onChange={(e) =>
+                        updateSubtask(issue.id, st.id, {
+                          status: e.target.value as SubtaskStatus,
+                        })
+                      }
+                      className={`text-[10px] px-2 py-0.5 rounded border focus:outline-none cursor-pointer ${
+                        statusStyles[currentStatus] || 'bg-zinc-100 text-zinc-700 border-zinc-200'
+                      }`}
+                    >
+                      <option value="TODO">To Do</option>
+                      <option value="IN_PROGRESS">In Progress</option>
+                      <option value="IN_REVIEW">In Review</option>
+                      <option value="DONE">Done</option>
+                      <option value="BLOCKED">Blocked</option>
+                    </select>
+
+                    {/* Activity Pill */}
+                    <select
+                      value={activity}
+                      onChange={(e) =>
+                        updateSubtask(issue.id, st.id, {
+                          activityType: e.target.value as SubtaskActivityType,
+                        })
+                      }
+                      className={`text-[10px] px-2 py-0.5 rounded border focus:outline-none cursor-pointer font-medium ${
+                        activityStyles[activity] || 'bg-zinc-50 text-zinc-600 border-zinc-200'
+                      }`}
+                    >
+                      <option value="Development">Dev</option>
+                      <option value="DevOps">DevOps</option>
+                      <option value="Testing">QA/Test</option>
+                      <option value="Design">Design</option>
+                      <option value="Documentation">Docs</option>
+                    </select>
+
+                    {/* Assignee Picker */}
+                    <div className="flex items-center gap-1 bg-zinc-50 border border-zinc-200 rounded px-1.5 py-0.5">
+                      {subAssignee ? (
+                        <div className="flex items-center gap-1">
+                          <UserAvatar name={subAssignee.name} size="xs" />
+                          <select
+                            value={st.assigneeId || ''}
+                            onChange={(e) =>
+                              updateSubtask(issue.id, st.id, {
+                                assigneeId: e.target.value || null,
+                              })
+                            }
+                            className="text-[10px] text-zinc-700 bg-transparent border-0 p-0 focus:ring-0 cursor-pointer max-w-[70px] truncate"
+                          >
+                            <option value="">Unassigned</option>
+                            {users.map((u) => (
+                              <option key={u.id} value={u.id}>
+                                {u.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateSubtask(issue.id, st.id, { assigneeId: currentUser.id })
+                          }
+                          className="text-[10px] text-blue-600 hover:text-blue-800 font-medium cursor-pointer"
+                        >
+                          + Assign me
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Hours Indicator */}
+                    {(st.estimatedHours !== undefined || st.remainingHours !== undefined) && (
+                      <span className="text-[10px] text-zinc-500 font-mono">
+                        {st.remainingHours ?? st.estimatedHours ?? 0}h
+                      </span>
+                    )}
+
+                    {/* Delete Subtask */}
+                    <button
+                      type="button"
+                      onClick={() => deleteSubtask(issue.id, st.id)}
+                      className="text-zinc-400 hover:text-rose-600 p-1 rounded transition-colors cursor-pointer"
+                      title="Delete sub-task"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+
+            {issue.subtasks.length === 0 && !isAddingSubtask && (
+              <div className="text-center py-4 border border-dashed border-zinc-200 rounded-lg bg-white/50 text-zinc-400 text-xs">
+                No child work items yet. Decompose this story into actionable sub-tasks below.
+              </div>
+            )}
+
+            {/* Inline Fast-Add Input */}
             {isAddingSubtask && (
-              <form onSubmit={handleAddSubtaskSubmit} className="flex items-center gap-2 mt-2">
-                <input
-                  type="text"
-                  placeholder="What needs to be done?"
-                  value={newSubtaskTitle}
-                  onChange={(e) => setNewSubtaskTitle(e.target.value)}
-                  className="flex-1 h-7 px-2 text-xs bg-white border border-zinc-300 rounded focus:outline-none focus:border-zinc-500"
-                  autoFocus
-                />
-                <Button variant="primary" size="xs" type="submit">
-                  Save
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => setIsAddingSubtask(false)}
-                >
-                  Cancel
-                </Button>
+              <form
+                onSubmit={handleAddSubtaskSubmit}
+                className="p-3 bg-white border border-blue-200 rounded-lg space-y-2 shadow-xs animate-in fade-in duration-150"
+              >
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="Enter child task title... (press Enter to save)"
+                    value={newSubtaskTitle}
+                    onChange={(e) => setNewSubtaskTitle(e.target.value)}
+                    className="flex-1 h-8 px-3 text-xs bg-zinc-50 border border-zinc-300 rounded-md focus:outline-none focus:border-blue-500 text-zinc-900"
+                    autoFocus
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
+                  <div className="flex items-center gap-2">
+                    {/* Activity Type */}
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px] text-zinc-500 font-medium">Activity:</span>
+                      <select
+                        value={newSubtaskActivity}
+                        onChange={(e) => setNewSubtaskActivity(e.target.value)}
+                        className="h-7 px-2 text-[11px] bg-zinc-50 border border-zinc-200 rounded focus:outline-none cursor-pointer"
+                      >
+                        <option value="Development">Development</option>
+                        <option value="DevOps">DevOps</option>
+                        <option value="Testing">Testing</option>
+                        <option value="Design">Design</option>
+                        <option value="Documentation">Documentation</option>
+                      </select>
+                    </div>
+
+                    {/* Est Hours */}
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px] text-zinc-500 font-medium">Est Hours:</span>
+                      <input
+                        type="number"
+                        min="0.5"
+                        step="0.5"
+                        value={newSubtaskEstHours}
+                        onChange={(e) => setNewSubtaskEstHours(e.target.value)}
+                        className="w-14 h-7 px-2 text-[11px] bg-zinc-50 border border-zinc-200 rounded text-center focus:outline-none"
+                      />
+                    </div>
+
+                    {/* Assignee */}
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px] text-zinc-500 font-medium">Assignee:</span>
+                      <select
+                        value={newSubtaskAssigneeId}
+                        onChange={(e) => setNewSubtaskAssigneeId(e.target.value)}
+                        className="h-7 px-2 text-[11px] bg-zinc-50 border border-zinc-200 rounded focus:outline-none cursor-pointer"
+                      >
+                        <option value={currentUser.id}>Assign to me</option>
+                        {users
+                          .filter((u) => u.id !== currentUser.id)
+                          .map((u) => (
+                            <option key={u.id} value={u.id}>
+                              {u.name}
+                            </option>
+                          ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      type="button"
+                      onClick={() => setIsAddingSubtask(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="xs"
+                      type="submit"
+                      disabled={!newSubtaskTitle.trim()}
+                      className="bg-blue-600 hover:bg-blue-500 text-white"
+                    >
+                      Add Child Task
+                    </Button>
+                  </div>
+                </div>
               </form>
             )}
           </div>

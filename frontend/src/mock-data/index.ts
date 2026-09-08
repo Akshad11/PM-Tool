@@ -223,14 +223,14 @@ export const mockTenants: Tenant[] = [
 export const mockPlatformUsers: PlatformUser[] = [
   {
     id: 'pusr-1',
-    name: 'Rahul Mehta',
-    email: 'rahul.mehta@pulsepm.cloud',
+    name: 'Root Super Admin',
+    email: 'superadmin@system.com',
     role: 'Super Admin',
     status: 'ACTIVE',
     tenantAccess: 'ALL',
     lastActive: 'Just now',
     createdAt: '2024-01-10',
-    initials: 'RM',
+    initials: 'SA',
   },
   {
     id: 'pusr-2',
@@ -282,8 +282,8 @@ export const mockPlatformAuditLogs: PlatformAuditLog[] = [
   {
     id: 'log-101',
     timestamp: 'Aug 26, 2026 15:42',
-    actor: 'Rahul Mehta',
-    actorEmail: 'rahul.mehta@pulsepm.cloud',
+    actor: 'Root Super Admin',
+    actorEmail: 'superadmin@system.com',
     actorRole: 'Super Admin',
     action: 'Created tenant',
     resource: 'Tenant / Acme Technologies',
@@ -327,8 +327,8 @@ export const mockPlatformAuditLogs: PlatformAuditLog[] = [
   {
     id: 'log-104',
     timestamp: 'Aug 25, 2026 18:30',
-    actor: 'Rahul Mehta',
-    actorEmail: 'rahul.mehta@pulsepm.cloud',
+    actor: 'Root Super Admin',
+    actorEmail: 'superadmin@system.com',
     actorRole: 'Super Admin',
     action: 'Modified platform feature flag',
     resource: 'Feature Flag / realtime-canvas-v2',
@@ -370,8 +370,8 @@ export const mockPlatformAuditLogs: PlatformAuditLog[] = [
   {
     id: 'log-107',
     timestamp: 'Aug 23, 2026 16:55',
-    actor: 'Rahul Mehta',
-    actorEmail: 'rahul.mehta@pulsepm.cloud',
+    actor: 'Root Super Admin',
+    actorEmail: 'superadmin@system.com',
     actorRole: 'Super Admin',
     action: 'Created platform user',
     resource: 'Platform User / devon.clarke@pulsepm.cloud',

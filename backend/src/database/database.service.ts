@@ -50,10 +50,13 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
                   if (Array.isArray(customArgs.data)) {
                     customArgs.data = customArgs.data.map((item: any) => ({
                       ...item,
-                      tenantId,
+                      tenantId:
+                        item.tenantId !== undefined ? item.tenantId : tenantId,
                     }));
                   } else {
-                    customArgs.data.tenantId = tenantId;
+                    if (customArgs.data.tenantId === undefined) {
+                      customArgs.data.tenantId = tenantId;
+                    }
                   }
                 }
               }
