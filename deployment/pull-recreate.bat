@@ -14,20 +14,22 @@ echo.
 where git >nul 2>&1
 if %ERRORLEVEL% equ 0 (
     if exist ".git" (
-        echo [INFO] Pulling latest updates from Git remote...
+        echo [INFO] Pulling latest code changes from Git...
         git pull
         if %ERRORLEVEL% neq 0 (
             echo [WARNING] Git pull reported an issue or conflicts. Continuing with build...
         )
+    ) else (
+        echo [WARNING] Not a Git repository. Skipping git pull...
     )
 ) else (
-    echo [INFO] Git not detected. Skipping git pull...
+    echo [WARNING] Git not detected in PATH. Skipping git pull...
 )
 
-:: 2. Rebuild images with latest base images & code
+:: 2. Rebuild images with updated code (without pulling Docker base images)
 echo.
-echo [1/3] Rebuilding Docker images (pulling updated base images)...
-docker compose build --pull
+echo [1/3] Rebuilding Docker images from updated code...
+docker compose build
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] Docker build failed.
     pause

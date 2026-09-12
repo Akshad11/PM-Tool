@@ -61,7 +61,7 @@ ENV API_PREFIX=api/v1
 ENV CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 
 # Database
-ENV DATABASE_URL="postgresql://postgres:postgres@postgres:5432/hrms_db?schema=public"
+ENV DATABASE_URL="postgresql://postgres:postgres@postgres:5432/pmtool_db?schema=public"
 
 # Redis
 ENV REDIS_HOST=redis

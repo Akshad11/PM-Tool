@@ -10,16 +10,18 @@ echo "==========================================================================
 echo "Working Directory: $(pwd)"
 echo ""
 
-# 1. Pull Git updates if in repo
+# 1. Pull Git updates
 if command -v git &> /dev/null && [ -d ".git" ]; then
-    echo "📥 [INFO] Pulling latest updates from Git remote..."
-    git pull || echo "⚠️ [WARNING] Git pull reported an issue or conflicts. Continuing..."
+    echo "📥 [INFO] Pulling latest code changes from Git..."
+    git pull
+else
+    echo "⚠️ [WARNING] Not a Git repository or Git not found. Skipping git pull."
 fi
 
-# 2. Rebuild images with latest base images
+# 2. Rebuild images from updated code (without pulling Docker base images)
 echo ""
-echo "📦 [1/3] Rebuilding Docker images (pulling updated base images)..."
-docker compose build --pull
+echo "📦 [1/3] Rebuilding Docker images from updated code..."
+docker compose build
 
 # 3. Recreate containers
 echo ""
