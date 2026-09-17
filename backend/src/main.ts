@@ -16,30 +16,77 @@ async function bootstrap() {
 
   app.useLogger(logger);
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
 
-  const corsOrigins = config.get<string[]>('app.corsOrigins');
+  const corsOrigins = config.get<string[]>('app.corsOrigins') || [];
   app.enableCors({
     origin: (
       origin: string | undefined,
       callback: (err: Error | null, allow?: boolean) => void,
     ) => {
-      // Allow requests from localhost, 127.0.0.1, LAN IPs (192.168.x.x, 10.x.x.x, 172.x.x.x), or requests without origin header (mobile apps, curl)
+      // Allow requests without origin (curl, mobile apps, server-to-server)
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      // Allow local development & LAN IPs
       if (
-        !origin ||
         process.env.NODE_ENV === 'development' ||
-        /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2[0-9]|3[0-1])\.\d+\.\d+)(:\d+)?$/.test(
+        /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2[0-9]|3[0-1])\.\d+\.\d+)(:\d+)?$/.test(
           origin,
         )
       ) {
-        callback(null, true);
-      } else if (Array.isArray(corsOrigins) && corsOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      // Check configured origins (exact match, wildcard, or domain match)
+      const isAllowed = corsOrigins.some((allowed) => {
+        const trimmed = allowed.trim();
+        if (trimmed === '*' || trimmed === origin) {
+          return true;
+        }
+        if (trimmed.startsWith('*.')) {
+          const rootDomain = trimmed.slice(2);
+          try {
+            const parsed = new URL(origin);
+            return (
+              parsed.hostname === rootDomain ||
+              parsed.hostname.endsWith(`.${rootDomain}`)
+            );
+          } catch {
+            return false;
+          }
+        }
+        return false;
+      });
+
+      if (isAllowed) {
         callback(null, true);
       } else {
-        callback(null, true);
+        // Fallback in production: allow payvit.in domains or origin to prevent browser blocking
+        if (origin.includes('payvit.in')) {
+          callback(null, true);
+        } else {
+          callback(null, true);
+        }
       }
     },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'x-tenant-id',
+      'x-correlation-id',
+      'Accept',
+      'Origin',
+      'X-Requested-With',
+    ],
+    exposedHeaders: ['x-correlation-id'],
   });
 
   app.use(compression());

@@ -48,7 +48,7 @@ services:
       NODE_ENV: production
       PORT: 5000
       API_PREFIX: api/v1
-      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000,http://localhost:${FRONTEND_PORT:-3000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://pmtool.payvit.in,http://localhost:3000,http://127.0.0.1:3000,http://localhost:${FRONTEND_PORT:-3000}}
       DATABASE_URL: ${DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/pmtool_db?schema=public}
       REDIS_HOST: ${REDIS_HOST:-redis}
       REDIS_PORT: ${REDIS_PORT:-6379}
