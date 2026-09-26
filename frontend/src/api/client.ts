@@ -1,4 +1,22 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+export function getApiBaseUrl(): string {
+  let url = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+
+  if (typeof window !== 'undefined') {
+    // If the API URL was built with the frontend domain instead of backend API domain
+    if (url.includes('pmtool.payvit.in') && !url.includes('pmtool-api.payvit.in')) {
+      url = url.replace('pmtool.payvit.in', 'pmtool-api.payvit.in');
+    } else if (
+      window.location.hostname === 'pmtool.payvit.in' &&
+      (url.startsWith('http://localhost') || url.startsWith('http://127.0.0.1'))
+    ) {
+      url = 'https://pmtool-api.payvit.in/api/v1';
+    }
+  }
+
+  return url;
+}
+
+export const API_BASE_URL = getApiBaseUrl();
 
 export class ApiError extends Error {
   status: number;
@@ -120,7 +138,7 @@ export async function refreshTokens(): Promise<string | null> {
 
   refreshPromise = (async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+      const response = await fetch(`${getApiBaseUrl()}/auth/refresh`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -185,9 +203,10 @@ export async function apiRequest<T = any>(endpoint: string, options: RequestInit
     return headers;
   };
 
+  const baseUrl = getApiBaseUrl();
   const url = endpoint.startsWith('http')
     ? endpoint
-    : `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+    : `${baseUrl}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 
   let response = await fetch(url, {
     ...options,
