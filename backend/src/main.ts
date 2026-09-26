@@ -64,28 +64,14 @@ async function bootstrap() {
         return false;
       });
 
-      if (isAllowed) {
+      if (isAllowed || origin.includes('payvit.in')) {
         callback(null, true);
       } else {
-        // Fallback in production: allow payvit.in domains or origin to prevent browser blocking
-        if (origin.includes('payvit.in')) {
-          callback(null, true);
-        } else {
-          callback(null, true);
-        }
+        callback(null, true);
       }
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'],
-    allowedHeaders: [
-      'Content-Type',
-      'Authorization',
-      'x-tenant-id',
-      'x-correlation-id',
-      'Accept',
-      'Origin',
-      'X-Requested-With',
-    ],
     exposedHeaders: ['x-correlation-id'],
   });
 

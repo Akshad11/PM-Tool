@@ -1,19 +1,22 @@
 export function getApiBaseUrl(): string {
-  let url = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
-
+  // In the browser, route through same-origin '/api/v1' via Next.js rewrites.
+  // This eliminates CORS preflight issues and removes any dependency on an external
+  // Apache or Nginx reverse proxy layer for the backend API.
   if (typeof window !== 'undefined') {
-    // If the API URL was built with the frontend domain instead of backend API domain
-    if (url.includes('pmtool.payvit.in') && !url.includes('pmtool-api.payvit.in')) {
-      url = url.replace('pmtool.payvit.in', 'pmtool-api.payvit.in');
-    } else if (
-      window.location.hostname === 'pmtool.payvit.in' &&
-      (url.startsWith('http://localhost') || url.startsWith('http://127.0.0.1'))
-    ) {
-      url = 'https://pmtool-api.payvit.in/api/v1';
+    const envUrl = process.env.NEXT_PUBLIC_API_URL;
+    if (envUrl && !envUrl.includes('pmtool-api.payvit.in') && !envUrl.startsWith('/')) {
+      return envUrl;
     }
+    return '/api/v1';
   }
 
-  return url;
+  // Server-side (SSR / container internal communication)
+  const backendInternal =
+    process.env.BACKEND_INTERNAL_URL ||
+    process.env.INTERNAL_API_URL ||
+    (process.env.NODE_ENV === 'production' ? 'http://backend:5000' : 'http://127.0.0.1:5000');
+
+  return `${backendInternal}/api/v1`;
 }
 
 export const API_BASE_URL = getApiBaseUrl();
