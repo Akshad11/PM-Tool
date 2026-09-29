@@ -110,12 +110,53 @@ docker compose restart postgres
 
 
 --------------------------------------------------------------------------------
-7. PRODUCTION URLS & DEFAULT CREDENTIALS
+7. PRODUCTION URLS & HOST PORT MAPPINGS
 --------------------------------------------------------------------------------
-Web App URL:       https://pmtool.payvit.in
-REST API Base:     https://pmtool-api.payvit.in/api/v1
-API Swagger Docs:  https://pmtool-api.payvit.in/docs
+Host Port Mappings:
+Frontend:          Port 30009 (Host) -> Container Port 3000
+Backend:           Port 30010 (Host) -> Container Port 5000
 
+Direct IP/Host Access:
+Web App:           http://<VPS_IP>:30009
+REST API Base:     http://<VPS_IP>:30010/api/v1
+API Swagger Docs:  http://<VPS_IP>:30010/docs
+
+Domain URLs (via Nginx Reverse Proxy):
+Web App URL:       https://pmtool.payvit.in  -> http://127.0.0.1:30009
+REST API Base:     https://pmtool-api.payvit.in/api/v1 -> http://127.0.0.1:30010/api/v1
+API Swagger Docs:  https://pmtool-api.payvit.in/docs   -> http://127.0.0.1:30010/docs
+
+Nginx Reverse Proxy Snippet:
+----------------------------------------
+# Frontend (pmtool.payvit.in):
+server {
+    server_name pmtool.payvit.in;
+    location / {
+        proxy_pass http://127.0.0.1:30009;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+
+# Backend (pmtool-api.payvit.in):
+server {
+    server_name pmtool-api.payvit.in;
+    location / {
+        proxy_pass http://127.0.0.1:30010;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+
+--------------------------------------------------------------------------------
+8. DEFAULT CREDENTIALS
+--------------------------------------------------------------------------------
 Super Admin Login:
 Email:             superadmin@system.com
 Password:          Admin@123
