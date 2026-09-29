@@ -1,0 +1,126 @@
+================================================================================
+                    PM-TOOL DOCKER DEPLOYMENT COMMANDS CHEATSHEET
+================================================================================
+
+All commands below should be executed from the PM Tool project root directory on
+your VPS / server (e.g., /home/user/pm-tool or /var/www/pm-tool).
+
+--------------------------------------------------------------------------------
+1. WIPE OLD VOLUMES AND RESET (CLEAN SLATE)
+--------------------------------------------------------------------------------
+Run this once on your VPS to delete the existing corrupted/mismatched PostgreSQL 
+volume and start completely fresh:
+
+# Step 1: Stop and remove all running containers and volumes
+docker compose down -v
+
+# Step 2: Ensure any lingering volumes are permanently removed
+docker volume rm pm_postgres_data pm_redis_data pm_backend_uploads pm_backend_data 2>/dev/null || true
+
+# Step 3: Verify no PM Tool volumes remain
+docker volume ls | grep pm_
+
+
+--------------------------------------------------------------------------------
+2. SETUP PRODUCTION ENVIRONMENT (.env)
+--------------------------------------------------------------------------------
+Ensure your .env file is created with the new production credentials:
+
+# Copy the generated production config to active .env
+cp .env.production .env
+
+# Verify that the passwords and keys match
+cat .env | grep -E 'POSTGRES_PASSWORD|DATABASE_URL|AUTO_SEED'
+
+
+--------------------------------------------------------------------------------
+3. INITIAL BUILD & DEPLOYMENT (FIRST TIME)
+--------------------------------------------------------------------------------
+Build the containers and bring up all services with the brand-new database:
+
+# Step 1: Build the backend and frontend images
+docker compose build
+
+# Step 2: Start all containers in the background (PostgreSQL, Redis, Backend, Frontend)
+docker compose up -d
+
+# Step 3: Watch the backend startup logs (Prisma schema sync + Super Admin seed)
+docker compose logs -f --tail=100 backend
+
+(Press Ctrl+C to exit log streaming)
+
+NOTE: Because AUTO_SEED=true is enabled in your .env, the backend container 
+will automatically run "npx prisma db push" and seed the Super Admin on boot!
+
+
+--------------------------------------------------------------------------------
+4. ROUTINE UPDATES: PULL & RECREATE (ZERO DATA LOSS)
+--------------------------------------------------------------------------------
+Whenever you push code updates to GitHub and want to update the VPS without 
+losing any data:
+
+# Step 1: Pull the latest code
+git pull
+
+# Step 2: Rebuild images with updated source code
+docker compose build
+
+# Step 3: Recreate containers (volumes are preserved!)
+docker compose up -d --remove-orphans
+
+# Step 4: Verify all containers are running and healthy
+docker compose ps
+
+
+--------------------------------------------------------------------------------
+5. MONITORING & LOGS
+--------------------------------------------------------------------------------
+# Check container status and healthchecks
+docker compose ps
+
+# View backend logs (live)
+docker compose logs -f --tail=100 backend
+
+# View frontend logs (live)
+docker compose logs -f --tail=100 frontend
+
+# View PostgreSQL logs (live)
+docker compose logs -f --tail=100 postgres
+
+# View Redis logs (live)
+docker compose logs -f --tail=100 redis
+
+
+--------------------------------------------------------------------------------
+6. MANUAL DATABASE COMMANDS (IF EVER NEEDED)
+--------------------------------------------------------------------------------
+# Open PostgreSQL interactive shell (psql) inside the container
+docker compose exec -it postgres psql -U postgres -d pmtool_db
+
+# Re-run Prisma schema push manually
+docker compose exec -T backend npx prisma db push --accept-data-loss
+
+# Re-run Database Seeding manually
+docker compose exec -T backend node dist/prisma/seed.js
+
+# Restart individual services
+docker compose restart backend
+docker compose restart frontend
+docker compose restart postgres
+
+
+--------------------------------------------------------------------------------
+7. PRODUCTION URLS & DEFAULT CREDENTIALS
+--------------------------------------------------------------------------------
+Web App URL:       https://pmtool.payvit.in
+REST API Base:     https://pmtool-api.payvit.in/api/v1
+API Swagger Docs:  https://pmtool-api.payvit.in/docs
+
+Super Admin Login:
+Email:             superadmin@system.com
+Password:          Admin@123
+
+Tenant Admin Login:
+Email:             sarah.chen@acme.internal
+Password:          Admin@123
+================================================================================

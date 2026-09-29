@@ -13,14 +13,16 @@ The entire platform is containerized and managed via Docker Compose and 4 automa
 
 ---
 
-## 🛠️ The 4 Management Scripts
+## 🛠️ Deployment & Operations
 
-| Script | Purpose | Windows Command | Linux / macOS Command |
-| :--- | :--- | :--- | :--- |
-| **1. Full Deploy** | Builds images, waits for DB, syncs Prisma models, seeds Super Admin & tenants, and starts Frontend & Backend | `.\deployment\deploy-all.bat` | `./deployment/deploy-all.sh` |
-| **2. Pull & Recreate** | Pulls latest Git commits, rebuilds images, recreates containers **without data loss**, and syncs Prisma schema | `.\deployment\pull-recreate.bat` | `./deployment/pull-recreate.sh` |
-| **3. Delete Data** | Confirmation-guarded wipe of PostgreSQL, Redis, and upload volumes (keeps built images intact) | `.\deployment\delete-data.bat` | `./deployment/delete-data.sh` |
-| **4. Full Delete All** | Confirmation-guarded teardown of all containers, volumes, networks, and locally built images | `.\deployment\delete-all.bat` | `./deployment/delete-all.sh` |
+All deployment commands are documented in [`DEPLOYMENT_COMMANDS.txt`](file:///g:/Coding/VS%20code/PM%20Tool/DEPLOYMENT_COMMANDS.txt).
+
+| Action | Command | Purpose |
+| :--- | :--- | :--- |
+| **First-Time / Fresh Deploy** | `docker compose up -d --build` | Builds images, syncs Prisma models, seeds Super Admin, starts all services |
+| **Pull & Recreate** | `git pull && docker compose up -d --build` | Pulls latest Git commits and updates containers **without data loss** |
+| **Wipe Data & Reset** | `docker compose down -v` | Stops containers and deletes all data volumes |
+| **View Logs** | `docker compose logs -f backend` | Live stream backend logs |
 
 ---
 
