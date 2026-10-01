@@ -1,43 +1,4 @@
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: pm-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      POSTGRES_DB: ${POSTGRES_DB:-pmtool_db}
-    shm_size: '256mb'
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
-    volumes:
-      - pm_postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-pmtool_db}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 10s
-    networks:
-      - pm-network
-
-  redis:
-    image: redis:7-alpine
-    container_name: pm-redis
-    restart: unless-stopped
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
-    volumes:
-      - pm_redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 5s
-    networks:
-      - pm-network
-
   backend:
     build:
       context: ./backend
@@ -50,8 +11,9 @@ services:
       API_PREFIX: api/v1
       CORS_ORIGINS: ${CORS_ORIGINS:-https://pmtool.payvit.in,http://localhost:3000,http://127.0.0.1:3000,http://localhost:${FRONTEND_PORT:-3000}}
       DATABASE_URL: ${DATABASE_URL}
-      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_HOST: ${REDIS_HOST:-shared_redis}
       REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
       REDIS_DB: ${REDIS_DB:-0}
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
@@ -69,13 +31,9 @@ services:
     volumes:
       - pm_backend_uploads:/app/uploads
       - pm_backend_data:/app/data
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
     networks:
       - pm-network
+      - shared_infrastructure
 
   frontend:
     build:
@@ -98,10 +56,6 @@ services:
       - pm-network
 
 volumes:
-  pm_postgres_data:
-    name: pm_postgres_data
-  pm_redis_data:
-    name: pm_redis_data
   pm_backend_uploads:
     name: pm_backend_uploads
   pm_backend_data:
@@ -111,3 +65,7 @@ networks:
   pm-network:
     name: pm-network
     driver: bridge
+  shared_infrastructure:
+    name: shared_infrastructure
+    external: true
+
