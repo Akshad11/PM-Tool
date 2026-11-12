@@ -24,19 +24,19 @@ export class SprintController {
     @Query('projectId') projectId?: string,
   ) {
     const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
-    return this.sprintService.findAll(tenantId, projectId);
+    return this.sprintService.findAll(tenantId, projectId, user);
   }
 
   @Get(':id')
   async findOne(@CurrentUser() user: any, @Param('id') id: string) {
     const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
-    return this.sprintService.findOne(tenantId, id);
+    return this.sprintService.findOne(tenantId, id, user);
   }
 
   @Get(':id/issues')
   async getIssues(@CurrentUser() user: any, @Param('id') id: string) {
     const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
-    return this.sprintService.getSprintIssues(tenantId, id);
+    return this.sprintService.getSprintIssues(tenantId, id, user);
   }
 
   @Post()

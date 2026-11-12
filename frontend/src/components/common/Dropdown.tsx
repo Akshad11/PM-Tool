@@ -69,7 +69,7 @@ export function Dropdown<T = string>({
 
   return (
     <div className={`relative inline-block text-left ${className}`} ref={dropdownRef}>
-      {label && <div className="text-xs font-medium text-zinc-700 mb-1">{label}</div>}
+      {label && <div className="text-xs font-medium text-zinc-700 dark:text-slate-300 mb-1">{label}</div>}
 
       {trigger ? (
         <div onClick={() => !disabled && setIsOpen(!isOpen)}>{trigger}</div>
@@ -78,7 +78,7 @@ export function Dropdown<T = string>({
           type="button"
           disabled={disabled}
           onClick={() => setIsOpen(!isOpen)}
-          className="h-8 px-2.5 bg-white border border-zinc-200 hover:border-zinc-300 rounded-[5px] text-xs text-zinc-800 flex items-center justify-between gap-2 shadow-2xs focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-1 disabled:bg-zinc-50 disabled:text-zinc-400 min-w-[120px]"
+          className="h-8 px-2.5 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 hover:border-zinc-300 dark:hover:border-slate-600 rounded-[5px] text-xs text-zinc-800 dark:text-slate-100 flex items-center justify-between gap-2 shadow-2xs focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-1 disabled:bg-zinc-50 dark:disabled:bg-slate-850 disabled:text-zinc-400 dark:disabled:text-slate-500 min-w-[120px]"
         >
           <span className="truncate flex items-center gap-1.5">
             {selectedItem ? (
@@ -87,30 +87,30 @@ export function Dropdown<T = string>({
                 <span>{selectedItem.label}</span>
               </>
             ) : (
-              <span className="text-zinc-400">{placeholder}</span>
+              <span className="text-zinc-400 dark:text-slate-500">{placeholder}</span>
             )}
           </span>
-          <ChevronDown className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+          <ChevronDown className="w-3.5 h-3.5 text-zinc-400 dark:text-slate-400 shrink-0" />
         </button>
       )}
 
       {isOpen && (
         <div
-          className={`absolute z-50 mt-1 w-56 rounded-[6px] bg-white border border-zinc-200 shadow-lg py-1 text-xs focus:outline-none animate-in fade-in zoom-in-95 duration-100 ${
+          className={`absolute z-50 mt-1 w-56 rounded-[6px] bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 shadow-lg py-1 text-xs focus:outline-none animate-in fade-in zoom-in-95 duration-100 ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >
           {searchable && (
-            <div className="px-2 py-1.5 border-b border-zinc-100">
+            <div className="px-2 py-1.5 border-b border-zinc-100 dark:border-slate-700">
               <div className="relative flex items-center">
-                <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-zinc-400 dark:text-slate-400 absolute left-2 pointer-events-none" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   placeholder={searchPlaceholder}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full h-7 pl-7 pr-2 text-xs bg-zinc-50 border border-zinc-200 rounded focus:outline-none focus:border-zinc-400 focus:bg-white"
+                  className="w-full h-7 pl-7 pr-2 text-xs bg-zinc-50 dark:bg-slate-900 border border-zinc-200 dark:border-slate-700 rounded focus:outline-none focus:border-zinc-400 dark:focus:border-slate-500 focus:bg-white dark:focus:bg-slate-900 text-zinc-900 dark:text-slate-100"
                 />
               </div>
             </div>
@@ -118,7 +118,7 @@ export function Dropdown<T = string>({
 
           <div className="max-h-60 overflow-y-auto py-1">
             {filteredItems.length === 0 ? (
-              <div className="px-3 py-2 text-zinc-400 text-center text-xs">No options found</div>
+              <div className="px-3 py-2 text-zinc-400 dark:text-slate-500 text-center text-xs">No options found</div>
             ) : (
               filteredItems.map((item, idx) => {
                 const isSelected = item.value === value;
@@ -134,8 +134,8 @@ export function Dropdown<T = string>({
                     }}
                     className={`w-full text-left px-2.5 py-1.5 flex items-center justify-between gap-2 transition-colors ${
                       isSelected
-                        ? 'bg-zinc-100/90 text-zinc-900 font-medium'
-                        : 'text-zinc-700 hover:bg-zinc-50'
+                        ? 'bg-zinc-100/90 dark:bg-slate-700/80 text-zinc-900 dark:text-white font-medium'
+                        : 'text-zinc-700 dark:text-slate-200 hover:bg-zinc-50 dark:hover:bg-slate-700/50'
                     } ${item.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                   >
                     <div className="flex items-center gap-2 truncate">
@@ -143,11 +143,11 @@ export function Dropdown<T = string>({
                       <div>
                         <div className="truncate">{item.label}</div>
                         {item.sublabel && (
-                          <div className="text-[10px] text-zinc-400 truncate">{item.sublabel}</div>
+                          <div className="text-[10px] text-zinc-400 dark:text-slate-400 truncate">{item.sublabel}</div>
                         )}
                       </div>
                     </div>
-                    {isSelected && <Check className="w-3.5 h-3.5 text-zinc-700 shrink-0" />}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-zinc-700 dark:text-slate-200 shrink-0" />}
                   </button>
                 );
               })

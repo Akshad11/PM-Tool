@@ -53,30 +53,30 @@ export const Drawer: React.FC<DrawerProps> = ({
 
       {/* Slide-over panel */}
       <div
-        className={`relative w-full ${widthStyles} bg-white shadow-2xl border-l border-zinc-200 z-10 flex flex-col h-full animate-in slide-in-from-right duration-200 ease-out`}
+        className={`relative w-full ${widthStyles} bg-white dark:bg-slate-900 shadow-2xl border-l border-zinc-200 dark:border-slate-800 z-10 flex flex-col h-full animate-in slide-in-from-right duration-200 ease-out`}
         role="dialog"
         aria-modal="true"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-zinc-200 bg-white shrink-0 min-h-[48px]">
-          <div className="flex-1 truncate pr-2">{title}</div>
+        <div className="flex items-center justify-between px-5 py-3 border-b border-zinc-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 min-h-[48px]">
+          <div className="flex-1 truncate pr-2 text-zinc-900 dark:text-slate-100">{title}</div>
           <Button
             variant="ghost"
             size="icon-sm"
             onClick={onClose}
             aria-label="Close panel"
-            className="text-zinc-400 hover:text-zinc-700"
+            className="text-zinc-400 hover:text-zinc-700 dark:text-slate-400 dark:hover:text-slate-200"
           >
             <X className="w-4 h-4" />
           </Button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-5">{children}</div>
+        <div className="flex-1 overflow-y-auto p-5 text-zinc-900 dark:text-slate-100">{children}</div>
 
         {/* Optional Footer */}
         {footer && (
-          <div className="px-5 py-3 border-t border-zinc-200 bg-zinc-50 flex items-center justify-end gap-2 shrink-0">
+          <div className="px-5 py-3 border-t border-zinc-200 dark:border-slate-800 bg-zinc-50 dark:bg-slate-900/60 flex items-center justify-end gap-2 shrink-0">
             {footer}
           </div>
         )}

@@ -20,28 +20,25 @@ export class ProjectController {
   @Get()
   async findAll(@CurrentUser() user: any) {
     const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
-    return this.projectService.findAll(tenantId);
+    return this.projectService.findAll(tenantId, user);
   }
 
   @Get(':id')
   async findOne(@CurrentUser() user: any, @Param('id') id: string) {
     const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
-    return this.projectService.findOne(tenantId, id);
+    return this.projectService.findOne(tenantId, id, user);
   }
 
   @Get(':id/overview')
   async getOverview(@CurrentUser() user: any, @Param('id') id: string) {
     const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
-    return this.projectService.getOverview(tenantId, id);
+    return this.projectService.getOverview(tenantId, id, user);
   }
 
   @Post()
   async create(@CurrentUser() user: any, @Body() body: any) {
     const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
-    return this.projectService.create(tenantId, {
-      ...body,
-      ownerId: body.ownerId || user?.id,
-    });
+    return this.projectService.create(tenantId, body, user);
   }
 
   @Patch(':id')
@@ -51,12 +48,33 @@ export class ProjectController {
     @Body() body: any,
   ) {
     const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
-    return this.projectService.update(tenantId, id, body);
+    return this.projectService.update(tenantId, id, body, user);
   }
 
   @Delete(':id')
   async delete(@CurrentUser() user: any, @Param('id') id: string) {
     const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
     return this.projectService.delete(tenantId, id);
+  }
+
+  @Post(':id/members')
+  async addMember(
+    @CurrentUser() user: any,
+    @Param('id') id: string,
+    @Body('userId') userId: string,
+    @Body('role') role?: string,
+  ) {
+    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    return this.projectService.addMember(tenantId, id, userId, role);
+  }
+
+  @Delete(':id/members/:userId')
+  async removeMember(
+    @CurrentUser() user: any,
+    @Param('id') id: string,
+    @Param('userId') userId: string,
+  ) {
+    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    return this.projectService.removeMember(tenantId, id, userId);
   }
 }

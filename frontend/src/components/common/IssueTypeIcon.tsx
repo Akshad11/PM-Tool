@@ -1,6 +1,6 @@
 import React from 'react';
 import { IssueType } from '@/types';
-import { Bookmark, CheckSquare, AlertCircle, Zap } from 'lucide-react';
+import { Bookmark, CheckSquare, AlertCircle, Zap, Trophy } from 'lucide-react';
 
 interface IssueTypeIconProps {
   type: IssueType;
@@ -14,6 +14,15 @@ export const IssueTypeIcon: React.FC<IssueTypeIconProps> = ({ type, className = 
   if (size === 'md') sizeStyles = 'w-4 h-4';
 
   switch (type) {
+    case 'FEATURE':
+      return (
+        <span
+          title="Feature (Portfolio)"
+          className={`inline-flex items-center justify-center p-0.5 rounded bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200 dark:border-amber-800 ${className}`}
+        >
+          <Trophy className={`${sizeStyles} fill-amber-100 dark:fill-amber-900/50`} />
+        </span>
+      );
     case 'EPIC':
       return (
         <span

@@ -481,34 +481,109 @@ export class SuperAdminService {
     const tenant = await this.db.tenant.findUnique({ where: { id: tenantId } });
     if (!tenant) throw new NotFoundException('Tenant not found');
 
-    // Find an active user in this tenant
+    // 1. First look for an existing user who is explicitly a Tenant Administrator
     let adminUser = await this.db.user.findFirst({
       where: {
         tenantId,
         deletedAt: null,
         isActive: true,
+        userRoles: {
+          some: {
+            role: {
+              OR: [
+                { code: { contains: 'admin', mode: 'insensitive' } },
+                { name: { contains: 'admin', mode: 'insensitive' } },
+              ],
+            },
+          },
+        },
       },
       include: {
         userRoles: { include: { role: true } },
       },
+      orderBy: { createdAt: 'asc' },
     });
 
-    if (!adminUser) {
-      // Auto-provision an admin user if tenant has none
-      const provisionRes = await this.provisionTenantAdmin(tenantId, {
-        email: tenant.ownerEmail || `admin@${tenant.slug}.com`,
-        name: tenant.ownerName || 'Admin User',
+    // 2. If no admin role found, look for tenant owner
+    if (!adminUser && tenant.ownerEmail) {
+      adminUser = await this.db.user.findFirst({
+        where: {
+          tenantId,
+          email: tenant.ownerEmail,
+          deletedAt: null,
+          isActive: true,
+        },
+        include: {
+          userRoles: { include: { role: true } },
+        },
       });
-      adminUser = await this.db.user.findUnique({
-        where: { id: provisionRes.user.id },
+    }
+
+    // 3. Ensure a Tenant Administrator role exists for this tenant
+    let adminRole = await this.db.role.findFirst({
+      where: {
+        tenantId,
+        OR: [
+          { code: { contains: 'admin', mode: 'insensitive' } },
+          { name: { contains: 'admin', mode: 'insensitive' } },
+        ],
+      },
+    });
+
+    if (!adminRole) {
+      adminRole = await this.db.role.create({
+        data: {
+          tenantId,
+          name: 'Tenant Administrator',
+          code: `admin_${tenant.id.replace(/-/g, '_')}`,
+          description: `Full administrative access for ${tenant.name}`,
+          isSystem: true,
+        },
+      });
+    }
+
+    // Ensure all platform permissions are granted to this adminRole
+    const allPermissions = await this.db.permission.findMany();
+    for (const perm of allPermissions) {
+      const existingRp = await this.db.rolePermission.findFirst({
+        where: { roleId: adminRole.id, permissionId: perm.id },
+      });
+      if (!existingRp) {
+        await this.db.rolePermission.create({
+          data: { roleId: adminRole.id, permissionId: perm.id },
+        });
+      }
+    }
+
+    // 4. If still no active user, auto-provision one with full tenant admin access
+    if (!adminUser) {
+      const defaultEmail = tenant.ownerEmail || `admin@${tenant.slug || 'tenant'}.internal`;
+      const passHash = await bcrypt.hash('Admin@123', 10);
+      adminUser = await this.db.user.create({
+        data: {
+          tenantId,
+          email: defaultEmail,
+          name: tenant.ownerName || `${tenant.name} Administrator`,
+          jobTitle: 'Tenant Administrator',
+          passwordHash: passHash,
+          status: 'ACTIVE',
+          isActive: true,
+        },
         include: { userRoles: { include: { role: true } } },
       });
     }
 
-    if (!adminUser) {
-      throw new NotFoundException(
-        'Could not provision or find an administrator for this tenant',
-      );
+    // 5. Ensure adminUser is explicitly assigned the Tenant Administrator role
+    const hasAdminRole = adminUser.userRoles?.some((ur: any) =>
+      ur.role?.code?.toLowerCase().includes('admin') || ur.role?.name?.toLowerCase().includes('admin'),
+    );
+    if (!hasAdminRole) {
+      await this.db.userRole.create({
+        data: {
+          userId: adminUser.id,
+          roleId: adminRole.id,
+        },
+      });
     }
 
     if (!this.authService) {
@@ -519,6 +594,10 @@ export class SuperAdminService {
 
     const tokens = await this.authService.generateTokens(adminUser);
     const profile = await this.authService.getProfile(adminUser.id);
+    profile.authRole = 'TENANT_ADMIN';
+    if (!profile.permissions || profile.permissions.length === 0) {
+      profile.permissions = allPermissions.map((p) => p.code);
+    }
 
     await this.db.auditLog
       .create({

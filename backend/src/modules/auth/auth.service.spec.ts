@@ -128,16 +128,16 @@ describe('AuthService - Multi-Tenant Portal Access Control', () => {
       expect(res).toHaveProperty('accessToken');
     });
 
-    it('rejects Super Admin from logging in through USER employee portal', async () => {
-      await expect(
-        service.login(superAdminUser, { portal: 'USER' }),
-      ).rejects.toThrow(UnauthorizedException);
+    it('allows Super Admin to login through USER portal with full Tenant Admin access', async () => {
+      const res = await service.login(superAdminUser, { portal: 'USER' });
+      expect(res).toHaveProperty('accessToken');
+      expect(res.user.authRole).toBe('TENANT_ADMIN');
     });
 
-    it('rejects Super Admin from logging in through TENANT_ADMIN portal', async () => {
-      await expect(
-        service.login(superAdminUser, { portal: 'TENANT_ADMIN' }),
-      ).rejects.toThrow(UnauthorizedException);
+    it('allows Super Admin to login through TENANT_ADMIN portal with full Tenant Admin access', async () => {
+      const res = await service.login(superAdminUser, { portal: 'TENANT_ADMIN' });
+      expect(res).toHaveProperty('accessToken');
+      expect(res.user.authRole).toBe('TENANT_ADMIN');
     });
 
     it('rejects Tenant Admin from logging in through SUPER_ADMIN portal', async () => {

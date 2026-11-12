@@ -4,29 +4,8 @@ import * as bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Seeding production database with clean Super Admin and Tenant details...');
+  console.log('🌱 Checking database initialization status...');
 
-  // ─── 0. Cleanup Old Mock / Dummy Data ──────────────────────────────────────
-  console.log('🧹 Clearing existing database tables...');
-  await prisma.issueSubtask.deleteMany();
-  await prisma.comment.deleteMany();
-  await prisma.notification.deleteMany();
-  await prisma.auditLog.deleteMany();
-  await prisma.issue.deleteMany();
-  await prisma.sprint.deleteMany();
-  await prisma.epic.deleteMany();
-  await prisma.project.deleteMany();
-  await prisma.team.deleteMany();
-  await prisma.userRole.deleteMany();
-  await prisma.rolePermission.deleteMany();
-  await prisma.tenantInvitation.deleteMany();
-  await prisma.tenantSetting.deleteMany();
-  await prisma.user.deleteMany();
-  await prisma.role.deleteMany();
-  await prisma.permission.deleteMany();
-  await prisma.tenant.deleteMany();
-
-  // ─── 1. Platform & Tenant Permissions ─────────────────────────────────────
   const permissionsData = [
     // Tasks & Sub-tasks
     { name: 'View Issues & Sub-tasks', code: 'issue.view', description: 'Can view work items, tickets, and task hierarchy' },
@@ -69,20 +48,27 @@ async function main() {
     { name: 'Manage Billing & Invoices', code: 'tenant.billing', description: 'Can manage subscriptions, payment methods, and invoices' },
     { name: 'View Audit Logs', code: 'audit.view', description: 'Can view workspace security audit history' },
     { name: 'Export Audit Logs', code: 'audit.export', description: 'Export workspace audit log ledgers to CSV/JSON' },
+    { name: 'Manage Backups', code: 'tenant.backup', description: 'Can create and download tenant backups' },
+    { name: 'Disaster Recovery & Restore', code: 'tenant.restore', description: 'Can execute full destructive tenant restore operations' },
     { name: 'Platform/Tenant Settings', code: 'settings.update', description: 'Can update workspace integrations and default settings' },
   ];
 
+  // 1. Sync permissions safely (Upsert without deleting existing data)
   const permissionsList = [];
   for (const perm of permissionsData) {
-    const p = await prisma.permission.create({
-      data: perm,
+    const p = await prisma.permission.upsert({
+      where: { code: perm.code },
+      update: { name: perm.name, description: perm.description },
+      create: perm,
     });
     permissionsList.push(p);
   }
 
-  // ─── 2. Super Admin System Role ──────────────────────────────────────────
-  const superAdminRole = await prisma.role.create({
-    data: {
+  // 2. Ensure Super Admin System Role exists
+  const superAdminRole = await prisma.role.upsert({
+    where: { code: 'super_admin' },
+    update: { name: 'Super Administrator', isSystem: true },
+    create: {
       tenantId: null,
       name: 'Super Administrator',
       code: 'super_admin',
@@ -91,110 +77,126 @@ async function main() {
     },
   });
 
-  // Map all platform permissions to Super Admin role
+  // Map all platform permissions to Super Admin role (if not already mapped)
   for (const perm of permissionsList) {
-    await prisma.rolePermission.create({
-      data: { roleId: superAdminRole.id, permissionId: perm.id },
+    const existing = await prisma.rolePermission.findFirst({
+      where: { roleId: superAdminRole.id, permissionId: perm.id },
+    });
+    if (!existing) {
+      await prisma.rolePermission.create({
+        data: { roleId: superAdminRole.id, permissionId: perm.id },
+      });
+    }
+  }
+
+  // 3. Check if Super Admin user already exists
+  let superAdminUser = await prisma.user.findFirst({
+    where: { email: 'superadmin@system.com' },
+  });
+
+  if (!superAdminUser) {
+    const superAdminHash = await bcrypt.hash('Admin@123', 10);
+    superAdminUser = await prisma.user.create({
+      data: {
+        tenantId: null,
+        email: 'superadmin@system.com',
+        name: 'Root Super Admin',
+        jobTitle: 'Super Admin',
+        department: 'Platform Ops',
+        initials: 'SA',
+        passwordHash: superAdminHash,
+        status: 'ACTIVE',
+        isActive: true,
+        lastActivity: 'Just now',
+      },
+    });
+
+    await prisma.userRole.create({
+      data: { userId: superAdminUser.id, roleId: superAdminRole.id },
     });
   }
 
-  // ─── 3. Global Platform Super Admin User Only ─────────────────────────────
-  const superAdminHash = await bcrypt.hash('Admin@123', 10);
-  const superAdminUser = await prisma.user.create({
-    data: {
-      tenantId: null,
-      email: 'superadmin@system.com',
-      name: 'Root Super Admin',
-      jobTitle: 'Super Admin',
-      department: 'Platform Ops',
-      initials: 'SA',
-      passwordHash: superAdminHash,
-      status: 'ACTIVE',
-      isActive: true,
-      lastActivity: 'Just now',
-    },
+  // 4. Check if Default Primary Tenant exists
+  let primaryTenant = await prisma.tenant.findUnique({
+    where: { id: '00000000-0000-0000-0000-000000000001' },
   });
 
-  await prisma.userRole.create({
-    data: { userId: superAdminUser.id, roleId: superAdminRole.id },
-  });
+  if (!primaryTenant) {
+    primaryTenant = await prisma.tenant.create({
+      data: {
+        id: '00000000-0000-0000-0000-000000000001',
+        name: 'Acme Technologies',
+        slug: 'acme-technologies',
+        domain: 'acme.internal',
+        plan: 'Enterprise',
+        status: 'ACTIVE',
+        ownerName: 'Sarah Chen',
+        ownerEmail: 'sarah.chen@acme.internal',
+        timezone: 'America/Los_Angeles (UTC-7)',
+        maxUsers: 250,
+        maxStorageGb: 500,
+        billingCycle: 'Annual',
+        mfaEnforced: true,
+        ssoEnabled: true,
+      },
+    });
 
-  // ─── 4. Default Seed Tenant (Only 1 Initial Primary Tenant) ────────────────
-  const primaryTenant = await prisma.tenant.create({
-    data: {
-      id: '00000000-0000-0000-0000-000000000001',
-      name: 'Acme Technologies',
-      slug: 'acme-technologies',
-      domain: 'acme.internal',
-      plan: 'Enterprise',
-      status: 'ACTIVE',
-      ownerName: 'Sarah Chen',
-      ownerEmail: 'sarah.chen@acme.internal',
-      timezone: 'America/Los_Angeles (UTC-7)',
-      maxUsers: 250,
-      maxStorageGb: 500,
-      billingCycle: 'Annual',
-      mfaEnforced: true,
-      ssoEnabled: true,
-    },
-  });
+    const acmeAdminRole = await prisma.role.upsert({
+      where: { code: `admin_${primaryTenant.id.replace(/-/g, '_')}` },
+      update: { isSystem: true },
+      create: {
+        tenantId: primaryTenant.id,
+        name: 'Tenant Administrator',
+        code: `admin_${primaryTenant.id.replace(/-/g, '_')}`,
+        description: 'Full administrative access for Acme Technologies',
+        isSystem: true,
+      },
+    });
 
-  // ─── 5. Seed Tenant Administrator User (with tenantId set) ────────────────
-  const acmeAdminRole = await prisma.role.create({
-    data: {
-      tenantId: primaryTenant.id,
-      name: 'Tenant Administrator',
-      code: `admin_${primaryTenant.id.replace(/-/g, '_')}`,
-      description: 'Full administrative access for Acme Technologies',
-      isSystem: true,
-    },
-  });
+    for (const perm of permissionsList) {
+      const existing = await prisma.rolePermission.findFirst({
+        where: { roleId: acmeAdminRole.id, permissionId: perm.id },
+      });
+      if (!existing) {
+        await prisma.rolePermission.create({
+          data: { roleId: acmeAdminRole.id, permissionId: perm.id },
+        });
+      }
+    }
 
-  for (const perm of permissionsList) {
-    await prisma.rolePermission.create({
-      data: { roleId: acmeAdminRole.id, permissionId: perm.id },
+    const acmeAdminHash = await bcrypt.hash('Admin@123', 10);
+    const acmeAdminUser = await prisma.user.create({
+      data: {
+        tenantId: primaryTenant.id,
+        email: 'sarah.chen@acme.internal',
+        name: 'Sarah Chen',
+        jobTitle: 'Tenant Administrator',
+        department: 'Executive Operations',
+        initials: 'SC',
+        passwordHash: acmeAdminHash,
+        status: 'ACTIVE',
+        isActive: true,
+        lastActivity: 'Just now',
+      },
+    });
+
+    await prisma.userRole.create({
+      data: { userId: acmeAdminUser.id, roleId: acmeAdminRole.id },
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        tenantId: primaryTenant.id,
+        userId: superAdminUser.id,
+        action: 'Initialized Platform Seed',
+        resource: 'Platform Engine',
+        ipAddress: '127.0.0.1',
+        correlationId: 'corr-init-001',
+      },
     });
   }
 
-  const acmeAdminHash = await bcrypt.hash('Admin@123', 10);
-  const acmeAdminUser = await prisma.user.create({
-    data: {
-      tenantId: primaryTenant.id,
-      email: 'sarah.chen@acme.internal',
-      name: 'Sarah Chen',
-      jobTitle: 'Tenant Administrator',
-      department: 'Executive Operations',
-      initials: 'SC',
-      passwordHash: acmeAdminHash,
-      status: 'ACTIVE',
-      isActive: true,
-      lastActivity: 'Just now',
-    },
-  });
-
-  await prisma.userRole.create({
-    data: { userId: acmeAdminUser.id, roleId: acmeAdminRole.id },
-  });
-
-  // ─── 6. Initial Super Admin Audit Entry ────────────────────────────────────
-  await prisma.auditLog.create({
-    data: {
-      tenantId: primaryTenant.id,
-      userId: superAdminUser.id,
-      action: 'Initialized Platform Seed',
-      resource: 'Platform Engine',
-      ipAddress: '127.0.0.1',
-      correlationId: 'corr-init-001',
-    },
-  });
-
-  console.log('\n✅ Clean database seeding completed successfully.');
-  console.log('─────────────────────────────────────────────────────────────');
-  console.log('  Seeded Credentials & Tenant Details:');
-  console.log('  Super Admin   → superadmin@system.com  /  Admin@123');
-  console.log('  Tenant Admin  → sarah.chen@acme.internal / Admin@123 (Tenant ID: ' + primaryTenant.id + ')');
-  console.log('  Primary Tenant → Acme Technologies (acme-technologies)');
-  console.log('─────────────────────────────────────────────────────────────\n');
+  console.log('\n✅ Safe database verification completed. Existing data, tenants, and work items are preserved.');
 }
 
 main()

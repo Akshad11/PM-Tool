@@ -1,14 +1,81 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 
 @Injectable()
 export class IssueService {
   constructor(private readonly db: DatabaseService) {}
 
-  async findAll(tenantId: string, query: any) {
+  async getEmployeeProjectIds(userId: string, tenantId: string): Promise<string[] | null> {
+    const userRoles = await this.db.userRole.findMany({
+      where: { userId },
+      include: { role: true },
+    });
+    for (const ur of userRoles) {
+      const code = (ur.role.code || '').toLowerCase();
+      const name = (ur.role.name || '').toLowerCase();
+      if (
+        code.includes('admin') ||
+        name.includes('admin') ||
+        code.includes('owner') ||
+        name.includes('owner')
+      ) {
+        return null; // Admin has full access to all projects
+      }
+    }
+    const tenant = await this.db.tenant.findUnique({
+      where: { id: tenantId },
+      select: { ownerEmail: true },
+    });
+    const user = await this.db.user.findUnique({
+      where: { id: userId },
+      select: { email: true },
+    });
+    if (tenant && user && tenant.ownerEmail === user.email) {
+      return null;
+    }
+
+    const memberships = await this.db.projectMember.findMany({
+      where: { userId },
+      select: { projectId: true },
+    });
+    return memberships.map((m: any) => m.projectId);
+  }
+
+  async findAll(tenantId: string, query: any, user?: any) {
     const where: any = { tenantId };
 
+    if (user?.id) {
+      const allowedProjectIds = await this.getEmployeeProjectIds(user.id, tenantId);
+      if (allowedProjectIds !== null) {
+        if (query.projectId) {
+          if (!allowedProjectIds.includes(query.projectId)) {
+            return [];
+          }
+        } else {
+          where.projectId = { in: allowedProjectIds };
+        }
+
+        // For regular employees, strictly only return work items assigned to them (or having subtasks assigned to them)
+        where.AND = [
+          ...(where.AND || []),
+          {
+            OR: [
+              { assigneeId: user.id },
+              { subtasks: { some: { assigneeId: user.id } } },
+            ],
+          },
+        ];
+      }
+    }
+
     if (query.projectId) where.projectId = query.projectId;
+    if (query.parentId !== undefined) {
+      if (query.parentId === 'null' || query.parentId === 'root' || query.parentId === '') {
+        where.parentId = null;
+      } else {
+        where.parentId = query.parentId;
+      }
+    }
     if (query.sprintId !== undefined) {
       if (
         query.sprintId === 'null' ||
@@ -26,10 +93,15 @@ export class IssueService {
     if (query.issueType || query.type)
       where.type = query.issueType || query.type;
     if (query.search) {
-      where.OR = [
-        { title: { contains: query.search, mode: 'insensitive' } },
-        { description: { contains: query.search, mode: 'insensitive' } },
-        { key: { contains: query.search, mode: 'insensitive' } },
+      where.AND = [
+        ...(where.AND || []),
+        {
+          OR: [
+            { title: { contains: query.search, mode: 'insensitive' } },
+            { description: { contains: query.search, mode: 'insensitive' } },
+            { key: { contains: query.search, mode: 'insensitive' } },
+          ],
+        },
       ];
     }
 
@@ -46,6 +118,24 @@ export class IssueService {
       where,
       orderBy,
       include: {
+        parent: {
+          select: { id: true, key: true, title: true, type: true, status: true },
+        },
+        children: {
+          select: {
+            id: true,
+            key: true,
+            title: true,
+            type: true,
+            status: true,
+            storyPoints: true,
+            assigneeId: true,
+            priority: true,
+            remainingHours: true,
+            originalEstimateHours: true,
+            completedHours: true,
+          },
+        },
         subtasks: true,
         comments: true,
         activities: { orderBy: { timestamp: 'desc' } },
@@ -63,9 +153,20 @@ export class IssueService {
       projectId: iss.projectId,
       sprintId: iss.sprintId,
       epicId: iss.epicId,
+      parentId: iss.parentId || null,
+      parent: iss.parent || null,
+      children: (iss.children || []).map((ch: any) => ({
+        ...ch,
+        remainingHours: ch.remainingHours ? Number(ch.remainingHours) : undefined,
+        originalEstimateHours: ch.originalEstimateHours ? Number(ch.originalEstimateHours) : undefined,
+        completedHours: ch.completedHours ? Number(ch.completedHours) : undefined,
+      })),
       assigneeId: iss.assigneeId,
       reporterId: iss.reporterId || 'usr-1',
       storyPoints: iss.storyPoints || 0,
+      originalEstimateHours: iss.originalEstimateHours ? Number(iss.originalEstimateHours) : undefined,
+      remainingHours: iss.remainingHours ? Number(iss.remainingHours) : undefined,
+      completedHours: iss.completedHours ? Number(iss.completedHours) : undefined,
       labels: iss.labels,
       dueDate: iss.dueDate
         ? iss.dueDate.toISOString().split('T')[0]
@@ -99,16 +200,43 @@ export class IssueService {
     }));
   }
 
-  async findOne(tenantId: string, issueId: string) {
+  async findOne(tenantId: string, issueId: string, user?: any) {
     const iss = await this.db.issue.findFirst({
       where: { id: issueId, tenantId },
       include: {
+        parent: {
+          select: { id: true, key: true, title: true, type: true, status: true },
+        },
+        children: {
+          select: {
+            id: true,
+            key: true,
+            title: true,
+            type: true,
+            status: true,
+            storyPoints: true,
+            assigneeId: true,
+            priority: true,
+            remainingHours: true,
+            originalEstimateHours: true,
+            completedHours: true,
+          },
+        },
         subtasks: true,
         comments: { orderBy: { createdAt: 'asc' } },
         activities: { orderBy: { timestamp: 'desc' } },
       },
     });
     if (!iss) throw new NotFoundException('Issue not found');
+
+    if (user?.id) {
+      const allowedProjectIds = await this.getEmployeeProjectIds(user.id, tenantId);
+      if (allowedProjectIds !== null && iss.projectId) {
+        if (!allowedProjectIds.includes(iss.projectId)) {
+          throw new ForbiddenException('You do not have permission to view work items in this project.');
+        }
+      }
+    }
 
     return {
       id: iss.id,
@@ -121,9 +249,20 @@ export class IssueService {
       projectId: iss.projectId,
       sprintId: iss.sprintId,
       epicId: iss.epicId,
+      parentId: iss.parentId || null,
+      parent: iss.parent || null,
+      children: (iss.children || []).map((ch: any) => ({
+        ...ch,
+        remainingHours: ch.remainingHours ? Number(ch.remainingHours) : undefined,
+        originalEstimateHours: ch.originalEstimateHours ? Number(ch.originalEstimateHours) : undefined,
+        completedHours: ch.completedHours ? Number(ch.completedHours) : undefined,
+      })),
       assigneeId: iss.assigneeId,
       reporterId: iss.reporterId || 'usr-1',
       storyPoints: iss.storyPoints || 0,
+      originalEstimateHours: iss.originalEstimateHours ? Number(iss.originalEstimateHours) : undefined,
+      remainingHours: iss.remainingHours ? Number(iss.remainingHours) : undefined,
+      completedHours: iss.completedHours ? Number(iss.completedHours) : undefined,
       labels: iss.labels,
       dueDate: iss.dueDate
         ? iss.dueDate.toISOString().split('T')[0]
@@ -158,6 +297,11 @@ export class IssueService {
   }
 
   async create(tenantId: string, userId: string, data: any) {
+    const allowedProjectIds = await this.getEmployeeProjectIds(userId, tenantId);
+    if (allowedProjectIds !== null && (!data.projectId || !allowedProjectIds.includes(data.projectId))) {
+      throw new ForbiddenException('You do not have permission to create work items in this project.');
+    }
+
     const project = await this.db.project.findFirst({
       where: { id: data.projectId, tenantId },
     });
@@ -191,13 +335,22 @@ export class IssueService {
           data.epicId.trim() !== ''
             ? data.epicId.trim()
             : null,
+        parentId:
+          data.parentId &&
+          typeof data.parentId === 'string' &&
+          data.parentId.trim() !== ''
+            ? data.parentId.trim()
+            : null,
         key,
         title: data.title,
         description: data.description,
         type: data.type || 'TASK',
         status: data.status || 'TODO',
         priority: data.priority || 'MEDIUM',
-        storyPoints: data.storyPoints || 3,
+        storyPoints: data.storyPoints !== undefined ? Number(data.storyPoints) : 3,
+        originalEstimateHours: data.originalEstimateHours ? Number(data.originalEstimateHours) : null,
+        remainingHours: data.remainingHours ? Number(data.remainingHours) : null,
+        completedHours: data.completedHours ? Number(data.completedHours) : null,
         assigneeId:
           data.assigneeId &&
           typeof data.assigneeId === 'string' &&
@@ -228,6 +381,11 @@ export class IssueService {
       where: { id: issueId, tenantId },
     });
     if (!issue) throw new NotFoundException('Issue not found');
+
+    const allowedProjectIds = await this.getEmployeeProjectIds(userId, tenantId);
+    if (allowedProjectIds !== null && issue.projectId && !allowedProjectIds.includes(issue.projectId)) {
+      throw new ForbiddenException('You do not have permission to modify work items in this project.');
+    }
 
     const updated = await this.db.issue.update({
       where: { id: issueId },
@@ -261,8 +419,34 @@ export class IssueService {
               ? data.assigneeId.trim()
               : null
             : undefined,
+        parentId:
+          data.parentId !== undefined
+            ? data.parentId &&
+              typeof data.parentId === 'string' &&
+              data.parentId.trim() !== ''
+              ? data.parentId.trim()
+              : null
+            : undefined,
         storyPoints:
-          data.storyPoints !== undefined ? data.storyPoints : undefined,
+          data.storyPoints !== undefined ? Number(data.storyPoints) : undefined,
+        originalEstimateHours:
+          data.originalEstimateHours !== undefined
+            ? data.originalEstimateHours
+              ? Number(data.originalEstimateHours)
+              : null
+            : undefined,
+        remainingHours:
+          data.remainingHours !== undefined
+            ? data.remainingHours
+              ? Number(data.remainingHours)
+              : null
+            : undefined,
+        completedHours:
+          data.completedHours !== undefined
+            ? data.completedHours
+              ? Number(data.completedHours)
+              : null
+            : undefined,
         position: data.position !== undefined ? data.position : undefined,
         dueDate: data.dueDate ? new Date(data.dueDate) : undefined,
         labels: data.labels,
@@ -278,9 +462,132 @@ export class IssueService {
           action: `changed status to ${data.status.replace('_', ' ')}`,
         },
       });
+
+      // ─── Azure DevOps Auto-Rollup Hierarchy Logic ───
+      // 1. If child (TASK / BUG) is marked DONE, check parent STORY
+      if (
+        ['DONE', 'COMPLETED', 'RESOLVED'].includes(data.status) &&
+        (issue.parentId || data.parentId)
+      ) {
+        const parentId = data.parentId || issue.parentId;
+        await this.checkAndCompleteParentStory(tenantId, userId, parentId);
+      }
+
+      // 2. If STORY is marked DONE, check parent FEATURE
+      if (
+        ['DONE', 'COMPLETED', 'RESOLVED'].includes(data.status) &&
+        issue.type === 'STORY' &&
+        (issue.parentId || data.parentId)
+      ) {
+        const parentId = data.parentId || issue.parentId;
+        await this.checkAndCompleteParentFeature(tenantId, userId, parentId);
+      }
     }
 
     return this.findOne(tenantId, issueId);
+  }
+
+  private async checkAndCompleteParentStory(
+    tenantId: string,
+    userId: string,
+    storyId: string,
+  ) {
+    const story = await this.db.issue.findFirst({
+      where: { id: storyId, tenantId },
+      include: { children: true },
+    });
+    if (!story || !['STORY', 'BUG'].includes(story.type)) return;
+
+    // Check if all children (tasks/bugs) are completed
+    if (story.children.length > 0) {
+      const allChildrenDone = story.children.every((c) =>
+        ['DONE', 'COMPLETED', 'RESOLVED'].includes(c.status),
+      );
+      if (allChildrenDone && story.status !== 'DONE' && story.status !== 'COMPLETED') {
+        await this.db.issue.update({
+          where: { id: story.id },
+          data: { status: 'DONE' },
+        });
+        await this.db.issueActivity.create({
+          data: {
+            tenantId,
+            issueId: story.id,
+            userId,
+            action: `auto-completed story as all ${story.children.length} child tasks/bugs are done`,
+          },
+        });
+
+        // Trigger rollup up to feature if story has parent
+        if (story.parentId) {
+          await this.checkAndCompleteParentFeature(tenantId, userId, story.parentId);
+        }
+      }
+    }
+  }
+
+  private async checkAndCompleteParentFeature(
+    tenantId: string,
+    userId: string,
+    featureId: string,
+  ) {
+    const feature = await this.db.issue.findFirst({
+      where: { id: featureId, tenantId },
+      include: { children: true },
+    });
+    if (!feature || feature.type !== 'FEATURE' || ['DONE', 'COMPLETED'].includes(feature.status)) {
+      return;
+    }
+
+    const childStories = feature.children.filter((c) => ['STORY', 'BUG'].includes(c.type));
+    if (childStories.length > 0) {
+      const allStoriesDone = childStories.every((c) =>
+        ['DONE', 'COMPLETED', 'RESOLVED'].includes(c.status),
+      );
+      if (allStoriesDone) {
+        await this.db.issue.update({
+          where: { id: feature.id },
+          data: { status: 'COMPLETED' },
+        });
+        await this.db.issueActivity.create({
+          data: {
+            tenantId,
+            issueId: feature.id,
+            userId,
+            action: `auto-completed feature ${feature.key} as 100% of child stories (${childStories.length}) are done`,
+          },
+        });
+      }
+    }
+  }
+
+  async bulkEstimate(
+    tenantId: string,
+    userId: string,
+    estimates: Array<{ issueId: string; storyPoints: number }>,
+  ) {
+    const results = [];
+    for (const est of estimates) {
+      const issue = await this.db.issue.findFirst({
+        where: { id: est.issueId, tenantId },
+      });
+      if (issue) {
+        const pts = Number(est.storyPoints);
+        const updated = await this.db.issue.update({
+          where: { id: est.issueId },
+          data: { storyPoints: pts },
+        });
+        await this.db.issueActivity.create({
+          data: {
+            tenantId,
+            issueId: est.issueId,
+            userId,
+            action: `estimated ${pts} story points`,
+          },
+        });
+        results.push(updated);
+      }
+    }
+    return results;
   }
 
   async updatePosition(

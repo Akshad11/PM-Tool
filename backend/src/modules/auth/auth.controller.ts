@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Body,
+  Param,
   UseGuards,
   Req,
   HttpCode,
@@ -23,6 +24,19 @@ export class AuthController {
   @Get('workspaces')
   async getWorkspaces() {
     return this.authService.getPublicWorkspaces();
+  }
+
+  @Public()
+  @Get('invitation/:token')
+  async getInvitation(@Param('token') token: string) {
+    return this.authService.getInvitationByToken(token);
+  }
+
+  @Public()
+  @Post('accept-invitation')
+  @HttpCode(HttpStatus.OK)
+  async acceptInvitation(@Body() body: any) {
+    return this.authService.acceptInvitation(body);
   }
 
   @Public()

@@ -20,13 +20,13 @@ export const RolesPage: React.FC = () => {
 
   return (
     <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6 animate-in fade-in duration-100">
-      <div className="border-b border-zinc-200 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="border-b border-zinc-200 dark:border-slate-800 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-zinc-900 flex items-center gap-2">
-            <Shield className="w-5 h-5 text-zinc-700" />
+          <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white flex items-center gap-2">
+            <Shield className="w-5 h-5 text-zinc-700 dark:text-slate-300" />
             <span>Roles & Permissions</span>
           </h1>
-          <p className="text-xs text-zinc-500 mt-1">
+          <p className="text-xs text-zinc-500 dark:text-slate-400 mt-1">
             Read-only overview of workspace roles and module level privileges.
           </p>
         </div>
@@ -35,8 +35,8 @@ export const RolesPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Role List */}
         <div className="space-y-2">
-          <h2 className="text-xs font-bold text-zinc-700 uppercase tracking-wider px-1">Workspace Roles</h2>
-          <div className="bg-white border border-zinc-200 rounded-[6px] p-1.5 shadow-2xs space-y-1">
+          <h2 className="text-xs font-bold text-zinc-700 dark:text-slate-300 uppercase tracking-wider px-1">Workspace Roles</h2>
+          <div className="bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-[6px] p-1.5 shadow-2xs space-y-1 transition-colors">
             {roles.map((role) => {
               const count = users.filter((u) => u.role === role.name).length;
               const isSelected = role.id === activeRole?.id;
@@ -48,8 +48,8 @@ export const RolesPage: React.FC = () => {
                   onClick={() => setSelectedRoleId(role.id)}
                   className={`w-full text-left p-2.5 rounded-[5px] transition-colors cursor-pointer flex items-center justify-between ${
                     isSelected
-                      ? 'bg-zinc-900 text-white shadow-xs font-semibold'
-                      : 'text-zinc-700 hover:bg-zinc-100'
+                      ? 'bg-zinc-900 dark:bg-indigo-600 text-white shadow-xs font-semibold'
+                      : 'text-zinc-700 dark:text-slate-300 hover:bg-zinc-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   <div className="min-w-0 pr-2">
@@ -58,7 +58,7 @@ export const RolesPage: React.FC = () => {
                       {role.isSystem && (
                         <span
                           className={`text-[9px] px-1 py-0.2 rounded font-mono ${
-                            isSelected ? 'bg-zinc-800 text-zinc-300' : 'bg-zinc-100 text-zinc-500'
+                            isSelected ? 'bg-zinc-800 dark:bg-indigo-700 text-zinc-300 dark:text-indigo-100' : 'bg-zinc-100 dark:bg-slate-800 text-zinc-500 dark:text-slate-400'
                           }`}
                         >
                           SYS
@@ -68,7 +68,7 @@ export const RolesPage: React.FC = () => {
                   </div>
                   <span
                     className={`text-[11px] px-1.5 py-0.5 rounded font-mono shrink-0 ${
-                      isSelected ? 'bg-zinc-800 text-zinc-200' : 'bg-zinc-100 text-zinc-600'
+                      isSelected ? 'bg-zinc-800 dark:bg-indigo-700 text-zinc-200 dark:text-indigo-100' : 'bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400'
                     }`}
                   >
                     {count}
@@ -82,26 +82,26 @@ export const RolesPage: React.FC = () => {
         {/* Permission Overview */}
         {activeRole && (
           <div className="lg:col-span-3 space-y-6">
-            <div className="bg-white border border-zinc-200 rounded-[6px] p-5 shadow-2xs space-y-4">
-              <div className="flex items-start justify-between gap-4 border-b border-zinc-100 pb-3">
+            <div className="bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-[6px] p-5 shadow-2xs space-y-4 transition-colors">
+              <div className="flex items-start justify-between gap-4 border-b border-zinc-100 dark:border-slate-800 pb-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-base font-bold text-zinc-900">{activeRole.name}</h2>
+                    <h2 className="text-base font-bold text-zinc-900 dark:text-white">{activeRole.name}</h2>
                     {activeRole.isSystem && (
-                      <span className="text-[10px] bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded font-mono">
+                      <span className="text-[10px] bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60 px-1.5 py-0.5 rounded font-mono">
                         System Default
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-zinc-500 mt-1">{activeRole.description}</p>
+                  <p className="text-xs text-zinc-500 dark:text-slate-400 mt-1">{activeRole.description}</p>
                 </div>
               </div>
 
               {/* Permission Table */}
-              <div className="overflow-x-auto border border-zinc-200 rounded-[5px]">
+              <div className="overflow-x-auto border border-zinc-200 dark:border-slate-800 rounded-[5px]">
                 <table className="w-full text-left text-xs border-collapse min-w-[450px]">
                   <thead>
-                    <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-600 font-semibold uppercase tracking-wider text-[10px]">
+                    <tr className="bg-zinc-50 dark:bg-slate-800/80 border-b border-zinc-200 dark:border-slate-800 text-zinc-600 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
                       <th className="py-2.5 px-4">Module</th>
                       <th className="py-2.5 px-4 text-center">Read</th>
                       <th className="py-2.5 px-4 text-center">Create</th>
@@ -109,52 +109,52 @@ export const RolesPage: React.FC = () => {
                       <th className="py-2.5 px-4 text-center">Delete</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-100">
+                  <tbody className="divide-y divide-zinc-100 dark:divide-slate-800">
                     {modules.map((mod) => {
                       const perm = activeRole.permissions.find((p) => p.module === mod.key);
                       return (
-                        <tr key={mod.key} className="hover:bg-zinc-50/60 transition-colors">
-                          <td className="py-3 px-4 font-medium text-zinc-900">{mod.label}</td>
+                        <tr key={mod.key} className="hover:bg-zinc-50/60 dark:hover:bg-slate-800/40 transition-colors">
+                          <td className="py-3 px-4 font-medium text-zinc-900 dark:text-white">{mod.label}</td>
                           <td className="py-3 px-4 text-center">
                             {perm?.read ? (
-                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-50 text-emerald-700">
+                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
                                 <Check className="w-3.5 h-3.5" />
                               </span>
                             ) : (
-                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 text-zinc-400">
+                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-slate-800 text-zinc-400 dark:text-slate-500">
                                 <X className="w-3 h-3" />
                               </span>
                             )}
                           </td>
                           <td className="py-3 px-4 text-center">
                             {perm?.create ? (
-                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-50 text-emerald-700">
+                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
                                 <Check className="w-3.5 h-3.5" />
                               </span>
                             ) : (
-                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 text-zinc-400">
+                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-slate-800 text-zinc-400 dark:text-slate-500">
                                 <X className="w-3 h-3" />
                               </span>
                             )}
                           </td>
                           <td className="py-3 px-4 text-center">
                             {perm?.update ? (
-                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-50 text-emerald-700">
+                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
                                 <Check className="w-3.5 h-3.5" />
                               </span>
                             ) : (
-                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 text-zinc-400">
+                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-slate-800 text-zinc-400 dark:text-slate-500">
                                 <X className="w-3 h-3" />
                               </span>
                             )}
                           </td>
                           <td className="py-3 px-4 text-center">
                             {perm?.delete ? (
-                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-50 text-emerald-700">
+                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
                                 <Check className="w-3.5 h-3.5" />
                               </span>
                             ) : (
-                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 text-zinc-400">
+                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-slate-800 text-zinc-400 dark:text-slate-500">
                                 <X className="w-3 h-3" />
                               </span>
                             )}
@@ -167,21 +167,21 @@ export const RolesPage: React.FC = () => {
               </div>
 
               {/* Assigned Members */}
-              <div className="pt-3 border-t border-zinc-100 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-semibold text-zinc-700">
-                  <Users className="w-3.5 h-3.5 text-zinc-500" />
+              <div className="pt-3 border-t border-zinc-100 dark:border-slate-800 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-zinc-700 dark:text-slate-300">
+                  <Users className="w-3.5 h-3.5 text-zinc-500 dark:text-slate-400" />
                   <span>Assigned Members ({assignedUsers.length})</span>
                 </div>
                 {assignedUsers.length === 0 ? (
-                  <p className="text-xs text-zinc-400 italic">No users currently hold this role.</p>
+                  <p className="text-xs text-zinc-400 dark:text-slate-500 italic">No users currently hold this role.</p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {assignedUsers.map((u) => (
                       <span
                         key={u.id}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-zinc-50 border border-zinc-200 rounded-full text-xs text-zinc-800"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-full text-xs text-zinc-800 dark:text-slate-200"
                       >
-                        <span className="w-4 h-4 rounded-full bg-zinc-900 text-white font-mono text-[9px] font-bold flex items-center justify-center">
+                        <span className="w-4 h-4 rounded-full bg-zinc-900 dark:bg-indigo-600 text-white font-mono text-[9px] font-bold flex items-center justify-center">
                           {u.initials}
                         </span>
                         <span>{u.name}</span>

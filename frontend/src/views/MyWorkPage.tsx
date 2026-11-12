@@ -42,19 +42,12 @@ export const MyWorkPage: React.FC = () => {
     const hasAssignedSubtask = issue.subtasks?.some(
       (st) => st.assigneeId === currentUser?.id
     );
-    // If no currentUser is assigned to any issue yet (e.g. seeded sample data), also fallback to showing issues if list would be empty
     return isDirectlyAssigned || hasAssignedSubtask;
   });
 
-  // Fallback to all tenant issues if current user doesn't have assigned items yet, so the page is never blank
-  const displayIssues =
-    myIssues.length > 0
-      ? myIssues
-      : issues.length > 0
-      ? issues.slice(0, 10)
-      : [];
-
-  const isShowingAllFallback = myIssues.length === 0 && issues.length > 0;
+  // Strictly display only tasks/bugs assigned to this employee
+  const displayIssues = myIssues;
+  const isShowingAllFallback = false;
 
   // Apply search & type filter
   const filtered = displayIssues.filter((issue) => {
@@ -126,37 +119,36 @@ export const MyWorkPage: React.FC = () => {
       />
 
       <div className="px-4 sm:px-6 pb-8 space-y-6">
-        {/* Banner if fallback is shown */}
-        {isShowingAllFallback && (
-          <div className="p-3.5 bg-blue-950/40 border border-blue-800/60 rounded-xl flex items-center justify-between text-xs text-blue-200">
-            <div className="flex items-center gap-2.5">
-              <Sparkles className="w-4 h-4 text-blue-400 shrink-0" />
-              <span>
-                No tasks are directly assigned to <strong>{currentUser?.name}</strong> yet. Displaying workspace tasks available for assignment.
-              </span>
+        {/* Empty state if user has no assigned tasks */}
+        {displayIssues.length === 0 && (
+          <div className="p-4 bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800 rounded-xl flex items-center gap-3 text-xs text-zinc-600 dark:text-zinc-400">
+            <CheckCircle2 className="w-5 h-5 text-zinc-400 dark:text-zinc-500 shrink-0" />
+            <div>
+              <p className="font-semibold text-zinc-800 dark:text-zinc-200">No assigned tasks</p>
+              <p>You do not have any tasks or bugs assigned to you right now. When work items are assigned to you, they will appear here.</p>
             </div>
           </div>
         )}
 
         {/* Filter / Search Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 p-3 rounded-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-3 rounded-xl shadow-xs">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
             <input
               type="text"
               placeholder="Filter tasks by key, title, or keywords..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-zinc-800 border border-zinc-700 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full pl-9 pr-3 py-1.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-400">Type:</span>
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">Type:</span>
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="px-2.5 py-1.5 bg-zinc-800 border border-zinc-700 rounded-lg text-xs text-white focus:outline-none cursor-pointer"
+              className="px-2.5 py-1.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg text-xs text-zinc-900 dark:text-white focus:outline-none cursor-pointer"
             >
               <option value="ALL">All Work Items</option>
               <option value="STORY">Stories</option>
@@ -172,14 +164,14 @@ export const MyWorkPage: React.FC = () => {
           {sections.map((sec) => (
             <div
               key={sec.id}
-              className="bg-zinc-900 border border-zinc-800/80 rounded-xl overflow-hidden shadow-xs"
+              className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800/80 rounded-xl overflow-hidden shadow-xs"
             >
               {/* Group Header */}
-              <div className="px-4 py-3 bg-zinc-950/50 border-b border-zinc-800/80 flex items-center justify-between">
+              <div className="px-4 py-3 bg-zinc-50/80 dark:bg-zinc-950/50 border-b border-zinc-200 dark:border-zinc-800/80 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-1 rounded bg-zinc-800">{sec.icon}</div>
+                  <div className="p-1 rounded bg-zinc-100 dark:bg-zinc-800">{sec.icon}</div>
                   <div>
-                    <h3 className="text-xs font-bold text-white flex items-center gap-2">
+                    <h3 className="text-xs font-bold text-zinc-900 dark:text-white flex items-center gap-2">
                       {sec.title}
                       <span
                         className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${sec.badgeColor}`}
@@ -187,7 +179,7 @@ export const MyWorkPage: React.FC = () => {
                         {sec.items.length}
                       </span>
                     </h3>
-                    <p className="text-[11px] text-zinc-400 hidden sm:block">
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 hidden sm:block">
                       {sec.subtitle}
                     </p>
                   </div>
@@ -195,7 +187,7 @@ export const MyWorkPage: React.FC = () => {
               </div>
 
               {/* Group Items */}
-              <div className="divide-y divide-zinc-800/50 p-2 space-y-1">
+              <div className="divide-y divide-zinc-100 dark:divide-zinc-800/50 p-2 space-y-1">
                 {sec.items.map((issue) => {
                   const project = projects.find((p) => p.id === issue.projectId);
                   const assignee = users.find((u) => u.id === issue.assigneeId);
@@ -212,7 +204,7 @@ export const MyWorkPage: React.FC = () => {
                   return (
                     <div
                       key={issue.id}
-                      className="p-3 bg-zinc-800/30 hover:bg-zinc-800/70 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-3 transition-colors border border-transparent hover:border-zinc-700/60"
+                      className="p-3 bg-zinc-50/60 dark:bg-zinc-800/30 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-3 transition-colors border border-zinc-200/60 dark:border-transparent hover:border-zinc-300 dark:hover:border-zinc-700/60"
                     >
                       {/* Left: Issue Key, Type & Title */}
                       <div
@@ -224,27 +216,27 @@ export const MyWorkPage: React.FC = () => {
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                            <span className="font-mono text-xs font-bold text-blue-400">
+                            <span className="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">
                               {issue.key}
                             </span>
                             {project && (
-                              <span className="text-[10px] text-zinc-500 bg-zinc-800 px-1.5 py-0.5 rounded">
+                              <span className="text-[10px] text-zinc-600 dark:text-zinc-400 bg-zinc-200/60 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
                                 {project.name}
                               </span>
                             )}
                           </div>
-                          <h4 className="text-xs font-semibold text-zinc-100 hover:text-blue-400 transition-colors truncate">
+                          <h4 className="text-xs font-semibold text-zinc-800 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate">
                             {issue.title}
                           </h4>
 
                           {/* Azure DevOps Sub-task Rollup Pill */}
                           {subtasksTotal > 0 && (
-                            <div className="flex items-center gap-2 mt-1 text-[11px] text-zinc-400">
-                              <CheckSquare className="w-3 h-3 text-zinc-500" />
+                            <div className="flex items-center gap-2 mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                              <CheckSquare className="w-3 h-3 text-zinc-400 dark:text-zinc-500" />
                               <span>
                                 {subtasksDone} of {subtasksTotal} subtasks ({percentSubtasks}%)
                               </span>
-                              <div className="w-16 bg-zinc-700 h-1.5 rounded-full overflow-hidden">
+                              <div className="w-16 bg-zinc-200 dark:bg-zinc-700 h-1.5 rounded-full overflow-hidden">
                                 <div
                                   className={`h-full ${
                                     percentSubtasks === 100
@@ -262,7 +254,7 @@ export const MyWorkPage: React.FC = () => {
                       {/* Right: Quick Assignee, Priority & State Transition */}
                       <div className="flex items-center gap-2.5 shrink-0 self-end md:self-auto flex-wrap">
                         {/* Quick Assignee Changer */}
-                        <div className="flex items-center gap-1.5 bg-zinc-900/80 border border-zinc-700/80 rounded-lg px-2 py-1">
+                        <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700/80 rounded-lg px-2 py-1">
                           {assignee ? (
                             <>
                               <UserAvatar name={assignee.name} size="xs" />
@@ -273,16 +265,16 @@ export const MyWorkPage: React.FC = () => {
                                     assigneeId: e.target.value || null,
                                   })
                                 }
-                                className="text-[11px] text-zinc-200 bg-transparent border-0 p-0 focus:ring-0 cursor-pointer max-w-[90px] truncate"
+                                className="text-[11px] text-zinc-700 dark:text-zinc-200 bg-transparent border-0 p-0 focus:ring-0 cursor-pointer max-w-[90px] truncate"
                               >
-                                <option value="" className="bg-zinc-800 text-zinc-300">
+                                <option value="" className="bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                                   Unassigned
                                 </option>
                                 {users.map((u) => (
                                   <option
                                     key={u.id}
                                     value={u.id}
-                                    className="bg-zinc-800 text-zinc-200"
+                                    className="bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200"
                                   >
                                     {u.name}
                                   </option>
@@ -297,7 +289,7 @@ export const MyWorkPage: React.FC = () => {
                                   assigneeId: currentUser.id,
                                 })
                               }
-                              className="text-[11px] text-blue-400 hover:text-blue-300 font-medium flex items-center gap-1 cursor-pointer"
+                              className="text-[11px] text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium flex items-center gap-1 cursor-pointer"
                             >
                               <UserCheck className="w-3 h-3" />
                               Assign to me
@@ -314,21 +306,21 @@ export const MyWorkPage: React.FC = () => {
                           onChange={(e) =>
                             moveIssueStatus(issue.id, e.target.value as IssueStatus)
                           }
-                          className="text-[11px] px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-200 font-medium focus:outline-none cursor-pointer hover:border-zinc-500"
+                          className="text-[11px] px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 font-medium focus:outline-none cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500"
                         >
-                          <option value="BACKLOG" className="bg-zinc-800 text-zinc-200">
+                          <option value="BACKLOG" className="bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">
                             Backlog
                           </option>
-                          <option value="TODO" className="bg-zinc-800 text-zinc-200">
+                          <option value="TODO" className="bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">
                             To Do
                           </option>
-                          <option value="IN_PROGRESS" className="bg-zinc-800 text-zinc-200">
+                          <option value="IN_PROGRESS" className="bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">
                             In Progress
                           </option>
-                          <option value="IN_REVIEW" className="bg-zinc-800 text-zinc-200">
+                          <option value="IN_REVIEW" className="bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">
                             In Review
                           </option>
-                          <option value="DONE" className="bg-zinc-800 text-zinc-200">
+                          <option value="DONE" className="bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">
                             Done
                           </option>
                         </select>
@@ -338,7 +330,7 @@ export const MyWorkPage: React.FC = () => {
                 })}
 
                 {sec.items.length === 0 && (
-                  <div className="py-5 text-center text-zinc-500 text-xs italic">
+                  <div className="py-5 text-center text-zinc-400 dark:text-zinc-500 text-xs italic">
                     No work items currently in {sec.title.toLowerCase()}
                   </div>
                 )}

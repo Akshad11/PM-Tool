@@ -201,9 +201,12 @@ export function getApiBaseUrl(): string {
 
     const buildHeaders = () => {
       const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
         ...(options.headers as Record<string, string>),
       };
+
+      if (!(options.body instanceof FormData)) {
+        headers['Content-Type'] = 'application/json';
+      }
 
       if (authToken) {
         headers['Authorization'] = `Bearer ${authToken}`;
@@ -276,6 +279,7 @@ export function getApiBaseUrl(): string {
   export const api = {
     get: <T = any>(endpoint: string) => apiRequest<T>(endpoint, { method: 'GET' }),
     post: <T = any>(endpoint: string, body?: any) => apiRequest<T>(endpoint, { method: 'POST', body: body ? JSON.stringify(body) : undefined }),
+    postFormData: <T = any>(endpoint: string, formData: FormData) => apiRequest<T>(endpoint, { method: 'POST', body: formData }),
     patch: <T = any>(endpoint: string, body?: any) => apiRequest<T>(endpoint, { method: 'PATCH', body: body ? JSON.stringify(body) : undefined }),
     put: <T = any>(endpoint: string, body?: any) => apiRequest<T>(endpoint, { method: 'PUT', body: body ? JSON.stringify(body) : undefined }),
     delete: <T = any>(endpoint: string) => apiRequest<T>(endpoint, { method: 'DELETE' }),

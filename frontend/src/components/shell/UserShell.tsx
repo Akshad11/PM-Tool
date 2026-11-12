@@ -15,6 +15,7 @@ import {
   ChevronRight,
   Plus,
   X,
+  Sparkles,
 } from 'lucide-react';
 import { Topbar } from './Topbar';
 
@@ -57,6 +58,11 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
       icon: <Layers className="w-4 h-4" />,
     },
     {
+      id: 'estimation' as PageId,
+      label: 'Estimation Room',
+      icon: <Sparkles className="w-4 h-4 text-amber-500" />,
+    },
+    {
       id: 'projects' as PageId,
       label: 'Projects',
       icon: <FolderKanban className="w-4 h-4" />,
@@ -78,6 +84,20 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
     },
   ];
 
+  const isAdmin =
+    currentUser?.authRole === 'TENANT_ADMIN' ||
+    currentUser?.authRole === 'SUPER_ADMIN' ||
+    (currentUser?.role && currentUser?.role.toLowerCase().includes('admin')) ||
+    currentUser?.permissions?.includes('project.manage') ||
+    currentUser?.permissions?.includes('team.manage');
+
+  const visibleWorkspaceNav = workspaceNav.filter((item) => {
+    if (item.id === 'projects' || item.id === 'teams') {
+      return isAdmin;
+    }
+    return true;
+  });
+
   const personalNav = [
     {
       id: 'settings' as PageId,
@@ -87,7 +107,7 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-zinc-900 flex font-sans antialiased selection:bg-zinc-900 selection:text-white">
+    <div className="min-h-screen bg-[#fafafa] dark:bg-[#090d16] text-zinc-900 dark:text-slate-100 flex font-sans antialiased selection:bg-zinc-900 selection:text-white dark:selection:bg-slate-700 transition-colors">
       {/* Mobile Drawer Overlay */}
       {isMobileSidebarOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
@@ -98,18 +118,18 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
           />
 
           {/* Slide-in sidebar drawer */}
-          <aside className="relative w-64 max-w-[80vw] h-full bg-[#fbfbfb] border-r border-zinc-200 flex flex-col justify-between z-10 shadow-2xl animate-in slide-in-from-left duration-200">
+          <aside className="relative w-64 max-w-[80vw] h-full bg-[#fbfbfb] dark:bg-slate-900 border-r border-zinc-200 dark:border-slate-800 flex flex-col justify-between z-10 shadow-2xl animate-in slide-in-from-left duration-200">
             {/* Header */}
-            <div className="h-12 border-b border-zinc-200 px-3.5 flex items-center justify-between shrink-0 bg-[#fbfbfb]">
+            <div className="h-12 border-b border-zinc-200 dark:border-slate-800 px-3.5 flex items-center justify-between shrink-0 bg-[#fbfbfb] dark:bg-slate-900">
               <div className="flex items-center gap-2 min-w-0">
-                <div className="w-6 h-6 rounded bg-zinc-900 text-white font-semibold text-xs flex items-center justify-center tracking-wider shrink-0">
+                <div className="w-6 h-6 rounded bg-zinc-900 dark:bg-indigo-600 text-white font-semibold text-xs flex items-center justify-center tracking-wider shrink-0">
                   {activeTenant.name.substring(0, 2).toUpperCase()}
                 </div>
                 <div className="truncate">
-                  <div className="text-xs font-bold text-zinc-900 tracking-tight flex items-center gap-1.5">
+                  <div className="text-xs font-bold text-zinc-900 dark:text-white tracking-tight flex items-center gap-1.5">
                     <span className="truncate">{activeTenant.name}</span>
                   </div>
-                  <div className="text-[9px] font-mono text-zinc-500">
+                  <div className="text-[9px] font-mono text-zinc-500 dark:text-slate-400">
                     {currentUser.role}
                   </div>
                 </div>
@@ -117,7 +137,7 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
               <button
                 onClick={() => setIsMobileSidebarOpen(false)}
                 aria-label="Close mobile sidebar"
-                className="text-zinc-400 hover:text-zinc-700 p-1 rounded hover:bg-zinc-200/60 transition-colors"
+                className="text-zinc-400 hover:text-zinc-700 dark:text-slate-400 dark:hover:text-slate-200 p-1 rounded hover:bg-zinc-200/60 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -132,7 +152,7 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
                     setIsMobileSidebarOpen(false);
                     setIsQuickCreateOpen(true);
                   }}
-                  className="w-full h-8 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium rounded-[5px] flex items-center justify-center gap-1.5 shadow-2xs transition-colors"
+                  className="w-full h-8 bg-zinc-900 hover:bg-zinc-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white text-xs font-medium rounded-[5px] flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Create Issue</span>
@@ -140,23 +160,22 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
               </div>
 
               <div>
-                <div className="px-2 mb-1 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                <div className="px-2 mb-1 text-[10px] font-semibold tracking-wider text-zinc-400 dark:text-slate-500 uppercase">
                   Workspace
                 </div>
                 <div className="space-y-0.5">
-                  {workspaceNav.map((item) => {
+                  {visibleWorkspaceNav.map((item) => {
                     const isActive = currentPage === item.id;
                     return (
                       <button
                         key={item.id}
                         onClick={() => navigateTo(item.id)}
-                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[5px] text-xs font-medium transition-colors ${
-                          isActive
-                            ? 'bg-zinc-200/80 text-zinc-900 font-semibold'
-                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
-                        }`}
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[5px] text-xs font-medium transition-colors cursor-pointer ${isActive
+                            ? 'bg-zinc-200/80 dark:bg-slate-800 text-zinc-900 dark:text-white font-semibold'
+                            : 'text-zinc-600 dark:text-slate-400 hover:bg-zinc-100 dark:hover:bg-slate-800/60 hover:text-zinc-900 dark:hover:text-slate-200'
+                          }`}
                       >
-                        <span className="shrink-0 text-zinc-500">{item.icon}</span>
+                        <span className="shrink-0 text-zinc-500 dark:text-slate-400">{item.icon}</span>
                         <span className="truncate">{item.label}</span>
                       </button>
                     );
@@ -165,7 +184,7 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
               </div>
 
               <div>
-                <div className="px-2 mb-1 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                <div className="px-2 mb-1 text-[10px] font-semibold tracking-wider text-zinc-400 dark:text-slate-500 uppercase">
                   Preferences
                 </div>
                 <div className="space-y-0.5">
@@ -175,13 +194,12 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
                       <button
                         key={item.id}
                         onClick={() => navigateTo(item.id)}
-                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[5px] text-xs font-medium transition-colors ${
-                          isActive
-                            ? 'bg-zinc-200/80 text-zinc-900 font-semibold'
-                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
-                        }`}
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[5px] text-xs font-medium transition-colors cursor-pointer ${isActive
+                            ? 'bg-zinc-200/80 dark:bg-slate-800 text-zinc-900 dark:text-white font-semibold'
+                            : 'text-zinc-600 dark:text-slate-400 hover:bg-zinc-100 dark:hover:bg-slate-800/60 hover:text-zinc-900 dark:hover:text-slate-200'
+                          }`}
                       >
-                        <span className="shrink-0 text-zinc-500">{item.icon}</span>
+                        <span className="shrink-0 text-zinc-500 dark:text-slate-400">{item.icon}</span>
                         <span className="truncate">{item.label}</span>
                       </button>
                     );
@@ -191,8 +209,8 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
             </div>
 
             {/* Footer */}
-            <div className="p-3 border-t border-zinc-200 bg-[#fbfbfb]">
-              <div className="px-2 py-1 flex items-center justify-between text-[11px] font-mono text-zinc-500">
+            <div className="p-3 border-t border-zinc-200 dark:border-slate-800 bg-[#fbfbfb] dark:bg-slate-900">
+              <div className="px-2 py-1 flex items-center justify-between text-[11px] font-mono text-zinc-500 dark:text-slate-400">
                 <span>{currentUser.name}</span>
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
               </div>
@@ -203,28 +221,27 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
 
       {/* Regular Desktop User Sidebar */}
       <aside
-        className={`hidden md:flex h-screen sticky top-0 bg-[#fbfbfb] border-r border-zinc-200 flex-col justify-between transition-all duration-200 z-30 shrink-0 select-none ${
-          sidebarCollapsed ? 'w-14' : 'w-56'
-        }`}
+        className={`hidden md:flex h-screen sticky top-0 bg-[#fbfbfb] dark:bg-slate-900 border-r border-zinc-200 dark:border-slate-800 flex-col justify-between transition-all duration-200 z-30 shrink-0 select-none ${sidebarCollapsed ? 'w-14' : 'w-56'
+          }`}
       >
         {/* Brand Header */}
-        <div className="h-12 border-b border-zinc-200 px-3.5 flex items-center justify-between shrink-0 bg-[#fbfbfb]">
+        <div className="h-12 border-b border-zinc-200 dark:border-slate-800 px-3.5 flex items-center justify-between shrink-0 bg-[#fbfbfb] dark:bg-slate-900">
           {!sidebarCollapsed ? (
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-6 h-6 rounded bg-zinc-900 text-white font-semibold text-xs flex items-center justify-center tracking-wider shrink-0">
+              <div className="w-6 h-6 rounded bg-zinc-900 dark:bg-indigo-600 text-white font-semibold text-xs flex items-center justify-center tracking-wider shrink-0">
                 {activeTenant.name.substring(0, 2).toUpperCase()}
               </div>
               <div className="truncate">
-                <div className="text-xs font-bold text-zinc-900 tracking-tight flex items-center gap-1.5">
+                <div className="text-xs font-bold text-zinc-900 dark:text-white tracking-tight flex items-center gap-1.5">
                   <span className="truncate">{activeTenant.name}</span>
                 </div>
-                <div className="text-[9px] font-mono text-zinc-500">
+                <div className="text-[9px] font-mono text-zinc-500 dark:text-slate-400">
                   {currentUser.role}
                 </div>
               </div>
             </div>
           ) : (
-            <div className="w-6 h-6 rounded bg-zinc-900 text-white font-semibold text-xs flex items-center justify-center tracking-wider mx-auto">
+            <div className="w-6 h-6 rounded bg-zinc-900 dark:bg-indigo-600 text-white font-semibold text-xs flex items-center justify-center tracking-wider mx-auto">
               {activeTenant.name.substring(0, 2).toUpperCase()}
             </div>
           )}
@@ -232,7 +249,7 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
           <button
             onClick={toggleSidebar}
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="text-zinc-400 hover:text-zinc-700 p-1 rounded hover:bg-zinc-200/60 transition-colors"
+            className="text-zinc-400 hover:text-zinc-700 dark:text-slate-400 dark:hover:text-slate-200 p-1 rounded hover:bg-zinc-200/60 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             {sidebarCollapsed ? (
               <ChevronRight className="w-3.5 h-3.5" />
@@ -250,7 +267,7 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
               <button
                 type="button"
                 onClick={() => setIsQuickCreateOpen(true)}
-                className="w-full h-7 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium rounded-[5px] flex items-center justify-center gap-1.5 shadow-2xs transition-colors"
+                className="w-full h-7 bg-zinc-900 hover:bg-zinc-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white text-xs font-medium rounded-[5px] flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Create Issue</span>
@@ -261,25 +278,24 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
           {/* WORKSPACE SECTION */}
           <div>
             {!sidebarCollapsed && (
-              <div className="px-2 mb-1 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+              <div className="px-2 mb-1 text-[10px] font-semibold tracking-wider text-zinc-400 dark:text-slate-500 uppercase">
                 Workspace
               </div>
             )}
             <div className="space-y-0.5">
-              {workspaceNav.map((item) => {
+              {visibleWorkspaceNav.map((item) => {
                 const isActive = currentPage === item.id;
                 return (
                   <button
                     key={item.id}
                     onClick={() => navigateTo(item.id)}
                     title={sidebarCollapsed ? item.label : undefined}
-                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs font-medium transition-colors ${
-                      isActive
-                        ? 'bg-zinc-200/80 text-zinc-900 font-semibold'
-                        : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
-                    } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs font-medium transition-colors cursor-pointer ${isActive
+                        ? 'bg-zinc-200/80 dark:bg-slate-800 text-zinc-900 dark:text-white font-semibold'
+                        : 'text-zinc-600 dark:text-slate-400 hover:bg-zinc-100 dark:hover:bg-slate-800/60 hover:text-zinc-900 dark:hover:text-slate-200'
+                      } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
                   >
-                    <span className="shrink-0 text-zinc-500">{item.icon}</span>
+                    <span className="shrink-0 text-zinc-500 dark:text-slate-400">{item.icon}</span>
                     {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                   </button>
                 );
@@ -290,7 +306,7 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
           {/* PERSONAL / PREFERENCES SECTION */}
           <div>
             {!sidebarCollapsed && (
-              <div className="px-2 mb-1 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+              <div className="px-2 mb-1 text-[10px] font-semibold tracking-wider text-zinc-400 dark:text-slate-500 uppercase">
                 Preferences
               </div>
             )}
@@ -302,13 +318,12 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
                     key={item.id}
                     onClick={() => navigateTo(item.id)}
                     title={sidebarCollapsed ? item.label : undefined}
-                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs font-medium transition-colors ${
-                      isActive
-                        ? 'bg-zinc-200/80 text-zinc-900 font-semibold'
-                        : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
-                    } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs font-medium transition-colors cursor-pointer ${isActive
+                        ? 'bg-zinc-200/80 dark:bg-slate-800 text-zinc-900 dark:text-white font-semibold'
+                        : 'text-zinc-600 dark:text-slate-400 hover:bg-zinc-100 dark:hover:bg-slate-800/60 hover:text-zinc-900 dark:hover:text-slate-200'
+                      } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
                   >
-                    <span className="shrink-0 text-zinc-500">{item.icon}</span>
+                    <span className="shrink-0 text-zinc-500 dark:text-slate-400">{item.icon}</span>
                     {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                   </button>
                 );
@@ -318,9 +333,9 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
         </div>
 
         {/* Footer info */}
-        <div className="p-2 border-t border-zinc-200 bg-[#fbfbfb]">
+        <div className="p-2 border-t border-zinc-200 dark:border-slate-800 bg-[#fbfbfb] dark:bg-slate-900">
           {!sidebarCollapsed && (
-            <div className="px-2 py-1 flex items-center justify-between text-[10px] font-mono text-zinc-400">
+            <div className="px-2 py-1 flex items-center justify-between text-[10px] font-mono text-zinc-400 dark:text-slate-500">
               <span>{currentUser.name}</span>
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
             </div>
@@ -331,7 +346,7 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
         <Topbar />
-        <main className="flex-1 bg-[#fafafa] overflow-y-auto">{children}</main>
+        <main className="flex-1 bg-[#fafafa] dark:bg-slate-950 text-zinc-900 dark:text-slate-100 overflow-y-auto transition-colors">{children}</main>
       </div>
     </div>
   );

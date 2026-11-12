@@ -24,6 +24,7 @@ import {
   TenantAdminUser,
   GlobalSeedRole,
   PlatformPermissionDef,
+  TenantBackup,
 } from '@/types';
 import {
   api,
@@ -120,13 +121,32 @@ interface UIContextType {
   activeProjectId: string;
   activeProject: Project | undefined;
   setActiveProjectId: (id: string) => void;
-  createProject: (data: Partial<Project>) => Promise<Project>;
+  createProject: (data: Partial<Project> & { memberIds?: string[] }) => Promise<Project>;
+  updateProject: (id: string, data: Partial<Project> & { memberIds?: string[] }) => Promise<Project>;
+  addProjectMember: (projectId: string, userId: string, role?: string) => Promise<void>;
+  removeProjectMember: (projectId: string, userId: string) => Promise<void>;
+  isManageProjectAccessOpen: boolean;
+  setIsManageProjectAccessOpen: (open: boolean) => void;
+  targetProjectForAccess: Project | null;
+  setTargetProjectForAccess: (p: Project | null) => void;
+  openManageProjectAccess: (project: Project) => void;
 
   // Tenant Users & Teams (Tenant Admin & User)
   currentUser: User;
   setCurrentUser: (user: User) => void;
   users: User[];
   teams: Team[];
+  createTeam: (data: {
+    name: string;
+    description?: string;
+    leadId?: string;
+    memberIds?: string[];
+    capacityPoints?: number;
+  }) => Promise<Team>;
+  addTeamMember: (teamId: string, userId: string) => Promise<void>;
+  removeTeamMember: (teamId: string, userId: string) => Promise<void>;
+  deleteTeam: (teamId: string) => Promise<void>;
+  hasPermission: (permissionCode: string) => boolean;
   createUser: (data: {
     firstName?: string;
     lastName?: string;
@@ -142,7 +162,7 @@ interface UIContextType {
     password?: string;
     status?: 'ACTIVE' | 'INVITED' | 'INACTIVE';
   }) => Promise<User>;
-  inviteUsers: (emails: string[], role: string, teamId: string) => Promise<void>;
+  inviteUsers: (emails: string[], role: string, teamId: string) => Promise<any[]>;
   updateUser: (id: string, updates: Partial<User>) => Promise<void>;
   deactivateUser: (id: string) => Promise<void>;
   changeUserRole: (userId: string, newRole: string) => Promise<void>;
@@ -161,12 +181,21 @@ interface UIContextType {
   startSprint: (sprintId: string) => Promise<void>;
   completeSprint: (sprintId: string) => Promise<void>;
 
+  // Tenant Backups & Disaster Recovery
+  backups: TenantBackup[];
+  fetchBackups: () => Promise<TenantBackup[]>;
+  createBackup: () => Promise<TenantBackup>;
+  restoreBackup: (backupId: string, confirmationPhrase: string) => Promise<any>;
+  uploadAndRestoreBackup: (file: File, confirmationPhrase: string) => Promise<any>;
+  deleteBackup: (backupId: string) => Promise<void>;
+
   // Issues & Backlog Reordering
   issues: Issue[];
   selectedIssueId: string | null;
   setSelectedIssueId: (id: string | null) => void;
   createIssue: (data: Partial<Issue>) => Promise<Issue>;
   updateIssue: (id: string, updates: Partial<Issue>) => Promise<void>;
+  bulkEstimate: (estimates: Array<{ issueId: string; storyPoints: number }>) => Promise<void>;
   moveIssuePosition: (issueId: string, newPosition: number, targetSprintId?: string | null) => Promise<void>;
   deleteIssue: (id: string) => Promise<void>;
   moveIssueStatus: (issueId: string, newStatus: IssueStatus) => Promise<void>;
@@ -203,6 +232,8 @@ interface UIContextType {
   setIsCreateSprintOpen: (open: boolean) => void;
   isCreateTenantOpen: boolean;
   setIsCreateTenantOpen: (open: boolean) => void;
+  isCreateTeamOpen: boolean;
+  setIsCreateTeamOpen: (open: boolean) => void;
   isCreateUserOpen: boolean;
   setIsCreateUserOpen: (open: boolean) => void;
   isInviteUserOpen: boolean;
@@ -395,6 +426,9 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState<boolean>(false);
   const [isQuickCreateOpen, setIsQuickCreateOpen] = useState<boolean>(false);
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState<boolean>(false);
+  const [isManageProjectAccessOpen, setIsManageProjectAccessOpen] = useState<boolean>(false);
+  const [targetProjectForAccess, setTargetProjectForAccess] = useState<Project | null>(null);
+  const [isCreateTeamOpen, setIsCreateTeamOpen] = useState<boolean>(false);
   const [isCreateSprintOpen, setIsCreateSprintOpen] = useState<boolean>(false);
   const [isCreateTenantOpen, setIsCreateTenantOpen] = useState<boolean>(false);
   const [isCreateUserOpen, setIsCreateUserOpen] = useState<boolean>(false);
@@ -499,22 +533,23 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   };
 
   // Initial Auto-Login & Data Fetching
-  const loadData = useCallback(async (explicitTenantId?: string) => {
+  const loadData = useCallback(async (explicitTenantId?: string, explicitRole?: AuthRole) => {
     if (!isLoggedIn) return;
     try {
+      const currentRole = explicitRole || authRole;
       const targetTenantId =
-        authRole === 'SUPER_ADMIN'
+        currentRole === 'SUPER_ADMIN'
           ? null
           : explicitTenantId || currentUser?.tenantId || activeTenant?.id;
 
-      if (authRole === 'SUPER_ADMIN') {
+      if (currentRole === 'SUPER_ADMIN') {
         setHeaderTenantId(null);
       } else {
         setHeaderTenantId(targetTenantId || null);
       }
 
       // Super Admin Data
-      if (authRole === 'SUPER_ADMIN') {
+      if (currentRole === 'SUPER_ADMIN') {
         const tenantRes = await api.get('/super-admin/tenants').catch(() => []);
         if (Array.isArray(tenantRes)) {
           setTenants(tenantRes);
@@ -542,8 +577,12 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       const projList = await api.get('/projects').catch(() => []);
       if (Array.isArray(projList)) {
         setProjects(projList);
-        if (projList.length > 0 && !activeProjectId) {
-          setActiveProjectId(projList[0].id);
+        if (projList.length > 0) {
+          if (!activeProjectId || !projList.some((p: any) => p.id === activeProjectId)) {
+            setActiveProjectId(projList[0].id);
+          }
+        } else {
+          setActiveProjectId('');
         }
       }
 
@@ -721,6 +760,12 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       setImpersonatedTenant(null);
       setIsLoggedIn(false);
       setCurrentPage('landing');
+      setIssues([]);
+      setProjects([]);
+      setSprints([]);
+      setTeams([]);
+      setUsers([]);
+      setActiveProjectId('');
       addToast({ title: 'Signed Out', description: 'You have been logged out.', type: 'info' });
     }
   };
@@ -982,6 +1027,9 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
             status: 'ACTIVE',
             lastActivity: 'Just now',
             initials: res.user.initials || 'TA',
+            tenantId: res.tenant?.id || tenantId,
+            authRole: 'TENANT_ADMIN',
+            permissions: res.user.permissions || [],
           });
         }
         setCurrentPage('tenant-admin-dashboard');
@@ -990,7 +1038,7 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
           description: `Logged in as Tenant Administrator for ${res.tenant?.name || 'tenant'}.`,
           type: 'success',
         });
-        await loadData();
+        await loadData(res.tenant?.id || tenantId, 'TENANT_ADMIN');
       }
     } catch (err: any) {
       addToast({
@@ -1029,7 +1077,7 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       description: 'Returned to Super Admin control plane.',
       type: 'info',
     });
-    await loadData();
+    await loadData(undefined, 'SUPER_ADMIN');
   };
 
   // --- Super Admin: Tenant Admin Users & Seed Roles ---
@@ -1130,7 +1178,7 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         description: `New administrator ${data.name} added to tenant.`,
         type: 'success',
       });
-      await loadData();
+      await loadData(undefined, 'SUPER_ADMIN');
       return res;
     } catch (err: any) {
       addToast({
@@ -1275,11 +1323,51 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     }
   };
 
-  const inviteUsers = async (emails: string[], role: string, teamId: string) => {
+  const hasPermission = (permissionCode: string): boolean => {
+    if (authRole === 'SUPER_ADMIN' || authRole === 'TENANT_ADMIN') return true;
+    if (!currentUser) return false;
+    return currentUser.permissions?.includes(permissionCode) ?? false;
+  };
+
+  const inviteUsers = async (emails: string[], role: string, teamId: string): Promise<any[]> => {
+    const created: any[] = [];
     for (const email of emails) {
-      await api.post('/tenant/invitations', { email, roleId: role, teamId });
+      const res = await api.post('/tenant/invitations', { email, roleId: role, teamId });
+      if (res) created.push(res);
     }
-    addToast(`Sent invitations to ${emails.length} users`, 'success');
+    addToast(`Sent invitations to ${emails.length} user${emails.length > 1 ? 's' : ''}`, 'success');
+    loadData();
+    return created;
+  };
+
+  const createTeam = async (data: {
+    name: string;
+    description?: string;
+    leadId?: string;
+    memberIds?: string[];
+    capacityPoints?: number;
+  }): Promise<Team> => {
+    const res = await api.post('/teams', data);
+    addToast(`Team "${res.name}" created`, 'success');
+    loadData();
+    return res;
+  };
+
+  const addTeamMember = async (teamId: string, userId: string) => {
+    await api.post(`/teams/${teamId}/members`, { userId });
+    addToast('Team member added', 'success');
+    loadData();
+  };
+
+  const removeTeamMember = async (teamId: string, userId: string) => {
+    await api.delete(`/teams/${teamId}/members/${userId}`);
+    addToast('Team member removed', 'info');
+    loadData();
+  };
+
+  const deleteTeam = async (teamId: string) => {
+    await api.delete(`/teams/${teamId}`);
+    addToast('Team deleted', 'info');
     loadData();
   };
 
@@ -1322,7 +1410,7 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   };
 
   // Project API
-  const createProject = async (data: Partial<Project>): Promise<Project> => {
+  const createProject = async (data: Partial<Project> & { memberIds?: string[] }): Promise<Project> => {
     const payload = {
       ...data,
       teamId: data.teamId && data.teamId.trim() !== '' ? data.teamId.trim() : undefined,
@@ -1331,6 +1419,34 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     addToast(`Project ${res.name} created`, 'success');
     loadData();
     return res;
+  };
+
+  const updateProject = async (projectId: string, data: Partial<Project> & { memberIds?: string[] }): Promise<Project> => {
+    const payload = {
+      ...data,
+      teamId: data.teamId && data.teamId.trim() !== '' ? data.teamId.trim() : undefined,
+    };
+    const res = await api.patch(`/projects/${projectId}`, payload);
+    addToast(`Project ${res.name || ''} updated`, 'success');
+    loadData();
+    return res;
+  };
+
+  const addProjectMember = async (projectId: string, userId: string, role?: string): Promise<void> => {
+    await api.post(`/projects/${projectId}/members`, { userId, role });
+    addToast('Employee granted project access', 'success');
+    loadData();
+  };
+
+  const removeProjectMember = async (projectId: string, userId: string): Promise<void> => {
+    await api.delete(`/projects/${projectId}/members/${userId}`);
+    addToast('Employee project access removed', 'info');
+    loadData();
+  };
+
+  const openManageProjectAccess = (project: Project) => {
+    setTargetProjectForAccess(project);
+    setIsManageProjectAccessOpen(true);
   };
 
   // Sprint APIs
@@ -1352,6 +1468,72 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     loadData();
   };
 
+  // ─── Tenant Backups & Disaster Recovery ───
+  const [backups, setBackups] = useState<TenantBackup[]>([]);
+
+  const fetchBackups = async (): Promise<TenantBackup[]> => {
+    try {
+      const data = await api.get('/tenant/backups');
+      setBackups(data || []);
+      return data || [];
+    } catch (err: any) {
+      console.error('Failed to fetch backups:', err);
+      return [];
+    }
+  };
+
+  const createBackup = async (): Promise<TenantBackup> => {
+    try {
+      const newBackup = await api.post('/tenant/backups', { backupType: 'MANUAL' });
+      addToast(`Backup ${newBackup.filename} created successfully`, 'success');
+      await fetchBackups();
+      return newBackup;
+    } catch (err: any) {
+      addToast(`Backup failed: ${err.message}`, 'error');
+      throw err;
+    }
+  };
+
+  const restoreBackup = async (backupId: string, confirmationPhrase: string) => {
+    try {
+      const res = await api.post(`/tenant/backups/${backupId}/restore`, { confirmationPhrase });
+      addToast('Disaster recovery restore completed successfully!', 'success');
+      await loadData();
+      await fetchBackups();
+      return res;
+    } catch (err: any) {
+      addToast(`Restore failed: ${err.message}`, 'error');
+      throw err;
+    }
+  };
+
+  const uploadAndRestoreBackup = async (file: File, confirmationPhrase: string) => {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('confirmationPhrase', confirmationPhrase);
+
+      const res = await api.postFormData('/tenant/backups/upload-restore', formData);
+      addToast('Snapshot archive uploaded and restored successfully!', 'success');
+      await loadData();
+      await fetchBackups();
+      return res;
+    } catch (err: any) {
+      addToast(`Upload restore failed: ${err.message}`, 'error');
+      throw err;
+    }
+  };
+
+  const deleteBackup = async (backupId: string) => {
+    try {
+      await api.delete(`/tenant/backups/${backupId}`);
+      addToast('Backup archive deleted', 'info');
+      setBackups((prev) => prev.filter((b) => b.id !== backupId));
+    } catch (err: any) {
+      addToast(`Delete failed: ${err.message}`, 'error');
+    }
+  };
+
   // Issue APIs & Optimistic Drag-and-Drop
   const createIssue = async (data: Partial<Issue>): Promise<Issue> => {
     const res = await api.post('/issues', {
@@ -1370,9 +1552,24 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     );
     try {
       await api.patch(`/issues/${id}`, updates);
+      // Reload to capture hierarchy rollups if status changed
+      if (updates.status !== undefined) {
+        await loadData();
+      }
     } catch (err: any) {
       addToast(`Failed to update issue: ${err.message}`, 'error');
       loadData();
+    }
+  };
+
+  const bulkEstimate = async (estimates: Array<{ issueId: string; storyPoints: number }>) => {
+    try {
+      await api.patch('/issues/bulk-estimate', { estimates });
+      addToast(`Successfully updated estimates for ${estimates.length} work items`, 'success');
+      await loadData();
+    } catch (err: any) {
+      addToast(`Bulk estimation failed: ${err.message}`, 'error');
+      throw err;
     }
   };
 
@@ -1422,6 +1619,7 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     try {
       await api.patch(`/issues/${issueId}/status`, { status: newStatus });
       addToast(`Status updated to ${newStatus.replace('_', ' ')}`, 'info');
+      await loadData();
     } catch (err: any) {
       addToast(`Status update failed: ${err.message}`, 'error');
       loadData();
@@ -1598,10 +1796,23 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         activeProject,
         setActiveProjectId,
         createProject,
+        updateProject,
+        addProjectMember,
+        removeProjectMember,
+        isManageProjectAccessOpen,
+        setIsManageProjectAccessOpen,
+        targetProjectForAccess,
+        setTargetProjectForAccess,
+        openManageProjectAccess,
         currentUser,
         setCurrentUser,
         users,
         teams,
+        createTeam,
+        addTeamMember,
+        removeTeamMember,
+        deleteTeam,
+        hasPermission,
         createUser,
         inviteUsers,
         updateUser,
@@ -1617,11 +1828,18 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         createSprint,
         startSprint,
         completeSprint,
+        backups,
+        fetchBackups,
+        createBackup,
+        restoreBackup,
+        uploadAndRestoreBackup,
+        deleteBackup,
         issues,
         selectedIssueId,
         setSelectedIssueId,
         createIssue,
         updateIssue,
+        bulkEstimate,
         moveIssuePosition,
         deleteIssue,
         moveIssueStatus,
@@ -1648,6 +1866,8 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         setIsQuickCreateOpen,
         isCreateProjectOpen,
         setIsCreateProjectOpen,
+        isCreateTeamOpen,
+        setIsCreateTeamOpen,
         isCreateSprintOpen,
         setIsCreateSprintOpen,
         isCreateTenantOpen,

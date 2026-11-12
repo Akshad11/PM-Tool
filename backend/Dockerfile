@@ -18,8 +18,8 @@ RUN npx prisma generate
 # Compile TypeScript → dist/
 RUN npm run build
 
-# Remove dev dependencies for the production image
-RUN npm prune --production
+# Remove dev dependencies for the production image (skipped to avoid npm 10 hang)
+# RUN npm prune --production
 
 # ─── Stage 2: Runner ──────────────────────────────────────────────────────────
 FROM node:22-alpine AS runner
@@ -45,9 +45,10 @@ RUN sed -i 's/\r$//' docker-entrypoint.sh && \
     chmod +x docker-entrypoint.sh && \
     chown nestjs:nodejs docker-entrypoint.sh
 
-# Create runtime directories and set ownership of /app to nestjs user
-RUN mkdir -p /app/data /app/uploads && \
-    chown -R nestjs:nodejs /app
+# Create runtime directories and set ownership to nestjs user
+RUN mkdir -p /app/data /app/uploads /app/logs && \
+    chown nestjs:nodejs /app && \
+    chown -R nestjs:nodejs /app/data /app/uploads /app/logs
 
 USER nestjs
 

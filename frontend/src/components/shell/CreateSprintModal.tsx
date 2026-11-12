@@ -68,13 +68,13 @@ export const CreateSprintModal: React.FC = () => {
         />
 
         <div className="flex flex-col gap-1 text-left">
-          <label className="text-xs font-medium text-zinc-700">Sprint Goal</label>
+          <label className="text-xs font-medium text-zinc-700 dark:text-slate-300">Sprint Goal</label>
           <textarea
             rows={2}
             value={goal}
             onChange={(e) => setGoal(e.target.value)}
             placeholder="What is the primary deliverable or objective for this 2-week cycle?"
-            className="w-full p-2.5 text-xs bg-white text-zinc-900 border border-zinc-200 rounded-[5px] focus:outline-none focus:border-zinc-400 leading-relaxed"
+            className="w-full p-2.5 text-xs bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100 border border-zinc-200 dark:border-slate-700 rounded-[5px] focus:outline-none focus:border-zinc-400 dark:focus:border-slate-500 leading-relaxed"
           />
         </div>
 

@@ -21,6 +21,7 @@ import { IssueModule } from './modules/issue/issue.module';
 import { CommentModule } from './modules/comment/comment.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { BackupModule } from './modules/backup/backup.module';
 
 import { CorrelationIdMiddleware } from './shared/middleware/correlation-id.middleware';
 import { TenantResolverMiddleware } from './shared/middleware/tenant-resolver.middleware';
@@ -52,6 +53,7 @@ import { LoggingInterceptor } from './shared/interceptors/logging.interceptor';
     CommentModule,
     NotificationModule,
     DashboardModule,
+    BackupModule,
   ],
   providers: [
     {

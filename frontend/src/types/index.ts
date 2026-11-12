@@ -1,8 +1,8 @@
 export type Priority = 'URGENT' | 'HIGH' | 'MEDIUM' | 'LOW' | 'NONE';
 
-export type IssueStatus = 'BACKLOG' | 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE' | 'CANCELLED';
+export type IssueStatus = 'BACKLOG' | 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE' | 'CANCELLED' | 'COMPLETED';
 
-export type IssueType = 'EPIC' | 'STORY' | 'TASK' | 'BUG';
+export type IssueType = 'FEATURE' | 'EPIC' | 'STORY' | 'TASK' | 'BUG';
 
 export type AuthRole = 'SUPER_ADMIN' | 'TENANT_ADMIN' | 'USER';
 
@@ -19,8 +19,10 @@ export interface User {
   initials: string;
   createdAt?: string;
   title?: string;
+  jobTitle?: string;
   tenantId?: string | null;
   authRole?: AuthRole;
+  permissions?: string[];
 }
 
 export interface PlatformUser {
@@ -40,8 +42,11 @@ export interface Team {
   name: string;
   description: string;
   leadId: string;
+  lead?: { id: string; name: string; email: string; avatar?: string };
   memberIds: string[];
+  members?: { id: string; name: string; email: string; avatar?: string; jobTitle?: string }[];
   projectIds: string[];
+  projects?: { id: string; name: string; key: string }[];
   capacityPoints: number;
 }
 
@@ -96,9 +101,15 @@ export interface Issue {
   projectId: string;
   sprintId?: string | null;
   epicId?: string | null;
+  parentId?: string | null;
+  parent?: { id: string; key: string; title: string; type: IssueType; status?: IssueStatus } | null;
+  children?: Issue[];
   assigneeId?: string | null;
   reporterId: string;
   storyPoints?: number;
+  originalEstimateHours?: number;
+  remainingHours?: number;
+  completedHours?: number;
   position?: number;
   labels: string[];
   dueDate?: string;
@@ -130,10 +141,15 @@ export interface Project {
   name: string;
   description: string;
   ownerId: string;
+  leadName?: string;
   status: 'ACTIVE' | 'ON_TRACK' | 'AT_RISK' | 'PAUSED' | 'COMPLETED';
   teamId: string;
+  team?: { id: string; name: string } | null;
   category: 'INFRASTRUCTURE' | 'PRODUCT' | 'MOBILE' | 'INTERNAL';
   createdAt: string;
+  members?: Array<{ id: string; name?: string; email?: string; avatar?: string; role?: string; jobTitle?: string }>;
+  memberIds?: string[];
+  directMemberIds?: string[];
 }
 
 export interface Workspace {
@@ -181,6 +197,23 @@ export interface Tenant {
   billingCycle?: 'Monthly' | 'Annual';
   mfaEnforced?: boolean;
   ssoEnabled?: boolean;
+}
+
+export interface TenantBackup {
+  id: string;
+  tenantId: string;
+  createdById?: string | null;
+  filename: string;
+  fileSizeBytes: number;
+  checksumSha256: string;
+  status: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'RESTORING';
+  backupType: 'MANUAL' | 'SCHEDULED_DAILY' | 'SCHEDULED_WEEKLY';
+  version: string;
+  entityCounts: Record<string, number>;
+  errorMessage?: string | null;
+  createdAt: string;
+  completedAt?: string | null;
+  creatorName?: string;
 }
 
 export interface PlatformAuditLog {
@@ -261,6 +294,7 @@ export type PageId =
   | 'projects'
   | 'project-overview'
   | 'backlog'
+  | 'estimation'
   | 'board'
   | 'sprints'
   | 'issues'

@@ -23,9 +23,6 @@ import {
 
 export const Topbar: React.FC = () => {
   const {
-    workspaces,
-    activeWorkspace,
-    setActiveWorkspace,
     projects,
     activeProjectId,
     activeProject,
@@ -42,10 +39,22 @@ export const Topbar: React.FC = () => {
     toggleMobileSidebar,
     theme,
     toggleTheme,
+    authRole,
+    hasPermission,
   } = useUI();
 
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
+
+  const allowedProjects = React.useMemo(() => {
+    return projects;
+  }, [projects]);
+
+  const canCreateIssue =
+    (hasPermission('CREATE_ISSUE') ||
+      authRole === 'TENANT_ADMIN' ||
+      authRole === 'SUPER_ADMIN') &&
+    allowedProjects.length > 0;
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -59,18 +68,7 @@ export const Topbar: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isUserMenuOpen]);
 
-  const workspaceOptions = workspaces.map((ws) => ({
-    value: ws.id,
-    label: ws.name,
-    sublabel: `${ws.plan} · ${ws.domain}`,
-    icon: (
-      <span className="w-4 h-4 rounded bg-zinc-900 text-white font-mono text-[9px] flex items-center justify-center font-bold">
-        {ws.logoText}
-      </span>
-    ),
-  }));
-
-  const projectOptions = projects.map((p) => ({
+  const projectOptions = allowedProjects.map((p) => ({
     value: p.id,
     label: p.name,
     sublabel: `Key: ${p.key} · ${p.category}`,
@@ -91,28 +89,6 @@ export const Topbar: React.FC = () => {
           <Menu className="w-4 h-4" />
         </button>
 
-        {/* Workspace Switcher */}
-        <Dropdown
-          value={activeWorkspace.id}
-          onChange={(val) => {
-            const found = workspaces.find((w) => w.id === val);
-            if (found) setActiveWorkspace(found);
-          }}
-          items={workspaceOptions}
-          trigger={
-            <button
-              type="button"
-              className="flex items-center gap-1.5 px-2 py-1 rounded-[5px] bg-zinc-50 dark:bg-slate-800 hover:bg-zinc-100 dark:hover:bg-slate-750 border border-zinc-200 dark:border-slate-700 text-xs font-medium text-zinc-800 dark:text-slate-200 transition-colors shadow-2xs cursor-pointer"
-            >
-              <span className="w-4 h-4 rounded bg-zinc-900 dark:bg-purple-600 text-white font-mono text-[9px] flex items-center justify-center font-bold">
-                {activeWorkspace.logoText}
-              </span>
-              <span className="truncate max-w-[120px]">{activeWorkspace.name}</span>
-              <ChevronDown className="w-3 h-3 text-zinc-400 dark:text-slate-500" />
-            </button>
-          }
-        />
-
         {/* Project Switcher */}
         <Dropdown
           value={activeProjectId}
@@ -124,11 +100,11 @@ export const Topbar: React.FC = () => {
           trigger={
             <button
               type="button"
-              className="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-[5px] bg-white dark:bg-slate-800 hover:bg-zinc-50 dark:hover:bg-slate-750 border border-zinc-200 dark:border-slate-700 text-xs font-medium text-zinc-700 dark:text-slate-300 transition-colors shadow-2xs cursor-pointer"
+              className="flex items-center gap-1.5 px-2 py-1 rounded-[5px] bg-white dark:bg-slate-800 hover:bg-zinc-50 dark:hover:bg-slate-750 border border-zinc-200 dark:border-slate-700 text-xs font-medium text-zinc-700 dark:text-slate-300 transition-colors shadow-2xs cursor-pointer"
             >
               <FolderKanban className="w-3.5 h-3.5 text-zinc-500 dark:text-slate-400" />
-              <span className="truncate max-w-[130px]">
-                {activeProject ? activeProject.name : 'Select Project'}
+              <span className="truncate max-w-[150px]">
+                {activeProject ? activeProject.name : (allowedProjects.length === 0 ? 'No Assigned Projects' : 'Select Project')}
               </span>
               <ChevronDown className="w-3 h-3 text-zinc-400 dark:text-slate-500" />
             </button>
@@ -175,15 +151,17 @@ export const Topbar: React.FC = () => {
         </button>
 
         {/* Quick Create Issue button */}
-        <Button
-          variant="primary"
-          size="xs"
-          onClick={() => setIsQuickCreateOpen(true)}
-          leftIcon={<Plus className="w-3 h-3" />}
-          className="h-7 px-2.5"
-        >
-          <span className="hidden sm:inline">Create</span>
-        </Button>
+        {canCreateIssue && (
+          <Button
+            variant="primary"
+            size="xs"
+            onClick={() => setIsQuickCreateOpen(true)}
+            leftIcon={<Plus className="w-3 h-3" />}
+            className="h-7 px-2.5"
+          >
+            <span className="hidden sm:inline">Create</span>
+          </Button>
+        )}
 
         {/* Notifications Icon Button */}
         <button

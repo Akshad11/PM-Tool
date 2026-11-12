@@ -9,9 +9,15 @@ export class TeamService {
     const teams = await this.db.team.findMany({
       where: { tenantId },
       include: {
-        members: { include: { user: true } },
-        projects: true,
+        lead: { select: { id: true, name: true, email: true, avatar: true } },
+        members: {
+          include: {
+            user: { select: { id: true, name: true, email: true, avatar: true, jobTitle: true } },
+          },
+        },
+        projects: { select: { id: true, name: true, key: true } },
       },
+      orderBy: { name: 'asc' },
     });
 
     return teams.map((t) => ({
@@ -19,8 +25,11 @@ export class TeamService {
       name: t.name,
       description: t.description || '',
       leadId: t.leadId || '',
+      lead: t.lead,
       memberIds: t.members.map((m) => m.userId),
+      members: t.members.map((m) => m.user).filter(Boolean),
       projectIds: t.projects.map((p) => p.id),
+      projects: t.projects,
       capacityPoints: t.capacityPoints,
     }));
   }
@@ -29,8 +38,13 @@ export class TeamService {
     const team = await this.db.team.findFirst({
       where: { id: teamId, tenantId },
       include: {
-        members: { include: { user: true } },
-        projects: true,
+        lead: { select: { id: true, name: true, email: true, avatar: true } },
+        members: {
+          include: {
+            user: { select: { id: true, name: true, email: true, avatar: true, jobTitle: true } },
+          },
+        },
+        projects: { select: { id: true, name: true, key: true } },
       },
     });
     if (!team) throw new NotFoundException('Team not found');
@@ -40,8 +54,11 @@ export class TeamService {
       name: team.name,
       description: team.description || '',
       leadId: team.leadId || '',
+      lead: team.lead,
       memberIds: team.members.map((m) => m.userId),
+      members: team.members.map((m) => m.user).filter(Boolean),
       projectIds: team.projects.map((p) => p.id),
+      projects: team.projects,
       capacityPoints: team.capacityPoints,
     };
   }

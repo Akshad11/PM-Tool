@@ -1,4 +1,5 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, NotFoundException } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { UserRepository } from '../user/user.repository';
@@ -88,17 +89,158 @@ export class AuthService {
             'Access denied. Only Super Administrators can sign in through the Platform Super Admin Portal.',
         );
       }
-    } else if (portal === 'USER' || portal === 'TENANT_ADMIN') {
-      if (isSuperAdmin) {
-        throw new UnauthorizedException(
-          'Super Administrators must sign in through the Platform Super Admin Portal (/super-login).',
-        );
+    } else if (isSuperAdmin) {
+      // Super Admin logging in through a tenant portal (/login or /admin/login)
+      // Grant full access to the requested tenant (or primary active tenant) just like Tenant Admin
+      let targetTenant = null;
+      if (requestedTenantId) {
+        targetTenant = await this.db.tenant.findUnique({
+          where: { id: requestedTenantId },
+        });
+      } else if (requestedTenantSlug) {
+        const cleanSlug = requestedTenantSlug.trim().toLowerCase();
+        targetTenant = await this.db.tenant.findFirst({
+          where: {
+            OR: [
+              { slug: { equals: cleanSlug, mode: 'insensitive' } },
+              { name: { equals: cleanSlug, mode: 'insensitive' } },
+              { id: requestedTenantSlug.trim() },
+            ],
+            deletedAt: null,
+          },
+        });
+      } else {
+        targetTenant = await this.db.tenant.findFirst({
+          where: { status: 'ACTIVE', deletedAt: null },
+          orderBy: { createdAt: 'asc' },
+        });
       }
+
+      if (!targetTenant) {
+        throw new NotFoundException('No active organization workspace found.');
+      }
+
+      // 1. Look for existing Tenant Administrator in this tenant
+      let adminUser = await this.db.user.findFirst({
+        where: {
+          tenantId: targetTenant.id,
+          deletedAt: null,
+          isActive: true,
+          userRoles: {
+            some: {
+              role: {
+                OR: [
+                  { code: { contains: 'admin', mode: 'insensitive' } },
+                  { name: { contains: 'admin', mode: 'insensitive' } },
+                ],
+              },
+            },
+          },
+        },
+        include: { userRoles: { include: { role: true } } },
+        orderBy: { createdAt: 'asc' },
+      });
+
+      if (!adminUser && targetTenant.ownerEmail) {
+        adminUser = await this.db.user.findFirst({
+          where: {
+            tenantId: targetTenant.id,
+            email: targetTenant.ownerEmail,
+            deletedAt: null,
+            isActive: true,
+          },
+          include: { userRoles: { include: { role: true } } },
+        });
+      }
+
+      // Ensure Tenant Administrator role exists
+      let adminRole = await this.db.role.findFirst({
+        where: {
+          tenantId: targetTenant.id,
+          OR: [
+            { code: { contains: 'admin', mode: 'insensitive' } },
+            { name: { contains: 'admin', mode: 'insensitive' } },
+          ],
+        },
+      });
+
+      if (!adminRole) {
+        adminRole = await this.db.role.create({
+          data: {
+            tenantId: targetTenant.id,
+            name: 'Tenant Administrator',
+            code: `admin_${targetTenant.id.replace(/-/g, '_')}`,
+            description: `Full administrative access for ${targetTenant.name}`,
+            isSystem: true,
+          },
+        });
+      }
+
+      const allPermissions = await this.db.permission.findMany();
+      for (const perm of allPermissions) {
+        const existingRp = await this.db.rolePermission.findFirst({
+          where: { roleId: adminRole.id, permissionId: perm.id },
+        });
+        if (!existingRp) {
+          await this.db.rolePermission.create({
+            data: { roleId: adminRole.id, permissionId: perm.id },
+          });
+        }
+      }
+
+      if (!adminUser) {
+        const defaultEmail = targetTenant.ownerEmail || `admin@${targetTenant.slug || 'tenant'}.internal`;
+        const passHash = await bcrypt.hash('Admin@123', 10);
+        adminUser = await this.db.user.create({
+          data: {
+            tenantId: targetTenant.id,
+            email: defaultEmail,
+            name: targetTenant.ownerName || `${targetTenant.name} Administrator`,
+            jobTitle: 'Tenant Administrator',
+            passwordHash: passHash,
+            status: 'ACTIVE',
+            isActive: true,
+          },
+          include: { userRoles: { include: { role: true } } },
+        });
+      }
+
+      const hasAdminRole = adminUser.userRoles?.some((ur: any) =>
+        ur.role?.code?.toLowerCase().includes('admin') || ur.role?.name?.toLowerCase().includes('admin'),
+      );
+      if (!hasAdminRole) {
+        await this.db.userRole.create({
+          data: {
+            userId: adminUser.id,
+            roleId: adminRole.id,
+          },
+        });
+      }
+
+      const tokens = await this.generateTokens(adminUser);
+      const profile = await this.getProfile(adminUser.id);
+      profile.authRole = 'TENANT_ADMIN';
+      if (!profile.permissions || profile.permissions.length === 0) {
+        profile.permissions = allPermissions.map((p) => p.code);
+      }
+
+      return {
+        ...tokens,
+        user: profile,
+        tenant: {
+          id: targetTenant.id,
+          name: targetTenant.name,
+          slug: targetTenant.slug,
+          domain: targetTenant.domain,
+          plan: targetTenant.plan,
+          status: targetTenant.status,
+        },
+      };
     }
 
     // ─── Rule 2: Tenant Admin Portal Enforcement ─────────────────────────────
     if (portal === 'TENANT_ADMIN') {
-      if (!isTenantAdmin) {
+      if (!isTenantAdmin && !isSuperAdmin) {
         throw new UnauthorizedException(
           'Access denied. Organization Administrator privileges are required for the Tenant Admin Portal.',
         );
@@ -305,5 +447,139 @@ export class AuthService {
               .toUpperCase()
           : 'U'),
     };
+  }
+
+  async getInvitationByToken(token: string) {
+    if (!token) {
+      throw new UnauthorizedException('Invitation token is required.');
+    }
+    const invitation = await this.db.tenantInvitation.findUnique({
+      where: { token },
+      include: {
+        tenant: { select: { id: true, name: true, slug: true } },
+        role: { select: { id: true, name: true } },
+      },
+    });
+
+    if (!invitation) {
+      throw new UnauthorizedException('Invitation not found or has been revoked.');
+    }
+
+    if (new Date(invitation.expiresAt) < new Date()) {
+      throw new UnauthorizedException('Invitation link has expired.');
+    }
+
+    return {
+      valid: true,
+      email: invitation.email,
+      tenantId: invitation.tenantId,
+      tenantName: invitation.tenant.name,
+      tenantSlug: invitation.tenant.slug,
+      roleName: invitation.role?.name || 'Member',
+    };
+  }
+
+  async acceptInvitation(data: { token: string; name: string; password: string }) {
+    const { token, name, password } = data;
+    if (!token || !password) {
+      throw new UnauthorizedException('Token and password are required.');
+    }
+
+    const invitation = await this.db.tenantInvitation.findUnique({
+      where: { token },
+      include: {
+        tenant: true,
+        role: true,
+      },
+    });
+
+    if (!invitation) {
+      throw new UnauthorizedException('Invalid or expired invitation token.');
+    }
+
+    if (new Date(invitation.expiresAt) < new Date()) {
+      throw new UnauthorizedException('Invitation has expired.');
+    }
+
+    const passwordHash = await this.encryptionService.hashPassword(password);
+    const fullName = (name || '').trim() || invitation.email.split('@')[0];
+    const initials =
+      fullName
+        .split(' ')
+        .map((n: string) => n[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2) || 'U';
+
+    let user = await this.db.user.findUnique({
+      where: { email: invitation.email.toLowerCase().trim() },
+    });
+
+    if (user) {
+      user = await this.db.user.update({
+        where: { id: user.id },
+        data: {
+          tenantId: invitation.tenantId,
+          name: fullName,
+          passwordHash,
+          status: 'ACTIVE',
+          isActive: true,
+          initials,
+        },
+      });
+    } else {
+      user = await this.db.user.create({
+        data: {
+          tenantId: invitation.tenantId,
+          email: invitation.email.toLowerCase().trim(),
+          name: fullName,
+          passwordHash,
+          status: 'ACTIVE',
+          isActive: true,
+          initials,
+        },
+      });
+    }
+
+    if (invitation.roleId) {
+      await this.db.userRole.deleteMany({ where: { userId: user.id } });
+      await this.db.userRole
+        .create({
+          data: {
+            userId: user.id,
+            roleId: invitation.roleId,
+          },
+        })
+        .catch(() => {});
+    }
+
+    if (invitation.teamId) {
+      await this.db.teamMember
+        .upsert({
+          where: {
+            teamId_userId: {
+              teamId: invitation.teamId,
+              userId: user.id,
+            },
+          },
+          update: {},
+          create: {
+            teamId: invitation.teamId,
+            userId: user.id,
+          },
+        })
+        .catch(() => {});
+    }
+
+    await this.db.tenantInvitation
+      .delete({
+        where: { id: invitation.id },
+      })
+      .catch(() => {});
+
+    return this.login(user, {
+      portal: 'USER',
+      tenantId: invitation.tenantId,
+    });
   }
 }

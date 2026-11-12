@@ -7,10 +7,23 @@ import { IssueCard } from '@/components/issue/IssueCard';
 import { Issue, IssueStatus } from '@/types';
 
 export const BoardPage: React.FC = () => {
-  const { issues, updateIssue, setIsQuickCreateOpen, activeProjectId, projects } = useUI();
+  const {
+    issues,
+    updateIssue,
+    setIsQuickCreateOpen,
+    activeProjectId,
+    projects,
+    hasPermission,
+    authRole,
+  } = useUI();
   const [draggedIssueId, setDraggedIssueId] = useState<string | null>(null);
   const [dragOverColumn, setDragOverColumn] = useState<IssueStatus | null>(null);
   const [dragOverIssueId, setDragOverIssueId] = useState<string | null>(null);
+
+  const canEdit =
+    hasPermission('EDIT_ISSUES') ||
+    authRole === 'TENANT_ADMIN' ||
+    authRole === 'SUPER_ADMIN';
 
   const columns: { title: string; status: IssueStatus; color: string; activeGlow: string }[] = [
     { title: 'TO DO', status: 'TODO', color: 'border-slate-700', activeGlow: 'ring-slate-400/30' },
@@ -20,11 +33,10 @@ export const BoardPage: React.FC = () => {
   ];
 
   const activeProject = projects.find((p) => p.id === activeProjectId);
-  const boardIssues = activeProjectId && issues.some((i) => i.projectId === activeProjectId)
-    ? issues.filter((i) => i.projectId === activeProjectId)
-    : issues;
+  const boardIssues = issues.filter((i) => i.projectId === activeProjectId);
 
   const handleDragStart = (e: React.DragEvent, issue: Issue) => {
+    if (!canEdit) return;
     setDraggedIssueId(issue.id);
     e.dataTransfer.setData('text/plain', issue.id);
     e.dataTransfer.effectAllowed = 'move';
@@ -96,6 +108,20 @@ export const BoardPage: React.FC = () => {
     });
   };
 
+  if (!activeProject) {
+    return (
+      <div className="p-8 text-center max-w-md mx-auto my-12 bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-2xl shadow-2xs">
+        <div className="w-12 h-12 bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 rounded-xl flex items-center justify-center mx-auto mb-3">
+          <Kanban className="w-6 h-6" />
+        </div>
+        <h3 className="text-base font-bold text-zinc-900 dark:text-slate-100">No Project Assigned</h3>
+        <p className="text-xs text-zinc-500 dark:text-slate-400 mt-1 mb-4 leading-relaxed">
+          You have not been granted permission to access any projects yet. Please contact your Workspace Administrator to request access.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -126,17 +152,16 @@ export const BoardPage: React.FC = () => {
                 onDragOver={(e) => handleColumnDragOver(e, col.status)}
                 onDragLeave={(e) => handleColumnDragLeave(e, col.status)}
                 onDrop={(e) => handleColumnDrop(e, col.status)}
-                className={`bg-slate-900/80 border-t-2 ${col.color} border-x border-b border-slate-800 rounded-xl p-3 flex flex-col min-h-[550px] w-[280px] shrink-0 md:w-auto md:shrink transition-all duration-150 ${
-                  isColumnTargeted
-                    ? `ring-2 ${col.activeGlow} bg-slate-850 border-slate-700`
+                className={`bg-zinc-100/70 dark:bg-slate-900/80 border-t-2 ${col.color} border-x border-b border-zinc-200 dark:border-slate-800 rounded-xl p-3 flex flex-col min-h-[550px] w-[280px] shrink-0 md:w-auto md:shrink transition-all duration-150 ${isColumnTargeted
+                    ? `ring-2 ${col.activeGlow} bg-zinc-200/80 dark:bg-slate-850 border-zinc-300 dark:border-slate-700`
                     : ''
-                }`}
+                  }`}
               >
                 <div className="flex items-center justify-between px-2 py-2 mb-3 select-none">
-                  <span className="text-xs font-bold text-slate-300 tracking-wider">
+                  <span className="text-xs font-bold text-zinc-700 dark:text-slate-300 tracking-wider">
                     {col.title}
                   </span>
-                  <span className="text-xs font-mono font-semibold px-2 py-0.5 bg-slate-800 text-slate-400 rounded-full">
+                  <span className="text-xs font-mono font-semibold px-2 py-0.5 bg-zinc-200 dark:bg-slate-800 text-zinc-600 dark:text-slate-400 rounded-full">
                     {colIssues.length}
                   </span>
                 </div>

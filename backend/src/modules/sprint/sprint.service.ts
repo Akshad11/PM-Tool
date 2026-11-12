@@ -1,12 +1,62 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 
 @Injectable()
 export class SprintService {
   constructor(private readonly db: DatabaseService) {}
 
-  async findAll(tenantId: string, projectId?: string) {
+  async getEmployeeProjectIds(userId: string, tenantId: string): Promise<string[] | null> {
+    const userRoles = await this.db.userRole.findMany({
+      where: { userId },
+      include: { role: true },
+    });
+    for (const ur of userRoles) {
+      const code = (ur.role.code || '').toLowerCase();
+      const name = (ur.role.name || '').toLowerCase();
+      if (
+        code.includes('admin') ||
+        name.includes('admin') ||
+        code.includes('owner') ||
+        name.includes('owner')
+      ) {
+        return null;
+      }
+    }
+    const tenant = await this.db.tenant.findUnique({
+      where: { id: tenantId },
+      select: { ownerEmail: true },
+    });
+    const user = await this.db.user.findUnique({
+      where: { id: userId },
+      select: { email: true },
+    });
+    if (tenant && user && tenant.ownerEmail === user.email) {
+      return null;
+    }
+
+    const memberships = await this.db.projectMember.findMany({
+      where: { userId },
+      select: { projectId: true },
+    });
+    return memberships.map((m: any) => m.projectId);
+  }
+
+  async findAll(tenantId: string, projectId?: string, user?: any) {
     const where: any = { tenantId };
+
+    if (user?.id) {
+      const allowedProjectIds = await this.getEmployeeProjectIds(user.id, tenantId);
+      if (allowedProjectIds !== null) {
+        if (projectId) {
+          if (!allowedProjectIds.includes(projectId)) {
+            return [];
+          }
+        } else {
+          where.projectId = { in: allowedProjectIds };
+        }
+      }
+    }
+
     if (projectId) where.projectId = projectId;
 
     const sprints = await this.db.sprint.findMany({
@@ -43,12 +93,21 @@ export class SprintService {
     });
   }
 
-  async findOne(tenantId: string, sprintId: string) {
+  async findOne(tenantId: string, sprintId: string, user?: any) {
     const sprint = await this.db.sprint.findFirst({
       where: { id: sprintId, tenantId },
       include: { issues: true },
     });
     if (!sprint) throw new NotFoundException('Sprint not found');
+
+    if (user?.id) {
+      const allowedProjectIds = await this.getEmployeeProjectIds(user.id, tenantId);
+      if (allowedProjectIds !== null && sprint.projectId) {
+        if (!allowedProjectIds.includes(sprint.projectId)) {
+          throw new ForbiddenException('You do not have permission to view sprints in this project.');
+        }
+      }
+    }
 
     const completedPoints = sprint.issues
       .filter((i) => i.status === 'DONE')
@@ -137,7 +196,21 @@ export class SprintService {
     return this.db.sprint.delete({ where: { id: sprintId } });
   }
 
-  async getSprintIssues(tenantId: string, sprintId: string) {
+  async getSprintIssues(tenantId: string, sprintId: string, user?: any) {
+    const sprint = await this.db.sprint.findFirst({
+      where: { id: sprintId, tenantId },
+    });
+    if (!sprint) throw new NotFoundException('Sprint not found');
+
+    if (user?.id) {
+      const allowedProjectIds = await this.getEmployeeProjectIds(user.id, tenantId);
+      if (allowedProjectIds !== null && sprint.projectId) {
+        if (!allowedProjectIds.includes(sprint.projectId)) {
+          throw new ForbiddenException('You do not have permission to view issues in this sprint.');
+        }
+      }
+    }
+
     return this.db.issue.findMany({
       where: { tenantId, sprintId },
       orderBy: { position: 'asc' },

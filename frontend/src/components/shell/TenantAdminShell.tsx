@@ -21,6 +21,7 @@ import {
   Lock,
   MailCheck,
   X,
+  Sparkles,
 } from 'lucide-react';
 import { Topbar } from './Topbar';
 
@@ -58,6 +59,16 @@ export const TenantAdminShell: React.FC<TenantAdminShellProps> = ({ children }) 
       id: 'sprints' as PageId,
       label: 'Sprints',
       icon: <Zap className="w-4 h-4" />,
+    },
+    {
+      id: 'backlog' as PageId,
+      label: 'Backlog',
+      icon: <Layers className="w-4 h-4" />,
+    },
+    {
+      id: 'estimation' as PageId,
+      label: 'Estimation Room',
+      icon: <Sparkles className="w-4 h-4 text-amber-500" />,
     },
     {
       id: 'projects' as PageId,

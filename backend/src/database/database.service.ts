@@ -22,6 +22,7 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       },
     });
     const tenantContextRef = this.tenantContext;
+    const prismaRaw = this.prisma;
 
     const UUID_REGEX =
       /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
@@ -108,24 +109,17 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
 
             // 3. Soft Delete interception — only for models with deletedAt
             if (SOFT_DELETE_MODELS.has(model)) {
+              const modelKey = model.charAt(0).toLowerCase() + model.slice(1);
               if (operation === 'delete') {
-                return query({
-                  ...customArgs,
-                  operation: 'update',
-                  args: {
-                    where: customArgs.where,
-                    data: { deletedAt: new Date() },
-                  },
+                return (prismaRaw as any)[modelKey].update({
+                  where: customArgs.where,
+                  data: { deletedAt: new Date() },
                 });
               }
               if (operation === 'deleteMany') {
-                return query({
-                  ...customArgs,
-                  operation: 'updateMany',
-                  args: {
-                    where: customArgs.where,
-                    data: { deletedAt: new Date() },
-                  },
+                return (prismaRaw as any)[modelKey].updateMany({
+                  where: customArgs.where,
+                  data: { deletedAt: new Date() },
                 });
               }
             }
@@ -144,6 +138,10 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
         return Reflect.get(target.client, prop);
       },
     });
+  }
+
+  public get raw(): PrismaClient {
+    return this.prisma;
   }
 
   async onModuleInit() {

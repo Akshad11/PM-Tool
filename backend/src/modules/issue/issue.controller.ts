@@ -21,19 +21,28 @@ export class IssueController {
   @Get()
   async findAll(@CurrentUser() user: any, @Query() query: any) {
     const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
-    return this.issueService.findAll(tenantId, query);
+    return this.issueService.findAll(tenantId, query, user);
   }
 
   @Get(':id')
   async findOne(@CurrentUser() user: any, @Param('id') id: string) {
     const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
-    return this.issueService.findOne(tenantId, id);
+    return this.issueService.findOne(tenantId, id, user);
   }
 
   @Post()
   async create(@CurrentUser() user: any, @Body() body: any) {
     const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
     return this.issueService.create(tenantId, user.id, body);
+  }
+
+  @Patch('bulk-estimate')
+  async bulkEstimate(
+    @CurrentUser() user: any,
+    @Body() body: { estimates: Array<{ issueId: string; storyPoints: number }> },
+  ) {
+    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    return this.issueService.bulkEstimate(tenantId, user.id, body.estimates || []);
   }
 
   @Patch(':id')

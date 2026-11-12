@@ -8,7 +8,7 @@ import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class TenantService {
-  constructor(private readonly db: DatabaseService) {}
+  constructor(private readonly db: DatabaseService) { }
 
   async findAll() {
     return this.db.tenant.findMany({
@@ -33,9 +33,9 @@ export class TenantService {
       data.slug ||
       (data.name
         ? data.name
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/(^-|-$)/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, '')
         : 'tenant');
     return this.db.tenant.create({
       data: {
@@ -119,10 +119,10 @@ export class TenantService {
         u.initials ||
         (u.name
           ? u.name
-              .split(' ')
-              .map((n) => n[0])
-              .join('')
-              .toUpperCase()
+            .split(' ')
+            .map((n) => n[0])
+            .join('')
+            .toUpperCase()
           : 'U'),
       createdAt: u.createdAt.toISOString().split('T')[0],
       title: u.jobTitle,
@@ -140,30 +140,30 @@ export class TenantService {
       { code: 'issue.assign', name: 'Assign & Reassign', category: 'Tasks & Sub-tasks', description: 'Can assign tasks and sub-tasks to members' },
       { code: 'issue.delete', name: 'Delete Work Items', category: 'Tasks & Sub-tasks', description: 'Can delete tasks, stories, and child work items' },
       { code: 'subtask.manage', name: 'Manage Sub-tasks', category: 'Tasks & Sub-tasks', description: 'Can create, update, and decompose Azure DevOps sub-tasks' },
-      
+
       // Sprints & Boards
       { code: 'sprint.view', name: 'View Sprints & Boards', category: 'Sprints & Boards', description: 'Can view active sprint board, backlog, and velocity' },
       { code: 'sprint.manage', name: 'Manage Sprints', category: 'Sprints & Boards', description: 'Can start, complete, and plan sprint iterations' },
       { code: 'board.reorder', name: 'Reorder Board Columns', category: 'Sprints & Boards', description: 'Can move work items across board swimlanes and rank backlogs' },
-      
+
       // Projects
       { code: 'project.view', name: 'View Projects', category: 'Projects', description: 'Can view project roadmap, boards, and overview' },
       { code: 'project.create', name: 'Create Projects', category: 'Projects', description: 'Can provision new team project workspaces and keys' },
       { code: 'project.update', name: 'Edit Project Settings', category: 'Projects', description: 'Can update project properties, leads, and configurations' },
       { code: 'project.edit', name: 'Edit Project Settings (Legacy)', category: 'Projects', description: 'Can update project properties and configurations' },
       { code: 'project.delete', name: 'Delete & Archive Projects', category: 'Projects', description: 'Can archive or remove project spaces' },
-      
+
       // Teams & Collaboration
       { code: 'team.view', name: 'View Team Members', category: 'Teams & Collaboration', description: 'Can view team directory and member workload' },
       { code: 'comments.create', name: 'Post Comments & Worklogs', category: 'Teams & Collaboration', description: 'Can post comments and update discussion threads' },
       { code: 'attachments.upload', name: 'Upload Attachments', category: 'Teams & Collaboration', description: 'Can attach documents and artifacts to tasks' },
-      
+
       // Identity & Access Management
       { code: 'user.view', name: 'View Members', category: 'Identity & Access', description: 'Can view tenant members and profile listings' },
       { code: 'user.manage', name: 'Manage Users & Invitations', category: 'Identity & Access', description: 'Can invite members, deactivate accounts, and manage users' },
       { code: 'role.view', name: 'View Tenant Roles', category: 'Identity & Access', description: 'Can inspect role definitions and permission scopes' },
       { code: 'role.manage', name: 'Manage Roles & Permissions', category: 'Identity & Access', description: 'Can create and configure custom tenant roles and permissions' },
-      
+
       // Workspace & Compliance
       { code: 'tenant.update', name: 'Tenant Settings', category: 'Workspace & Compliance', description: 'Can update organization timezone, vanity settings, and policies' },
       { code: 'tenant.billing', name: 'Manage Billing & Invoices', category: 'Workspace & Compliance', description: 'Can manage subscriptions, payment methods, and invoices' },
@@ -179,7 +179,7 @@ export class TenantService {
           update: { name: p.name, description: p.description },
           create: { name: p.name, code: p.code, description: p.description },
         })
-        .catch(() => {});
+        .catch(() => { });
     }
 
     // Group into categories for frontend consumers
@@ -254,7 +254,7 @@ export class TenantService {
           .create({
             data: { roleId: customRole.id, permissionId: p.id },
           })
-          .catch(() => {});
+          .catch(() => { });
       }
 
       await this.db.userRole.create({
@@ -364,14 +364,14 @@ export class TenantService {
             update: {},
             create: { roleId: role.id, permissionId: p.id },
           })
-          .catch(() => {});
+          .catch(() => { });
       }
 
       await this.db.userRole
         .create({
           data: { userId: user.id, roleId: role.id },
         })
-        .catch(() => {});
+        .catch(() => { });
     } else if (data.roleId) {
       // Validate roleId belongs strictly to this tenant, not global system role
       const validRole = await this.db.role.findFirst({
@@ -382,7 +382,7 @@ export class TenantService {
           .create({
             data: { userId: user.id, roleId: validRole.id },
           })
-          .catch(() => {});
+          .catch(() => { });
       }
     }
 
@@ -392,7 +392,7 @@ export class TenantService {
         .create({
           data: { teamId: data.teamId, userId: user.id },
         })
-        .catch(() => {});
+        .catch(() => { });
     }
 
     return user;
@@ -502,7 +502,7 @@ export class TenantService {
             },
             update: { tenantId },
           })
-          .catch(() => {});
+          .catch(() => { });
       }
 
       roles = await this.db.role.findMany({
@@ -593,14 +593,36 @@ export class TenantService {
     const token = `inv-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
+    let roleId = data.roleId || null;
+    if (roleId) {
+      const foundRole = await this.db.role.findFirst({
+        where: {
+          tenantId,
+          OR: [{ id: roleId }, { name: roleId }, { code: roleId }],
+        },
+      });
+      roleId = foundRole ? foundRole.id : null;
+    }
+
+    let teamId = data.teamId || null;
+    if (teamId) {
+      const foundTeam = await this.db.team.findFirst({
+        where: { id: teamId, tenantId },
+      });
+      teamId = foundTeam ? foundTeam.id : null;
+    }
+
     return this.db.tenantInvitation.create({
       data: {
         tenantId,
-        email: data.email,
-        roleId: data.roleId,
-        teamId: data.teamId,
+        email: data.email.trim().toLowerCase(),
+        roleId,
+        teamId,
         token,
         expiresAt,
+      },
+      include: {
+        role: true,
       },
     });
   }

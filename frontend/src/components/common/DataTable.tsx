@@ -132,12 +132,12 @@ export function DataTable<T extends { id: string | number }>({
   };
 
   return (
-    <div className="w-full flex flex-col border border-zinc-200 rounded-[6px] bg-white overflow-hidden shadow-2xs">
+    <div className="w-full flex flex-col border border-zinc-200 dark:border-slate-800 rounded-[6px] bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
       {/* Top Toolbar */}
-      <div className="px-3.5 py-2.5 border-b border-zinc-200 bg-white flex flex-wrap items-center justify-between gap-2.5">
+      <div className="px-3.5 py-2.5 border-b border-zinc-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 flex-1 min-w-[200px] max-w-md">
           <div className="relative w-full">
-            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-zinc-400 dark:text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               placeholder={searchPlaceholder}
@@ -146,7 +146,7 @@ export function DataTable<T extends { id: string | number }>({
                 setSearchTerm(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full h-7 pl-8 pr-2.5 text-xs bg-zinc-50 border border-zinc-200 rounded-[5px] focus:outline-none focus:bg-white focus:border-zinc-400 text-zinc-900 placeholder:text-zinc-400"
+              className="w-full h-7 pl-8 pr-2.5 text-xs bg-zinc-50 dark:bg-slate-800/80 border border-zinc-200 dark:border-slate-700 rounded-[5px] focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-zinc-400 dark:focus:border-slate-600 text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500"
             />
           </div>
           {filterComponent}
@@ -159,19 +159,19 @@ export function DataTable<T extends { id: string | number }>({
               variant="outline"
               size="xs"
               onClick={() => setShowColPicker(!showColPicker)}
-              leftIcon={<SlidersHorizontal className="w-3 h-3 text-zinc-500" />}
+              leftIcon={<SlidersHorizontal className="w-3 h-3 text-zinc-500 dark:text-slate-400" />}
             >
               Columns
             </Button>
             {showColPicker && (
-              <div className="absolute right-0 mt-1 z-30 w-44 bg-white border border-zinc-200 rounded-[6px] shadow-lg p-2 text-xs">
-                <div className="text-[11px] font-semibold text-zinc-500 mb-1.5 uppercase tracking-wider">
+              <div className="absolute right-0 mt-1 z-30 w-44 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-[6px] shadow-lg p-2 text-xs">
+                <div className="text-[11px] font-semibold text-zinc-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
                   Toggle Columns
                 </div>
                 {columns.map((col) => (
                   <label
                     key={col.key}
-                    className="flex items-center gap-2 py-1 px-1 hover:bg-zinc-50 rounded cursor-pointer text-zinc-700 select-none"
+                    className="flex items-center gap-2 py-1 px-1 hover:bg-zinc-50 dark:hover:bg-slate-700/60 rounded cursor-pointer text-zinc-700 dark:text-slate-200 select-none"
                   >
                     <input
                       type="checkbox"
@@ -183,7 +183,7 @@ export function DataTable<T extends { id: string | number }>({
                           setHiddenCols((prev) => [...prev, col.key]);
                         }
                       }}
-                      className="rounded border-zinc-300 text-zinc-800 focus:ring-0 w-3.5 h-3.5"
+                      className="rounded border-zinc-300 dark:border-slate-600 dark:bg-slate-700 text-zinc-800 dark:text-blue-500 focus:ring-0 w-3.5 h-3.5"
                     />
                     <span className="truncate">{col.header}</span>
                   </label>
@@ -196,7 +196,7 @@ export function DataTable<T extends { id: string | number }>({
 
       {/* Bulk actions bar if items selected */}
       {selectable && selectedIds.length > 0 && bulkActions && (
-        <div className="px-3.5 py-1.5 bg-zinc-900 text-white text-xs flex items-center justify-between animate-in fade-in duration-100">
+        <div className="px-3.5 py-1.5 bg-zinc-900 dark:bg-slate-800 text-white text-xs flex items-center justify-between animate-in fade-in duration-100">
           <span className="font-medium">{selectedIds.length} selected</span>
           <div className="flex items-center gap-2">
             {bulkActions(selectedIds, () => setSelectedIds([]))}
@@ -216,7 +216,7 @@ export function DataTable<T extends { id: string | number }>({
       <div className="overflow-x-auto w-full">
         <table className="w-full text-left text-xs border-collapse min-w-[650px]">
           <thead>
-            <tr className="bg-zinc-50/80 border-b border-zinc-200 text-zinc-600 font-medium select-none">
+            <tr className="bg-zinc-50/80 dark:bg-slate-800/60 border-b border-zinc-200 dark:border-slate-800 text-zinc-600 dark:text-slate-400 font-medium select-none">
               {selectable && (
                 <th className="w-8 px-3 py-2 text-center">
                   <input
@@ -225,7 +225,7 @@ export function DataTable<T extends { id: string | number }>({
                       paginatedData.length > 0 && selectedIds.length === paginatedData.length
                     }
                     onChange={toggleSelectAll}
-                    className="rounded border-zinc-300 text-zinc-900 focus:ring-0 w-3.5 h-3.5"
+                    className="rounded border-zinc-300 dark:border-slate-600 dark:bg-slate-700 text-zinc-900 dark:text-blue-500 focus:ring-0 w-3.5 h-3.5"
                   />
                 </th>
               )}
@@ -236,8 +236,8 @@ export function DataTable<T extends { id: string | number }>({
                     key={col.key}
                     style={{ width: col.width }}
                     onClick={() => col.sortable && handleSort(col.key)}
-                    className={`px-3.5 py-2 font-medium text-zinc-600 ${
-                      col.sortable ? 'cursor-pointer hover:bg-zinc-100/70 hover:text-zinc-900 transition-colors' : ''
+                    className={`px-3.5 py-2 font-medium text-zinc-600 dark:text-slate-400 ${
+                      col.sortable ? 'cursor-pointer hover:bg-zinc-100/70 dark:hover:bg-slate-800 hover:text-zinc-900 dark:hover:text-slate-200 transition-colors' : ''
                     } ${col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left'}`}
                   >
                     <div
@@ -247,12 +247,12 @@ export function DataTable<T extends { id: string | number }>({
                     >
                       <span>{col.header}</span>
                       {col.sortable && (
-                        <span className="text-zinc-400">
+                        <span className="text-zinc-400 dark:text-slate-500">
                           {isSorted ? (
                             sortDirection === 'asc' ? (
-                              <ChevronUp className="w-3.5 h-3.5 text-zinc-800" />
+                              <ChevronUp className="w-3.5 h-3.5 text-zinc-800 dark:text-slate-200" />
                             ) : (
-                              <ChevronDown className="w-3.5 h-3.5 text-zinc-800" />
+                              <ChevronDown className="w-3.5 h-3.5 text-zinc-800 dark:text-slate-200" />
                             )
                           ) : (
                             <ChevronsUpDown className="w-3 h-3" />
@@ -266,15 +266,15 @@ export function DataTable<T extends { id: string | number }>({
               {rowActions && <th className="w-12 px-3 py-2 text-right">Actions</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100">
+          <tbody className="divide-y divide-zinc-100 dark:divide-slate-800/60">
             {paginatedData.length === 0 ? (
               <tr>
                 <td
                   colSpan={visibleColumns.length + (selectable ? 1 : 0) + (rowActions ? 1 : 0)}
                   className="px-4 py-8 text-center"
                 >
-                  <p className="text-xs font-medium text-zinc-800">{emptyTitle}</p>
-                  <p className="text-[11px] text-zinc-400 mt-0.5">{emptyDescription}</p>
+                  <p className="text-xs font-medium text-zinc-800 dark:text-slate-200">{emptyTitle}</p>
+                  <p className="text-[11px] text-zinc-400 dark:text-slate-500 mt-0.5">{emptyDescription}</p>
                 </td>
               </tr>
             ) : (
@@ -285,7 +285,7 @@ export function DataTable<T extends { id: string | number }>({
                     key={row.id}
                     onClick={() => onRowClick && onRowClick(row)}
                     className={`group transition-colors ${
-                      isSelected ? 'bg-zinc-50' : 'hover:bg-zinc-50/70'
+                      isSelected ? 'bg-zinc-50 dark:bg-slate-800/80' : 'hover:bg-zinc-50/70 dark:hover:bg-slate-800/40'
                     } ${onRowClick ? 'cursor-pointer' : ''}`}
                   >
                     {selectable && (
@@ -294,14 +294,14 @@ export function DataTable<T extends { id: string | number }>({
                           type="checkbox"
                           checked={isSelected}
                           onChange={(e) => toggleSelectRow(row.id, e as unknown as React.MouseEvent)}
-                          className="rounded border-zinc-300 text-zinc-900 focus:ring-0 w-3.5 h-3.5"
+                          className="rounded border-zinc-300 dark:border-slate-600 dark:bg-slate-700 text-zinc-900 dark:text-blue-500 focus:ring-0 w-3.5 h-3.5"
                         />
                       </td>
                     )}
                     {visibleColumns.map((col) => (
                       <td
                         key={col.key}
-                        className={`px-3.5 py-2.5 text-zinc-800 whitespace-nowrap ${
+                        className={`px-3.5 py-2.5 text-zinc-800 dark:text-slate-200 whitespace-nowrap ${
                           col.align === 'right'
                             ? 'text-right'
                             : col.align === 'center'
@@ -331,7 +331,7 @@ export function DataTable<T extends { id: string | number }>({
       </div>
 
       {/* Pagination Footer */}
-      <div className="px-3.5 py-2 border-t border-zinc-200 bg-zinc-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-500">
+      <div className="px-3.5 py-2 border-t border-zinc-200 dark:border-slate-800 bg-zinc-50/50 dark:bg-slate-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-500 dark:text-slate-400">
         <div>
           Showing {paginatedData.length > 0 ? (currentPage - 1) * pageSize + 1 : 0} to{' '}
           {Math.min(currentPage * pageSize, sortedData.length)} of {sortedData.length} entries
@@ -346,7 +346,7 @@ export function DataTable<T extends { id: string | number }>({
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </Button>
-          <span className="px-2 text-xs font-medium text-zinc-700">
+          <span className="px-2 text-xs font-medium text-zinc-700 dark:text-slate-300">
             Page {currentPage} of {totalPages}
           </span>
           <Button

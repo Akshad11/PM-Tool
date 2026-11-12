@@ -57,8 +57,8 @@ export const NotificationsDrawer: React.FC = () => {
       width="md"
       title={
         <div className="flex items-center gap-2">
-          <Bell className="w-4 h-4 text-zinc-700" />
-          <span className="font-semibold text-zinc-900 text-xs">Notifications</span>
+          <Bell className="w-4 h-4 text-zinc-700 dark:text-slate-300" />
+          <span className="font-semibold text-zinc-900 dark:text-white text-xs">Notifications</span>
           {notifications.filter((n) => !n.read).length > 0 && (
             <Badge variant="blue" size="xs">
               {notifications.filter((n) => !n.read).length} unread
@@ -88,14 +88,14 @@ export const NotificationsDrawer: React.FC = () => {
     >
       <div className="space-y-4 text-xs">
         {/* Filter Tabs */}
-        <div className="flex items-center gap-1 p-1 bg-zinc-100/80 rounded-[6px] border border-zinc-200 text-xs">
+        <div className="flex items-center gap-1 p-1 bg-zinc-100/80 dark:bg-slate-800 rounded-[6px] border border-zinc-200 dark:border-slate-700 text-xs">
           {(['ALL', 'UNREAD', 'MENTIONS', 'SYSTEM'] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setFilter(tab)}
               className={`flex-1 py-1 text-center font-medium rounded transition-colors text-[11px] ${filter === tab
-                  ? 'bg-white text-zinc-900 shadow-2xs'
-                  : 'text-zinc-500 hover:text-zinc-800'
+                  ? 'bg-white dark:bg-slate-700 text-zinc-900 dark:text-white shadow-2xs'
+                  : 'text-zinc-500 dark:text-slate-400 hover:text-zinc-800 dark:hover:text-slate-200'
                 }`}
             >
               {tab === 'ALL'
@@ -112,7 +112,7 @@ export const NotificationsDrawer: React.FC = () => {
         {/* Notifications List */}
         <div className="space-y-2">
           {filteredNotifications.length === 0 ? (
-            <div className="py-8 text-center text-zinc-400 text-xs">
+            <div className="py-8 text-center text-zinc-400 dark:text-slate-500 text-xs">
               No {filter.toLowerCase()} notifications
             </div>
           ) : (
@@ -121,31 +121,31 @@ export const NotificationsDrawer: React.FC = () => {
                 key={notif.id}
                 onClick={() => handleNotificationClick(notif.id, notif.issueKey)}
                 className={`p-3 rounded-[6px] border transition-all cursor-pointer ${notif.read
-                    ? 'bg-white border-zinc-100 hover:border-zinc-200'
-                    : 'bg-blue-50/40 border-blue-100 hover:border-blue-200'
+                    ? 'bg-white dark:bg-slate-850 border-zinc-100 dark:border-slate-800 hover:border-zinc-200 dark:hover:border-slate-700'
+                    : 'bg-blue-50/40 dark:bg-blue-950/30 border-blue-100 dark:border-blue-900/40 hover:border-blue-200 dark:hover:border-blue-800/60'
                   }`}
               >
                 <div className="flex items-start gap-2.5">
-                  <div className="w-6 h-6 rounded bg-white border border-zinc-200 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                  <div className="w-6 h-6 rounded bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
                     {getNotifIcon(notif.type)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1 mb-0.5">
                       <span
-                        className={`text-xs truncate ${notif.read ? 'font-medium text-zinc-800' : 'font-semibold text-zinc-900'
+                        className={`text-xs truncate ${notif.read ? 'font-medium text-zinc-800 dark:text-slate-200' : 'font-semibold text-zinc-900 dark:text-white'
                           }`}
                       >
                         {notif.title}
                       </span>
-                      <span className="text-[10px] text-zinc-400 shrink-0 font-mono">
+                      <span className="text-[10px] text-zinc-400 dark:text-slate-500 shrink-0 font-mono">
                         {notif.timestamp}
                       </span>
                     </div>
-                    <p className="text-[11px] text-zinc-500 leading-relaxed line-clamp-2">
+                    <p className="text-[11px] text-zinc-500 dark:text-slate-400 leading-relaxed line-clamp-2">
                       {notif.description}
                     </p>
                     {notif.issueKey && (
-                      <span className="inline-block mt-1.5 font-mono text-[10px] text-zinc-600 bg-white px-1.5 py-0.2 rounded border border-zinc-200">
+                      <span className="inline-block mt-1.5 font-mono text-[10px] text-zinc-600 dark:text-slate-300 bg-white dark:bg-slate-800 px-1.5 py-0.2 rounded border border-zinc-200 dark:border-slate-700">
                         {notif.issueKey}
                       </span>
                     )}

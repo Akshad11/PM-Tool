@@ -16,11 +16,13 @@ export const QuickCreateModal: React.FC = () => {
     users,
     sprints,
     epics,
+    issues,
     currentUser,
     setSelectedIssueId,
   } = useUI();
 
   const [projectId, setProjectId] = useState(activeProjectId);
+  const [parentId, setParentId] = useState<string>('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [type, setType] = useState<IssueType>('TASK');
@@ -41,6 +43,7 @@ export const QuickCreateModal: React.FC = () => {
         setProjectId(activeProjectId);
         const activeSprint = sprints.find((s) => s.projectId === activeProjectId && s.status === 'ACTIVE');
         setSprintId(activeSprint ? activeSprint.id : '');
+        setParentId('');
         setTitle('');
         setDescription('');
         setError('');
@@ -71,6 +74,7 @@ export const QuickCreateModal: React.FC = () => {
       type,
       priority,
       status,
+      parentId: parentId || null,
       assigneeId: assigneeId || null,
       sprintId: sprintId || null,
       epicId: epicId || null,
@@ -127,15 +131,58 @@ export const QuickCreateModal: React.FC = () => {
           <Select
             label="Issue Type"
             value={type}
-            onChange={(e) => setType(e.target.value as IssueType)}
+            onChange={(e) => {
+              setType(e.target.value as IssueType);
+              setParentId('');
+            }}
             options={[
-              { value: 'TASK', label: 'Task' },
-              { value: 'STORY', label: 'Story' },
-              { value: 'BUG', label: 'Bug' },
+              { value: 'FEATURE', label: 'Feature (Portfolio Backlog)' },
+              { value: 'STORY', label: 'User Story (Requirement)' },
+              { value: 'TASK', label: 'Task (Work Item)' },
+              { value: 'BUG', label: 'Bug (Defect)' },
               { value: 'EPIC', label: 'Epic' },
             ]}
           />
         </div>
+
+        {/* Azure DevOps Parent Hierarchy Selection */}
+        {(type === 'STORY' || type === 'BUG') && (
+          <div className="flex flex-col gap-1 text-left">
+            <Select
+              label="Parent Feature (Optional)"
+              value={parentId}
+              onChange={(e) => setParentId(e.target.value)}
+              options={[
+                { value: '', label: 'No parent feature (Standalone Story)' },
+                ...issues
+                  .filter((i) => i.projectId === projectId && i.type === 'FEATURE')
+                  .map((f) => ({
+                    value: f.id,
+                    label: `${f.key}: ${f.title}`,
+                  })),
+              ]}
+            />
+          </div>
+        )}
+
+        {type === 'TASK' && (
+          <div className="flex flex-col gap-1 text-left">
+            <Select
+              label="Parent User Story / Bug (Optional)"
+              value={parentId}
+              onChange={(e) => setParentId(e.target.value)}
+              options={[
+                { value: '', label: 'No parent story (Standalone Task)' },
+                ...issues
+                  .filter((i) => i.projectId === projectId && (i.type === 'STORY' || i.type === 'BUG'))
+                  .map((s) => ({
+                    value: s.id,
+                    label: `[${s.type}] ${s.key}: ${s.title}`,
+                  })),
+              ]}
+            />
+          </div>
+        )}
 
         <Input
           label="Title"
@@ -150,13 +197,13 @@ export const QuickCreateModal: React.FC = () => {
         />
 
         <div className="flex flex-col gap-1 text-left">
-          <label className="text-xs font-medium text-zinc-700">Description</label>
+          <label className="text-xs font-medium text-zinc-700 dark:text-slate-300">Description</label>
           <textarea
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Add context, acceptance criteria, steps to reproduce..."
-            className="w-full p-2.5 text-xs bg-white text-zinc-900 border border-zinc-200 rounded-[5px] focus:outline-none focus:border-zinc-400 leading-relaxed"
+            className="w-full p-2.5 text-xs bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100 border border-zinc-200 dark:border-slate-700 rounded-[5px] focus:outline-none focus:border-zinc-400 dark:focus:border-slate-500 leading-relaxed"
           />
         </div>
 

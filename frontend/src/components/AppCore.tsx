@@ -22,6 +22,7 @@ import { MyWorkPage } from '@/views/MyWorkPage';
 import { ProjectsPage } from '@/views/ProjectsPage';
 import { ProjectOverviewPage } from '@/views/ProjectOverviewPage';
 import { BacklogPage } from '@/views/BacklogPage';
+import { EstimationPage } from '@/views/EstimationPage';
 import { BoardPage } from '@/views/BoardPage';
 import { SprintsPage } from '@/views/SprintsPage';
 import { IssuesPage } from '@/views/IssuesPage';
@@ -65,6 +66,8 @@ import { NotificationsDrawer } from '@/components/shell/NotificationsDrawer';
 import { QuickCreateModal } from '@/components/shell/QuickCreateModal';
 import { CreateSprintModal } from '@/components/shell/CreateSprintModal';
 import { CreateProjectModal } from '@/components/shell/CreateProjectModal';
+import { CreateTeamModal } from '@/components/shell/CreateTeamModal';
+import { ManageProjectAccessModal } from '@/components/modals/ManageProjectAccessModal';
 
 const SuperAdminContentRouter: React.FC = () => {
   const { currentPage } = useUI();
@@ -124,6 +127,8 @@ const TenantAdminContentRouter: React.FC = () => {
       return <ProjectOverviewPage />;
     case 'backlog':
       return <BacklogPage />;
+    case 'estimation':
+      return <EstimationPage />;
     case 'board':
       return <BoardPage />;
     case 'sprints':
@@ -153,7 +158,14 @@ const TenantAdminContentRouter: React.FC = () => {
 };
 
 const UserContentRouter: React.FC = () => {
-  const { currentPage } = useUI();
+  const { currentPage, currentUser } = useUI();
+
+  const isAdmin =
+    currentUser?.authRole === 'TENANT_ADMIN' ||
+    currentUser?.authRole === 'SUPER_ADMIN' ||
+    (currentUser?.role && currentUser?.role.toLowerCase().includes('admin')) ||
+    currentUser?.permissions?.includes('project.manage') ||
+    currentUser?.permissions?.includes('team.manage');
 
   switch (currentPage) {
     case 'dashboard':
@@ -161,11 +173,13 @@ const UserContentRouter: React.FC = () => {
     case 'my-work':
       return <MyWorkPage />;
     case 'projects':
-      return <ProjectsPage />;
+      return isAdmin ? <ProjectsPage /> : <NotAuthorizedPage />;
     case 'project-overview':
       return <ProjectOverviewPage />;
     case 'backlog':
       return <BacklogPage />;
+    case 'estimation':
+      return <EstimationPage />;
     case 'board':
       return <BoardPage />;
     case 'sprints':
@@ -173,7 +187,7 @@ const UserContentRouter: React.FC = () => {
     case 'issues':
       return <IssuesPage />;
     case 'teams':
-      return <TeamsPage />;
+      return isAdmin ? <TeamsPage /> : <NotAuthorizedPage />;
     case 'users':
       return <UsersPage />;
     case 'roles':
@@ -268,6 +282,8 @@ const AppCore: React.FC = () => {
       <QuickCreateModal />
       <CreateSprintModal />
       <CreateProjectModal />
+      <CreateTeamModal />
+      <ManageProjectAccessModal />
     </>
   );
 };

@@ -4,11 +4,13 @@ import { SettingsLayout, SettingsSection } from '@/components/common/SettingsLay
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
 import { Select } from '@/components/common/Select';
-import { Building2, Save, Trash2, Globe, ShieldCheck } from 'lucide-react';
+import { TenantBackupsSection } from '@/components/tenant/TenantBackupsSection';
+import { Building2, Save, Trash2, Globe, ShieldCheck, HardDrive, Sliders } from 'lucide-react';
 
 export const TenantSettingsPage: React.FC = () => {
   const { activeTenant, updateTenant, deleteTenant, showConfirmation, navigateTo } = useUI();
 
+  const [activeTab, setActiveTab] = useState<'general' | 'backups'>('general');
   const [name, setName] = useState(activeTenant.name);
   const [domain, setDomain] = useState(activeTenant.domain);
   const [timezone, setTimezone] = useState(activeTenant.timezone);
@@ -42,9 +44,43 @@ export const TenantSettingsPage: React.FC = () => {
   };
 
   return (
-    <SettingsLayout title="Tenant & Workspace Settings" description="Configure workspace parameters, security policies, and custom domains."
+    <SettingsLayout
+      title="Tenant & Workspace Settings"
+      description="Configure workspace parameters, security policies, and manage disaster recovery backups."
     >
-      <form onSubmit={handleSave} className="space-y-6">
+      {/* Settings Navigation Tabs */}
+      <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-slate-800 pb-3 mb-6">
+        <button
+          type="button"
+          onClick={() => setActiveTab('general')}
+          className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+            activeTab === 'general'
+              ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800'
+              : 'text-zinc-600 dark:text-slate-400 hover:bg-zinc-100 dark:hover:bg-slate-800/60'
+          }`}
+        >
+          <Sliders className="w-3.5 h-3.5" />
+          General & Security
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('backups')}
+          className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+            activeTab === 'backups'
+              ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800'
+              : 'text-zinc-600 dark:text-slate-400 hover:bg-zinc-100 dark:hover:bg-slate-800/60'
+          }`}
+        >
+          <HardDrive className="w-3.5 h-3.5" />
+          Backups & Disaster Recovery
+        </button>
+      </div>
+
+      {activeTab === 'backups' ? (
+        <TenantBackupsSection />
+      ) : (
+        <form onSubmit={handleSave} className="space-y-6">
         <SettingsSection
           title="General Workspace Profile"
           description="Basic information visible to all organization members."
@@ -151,6 +187,7 @@ export const TenantSettingsPage: React.FC = () => {
           </div>
         </SettingsSection>
       </form>
-    </SettingsLayout>
+    )}
+  </SettingsLayout>
   );
 };

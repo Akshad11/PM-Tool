@@ -39,6 +39,7 @@ model Tenant {
   notifications Notification[]
   invitations  TenantInvitation[]
   settings     TenantSetting[]
+  backups      TenantBackup[]
 
   @@index([slug])
   @@map("tenants")
@@ -68,6 +69,7 @@ model User {
   tenant         Tenant?         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   userRoles      UserRole[]
   teamMembers    TeamMember[]
+  projectMembers ProjectMember[]
   ledTeams       Team[]          @relation("TeamLead")
   ownedProjects  Project[]       @relation("ProjectOwner")
   assignedIssues Issue[]         @relation("AssignedUser")
@@ -77,6 +79,7 @@ model User {
   actedNotifs    Notification[]  @relation("ActorNotifications")
   activities     IssueActivity[]
   assignedSubtasks IssueSubtask[] @relation("SubtaskAssignee")
+  backupsCreated   TenantBackup[]
 
   @@map("users")
 }
@@ -201,14 +204,28 @@ model Project {
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  owner       User?    @relation("ProjectOwner", fields: [ownerId], references: [id])
-  team        Team?    @relation(fields: [teamId], references: [id])
+  owner       User?           @relation("ProjectOwner", fields: [ownerId], references: [id])
+  team        Team?           @relation(fields: [teamId], references: [id])
+  members     ProjectMember[]
   epics       Epic[]
   sprints     Sprint[]
   issues      Issue[]
 
   @@unique([tenantId, key])
   @@map("projects")
+}
+
+model ProjectMember {
+  projectId String   @map("project_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  role      String   @default("MEMBER") // LEAD, MEMBER, VIEWER
+  createdAt DateTime @default(now()) @map("created_at")
+
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@map("project_members")
 }
 
 model Epic {
@@ -253,30 +270,36 @@ model Sprint {
 }
 
 model Issue {
-  id          String   @id @default(uuid()) @db.Uuid
-  tenantId    String   @map("tenant_id") @db.Uuid
-  projectId   String   @map("project_id") @db.Uuid
-  sprintId    String?  @map("sprint_id") @db.Uuid
-  epicId      String?  @map("epic_id") @db.Uuid
-  key         String
-  title       String
-  description String?
-  type        String   @default("TASK") // EPIC, STORY, TASK, BUG
-  status      String   @default("TODO") // BACKLOG, TODO, IN_PROGRESS, IN_REVIEW, DONE, CANCELLED
-  priority    String   @default("MEDIUM") // URGENT, HIGH, MEDIUM, LOW, NONE
-  position    Float    @default(0.0)
-  storyPoints Int?     @map("story_points")
-  dueDate     DateTime? @map("due_date")
-  labels      String[] @default([])
-  assigneeId  String?  @map("assignee_id") @db.Uuid
-  reporterId  String?  @map("reporter_id") @db.Uuid
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  id                    String   @id @default(uuid()) @db.Uuid
+  tenantId              String   @map("tenant_id") @db.Uuid
+  projectId             String   @map("project_id") @db.Uuid
+  sprintId              String?  @map("sprint_id") @db.Uuid
+  epicId                String?  @map("epic_id") @db.Uuid
+  parentId              String?  @map("parent_id") @db.Uuid
+  key                   String
+  title                 String
+  description           String?
+  type                  String   @default("TASK") // FEATURE, EPIC, STORY, TASK, BUG
+  status                String   @default("TODO") // BACKLOG, TODO, IN_PROGRESS, IN_REVIEW, DONE, CANCELLED, COMPLETED
+  priority              String   @default("MEDIUM") // URGENT, HIGH, MEDIUM, LOW, NONE
+  position              Float    @default(0.0)
+  storyPoints           Int?     @map("story_points")
+  originalEstimateHours Decimal? @map("original_estimate_hours") @db.Decimal(6, 2)
+  remainingHours        Decimal? @map("remaining_hours") @db.Decimal(6, 2)
+  completedHours        Decimal? @map("completed_hours") @db.Decimal(6, 2)
+  dueDate               DateTime? @map("due_date")
+  labels                String[] @default([])
+  assigneeId            String?  @map("assignee_id") @db.Uuid
+  reporterId            String?  @map("reporter_id") @db.Uuid
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
 
   tenant      Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   project     Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
   sprint      Sprint?        @relation(fields: [sprintId], references: [id], onDelete: SetNull)
   epic        Epic?          @relation(fields: [epicId], references: [id], onDelete: SetNull)
+  parent      Issue?         @relation("IssueHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Issue[]        @relation("IssueHierarchy")
   assignee    User?          @relation("AssignedUser", fields: [assigneeId], references: [id])
   reporter    User?          @relation("ReporterUser", fields: [reporterId], references: [id])
   subtasks    IssueSubtask[]
@@ -285,6 +308,7 @@ model Issue {
 
   @@unique([tenantId, key])
   @@index([projectId, sprintId, status])
+  @@index([parentId])
   @@index([position])
   @@map("issues")
 }
@@ -400,4 +424,28 @@ model TenantSetting {
 
   @@unique([tenantId, key])
   @@map("tenant_settings")
+}
+
+model TenantBackup {
+  id              String    @id @default(uuid()) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  createdById     String?   @map("created_by_id") @db.Uuid
+  filename        String
+  storagePath     String    @map("storage_path")
+  fileSizeBytes   BigInt    @default(0) @map("file_size_bytes")
+  checksumSha256  String    @map("checksum_sha256")
+  status          String    @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED, RESTORING
+  backupType      String    @default("MANUAL")  // MANUAL, SCHEDULED_DAILY, SCHEDULED_WEEKLY
+  version         String    @default("1.0.0")
+  entityCounts    Json      @default("{}") @map("entity_counts")
+  errorMessage    String?   @map("error_message")
+  retentionUntil  DateTime? @map("retention_until")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  completedAt     DateTime? @map("completed_at")
+
+  tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy       User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@map("tenant_backups")
 }

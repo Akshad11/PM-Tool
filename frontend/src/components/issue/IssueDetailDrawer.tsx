@@ -32,6 +32,7 @@ import {
   Sparkles,
   AlertCircle,
   TrendingUp,
+  Trophy,
 } from 'lucide-react';
 
 export const IssueDetailDrawer: React.FC = () => {
@@ -128,8 +129,9 @@ export const IssueDetailDrawer: React.FC = () => {
   ];
 
   const typeOptions: { value: IssueType; label: string; icon: React.ReactNode }[] = [
-    { value: 'TASK', label: 'Task', icon: <IssueTypeIcon type="TASK" size="xs" /> },
+    { value: 'FEATURE', label: 'Feature', icon: <IssueTypeIcon type="FEATURE" size="xs" /> },
     { value: 'STORY', label: 'Story', icon: <IssueTypeIcon type="STORY" size="xs" /> },
+    { value: 'TASK', label: 'Task', icon: <IssueTypeIcon type="TASK" size="xs" /> },
     { value: 'BUG', label: 'Bug', icon: <IssueTypeIcon type="BUG" size="xs" /> },
     { value: 'EPIC', label: 'Epic', icon: <IssueTypeIcon type="EPIC" size="xs" /> },
   ];
@@ -168,20 +170,20 @@ export const IssueDetailDrawer: React.FC = () => {
             trigger={
               <button
                 type="button"
-                className="flex items-center gap-1.5 px-1.5 py-0.5 rounded hover:bg-zinc-100 transition-colors"
+                className="flex items-center gap-1.5 px-1.5 py-0.5 rounded hover:bg-zinc-100 dark:hover:bg-slate-800 transition-colors"
               >
                 <IssueTypeIcon type={issue.type} size="sm" />
-                <span className="font-mono text-xs font-semibold text-zinc-800">{issue.key}</span>
+                <span className="font-mono text-xs font-semibold text-zinc-800 dark:text-zinc-200">{issue.key}</span>
               </button>
             }
           />
-          <span className="text-zinc-300">/</span>
+          <span className="text-zinc-300 dark:text-zinc-600">/</span>
           <button
             onClick={() => {
               setSelectedIssueId(null);
               navigateTo('project-overview', issue.projectId);
             }}
-            className="text-xs text-zinc-500 hover:text-zinc-900 transition-colors truncate max-w-[150px]"
+            className="text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 transition-colors truncate max-w-[150px]"
           >
             {project?.name || 'Project'}
           </button>
@@ -189,7 +191,7 @@ export const IssueDetailDrawer: React.FC = () => {
       }
       footer={
         <div className="w-full flex items-center justify-between">
-          <div className="text-[11px] text-zinc-400">
+          <div className="text-[11px] text-zinc-400 dark:text-slate-500">
             Created {new Date(issue.createdAt).toLocaleDateString()} by {reporter?.name || 'User'}
           </div>
           <div className="flex items-center gap-2">
@@ -219,16 +221,16 @@ export const IssueDetailDrawer: React.FC = () => {
             type="text"
             value={issue.title}
             onChange={(e) => updateIssue(issue.id, { title: e.target.value })}
-            className="w-full text-base font-semibold text-zinc-900 border-b border-transparent hover:border-zinc-200 focus:border-zinc-400 focus:outline-none py-1 transition-colors bg-transparent"
+            className="w-full text-base font-semibold text-zinc-900 dark:text-white border-b border-transparent hover:border-zinc-200 dark:hover:border-slate-700 focus:border-zinc-400 dark:focus:border-slate-500 focus:outline-none py-1 transition-colors bg-transparent"
             placeholder="Issue title..."
           />
         </div>
 
         {/* Quick Context Bar / Properties Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-zinc-50/70 border border-zinc-200 rounded-[6px]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-zinc-50/70 dark:bg-slate-800/50 border border-zinc-200 dark:border-slate-800 rounded-[6px]">
           {/* Status */}
           <div>
-            <label className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider block mb-1">
+            <label className="text-[10px] font-medium text-zinc-400 dark:text-slate-400 uppercase tracking-wider block mb-1">
               Status
             </label>
             <Dropdown
@@ -238,7 +240,7 @@ export const IssueDetailDrawer: React.FC = () => {
               trigger={
                 <button
                   type="button"
-                  className="w-full flex items-center justify-between px-2 py-1 bg-white border border-zinc-200 rounded hover:border-zinc-300 text-xs shadow-2xs"
+                  className="w-full flex items-center justify-between px-2 py-1 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded hover:border-zinc-300 dark:hover:border-slate-600 text-xs shadow-2xs"
                 >
                   <StatusBadge status={issue.status} size="xs" />
                 </button>
@@ -248,7 +250,7 @@ export const IssueDetailDrawer: React.FC = () => {
 
           {/* Priority */}
           <div>
-            <label className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider block mb-1">
+            <label className="text-[10px] font-medium text-zinc-400 dark:text-slate-400 uppercase tracking-wider block mb-1">
               Priority
             </label>
             <Dropdown
@@ -258,7 +260,7 @@ export const IssueDetailDrawer: React.FC = () => {
               trigger={
                 <button
                   type="button"
-                  className="w-full flex items-center justify-between px-2 py-1 bg-white border border-zinc-200 rounded hover:border-zinc-300 text-xs shadow-2xs"
+                  className="w-full flex items-center justify-between px-2 py-1 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded hover:border-zinc-300 dark:hover:border-slate-600 text-xs shadow-2xs"
                 >
                   <PriorityBadge priority={issue.priority} size="xs" />
                 </button>
@@ -268,7 +270,7 @@ export const IssueDetailDrawer: React.FC = () => {
 
           {/* Assignee */}
           <div>
-            <label className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider block mb-1">
+            <label className="text-[10px] font-medium text-zinc-400 dark:text-slate-400 uppercase tracking-wider block mb-1">
               Assignee
             </label>
             <Dropdown
@@ -279,10 +281,10 @@ export const IssueDetailDrawer: React.FC = () => {
               trigger={
                 <button
                   type="button"
-                  className="w-full flex items-center gap-1.5 px-2 py-1 bg-white border border-zinc-200 rounded hover:border-zinc-300 text-xs shadow-2xs truncate"
+                  className="w-full flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded hover:border-zinc-300 dark:hover:border-slate-600 text-xs shadow-2xs truncate"
                 >
                   <UserAvatar user={assignee} size="xs" />
-                  <span className="truncate text-zinc-800 text-[11px] font-medium">
+                  <span className="truncate text-zinc-800 dark:text-slate-200 text-[11px] font-medium">
                     {assignee ? assignee.name.split(' ')[0] : 'Unassigned'}
                   </span>
                 </button>
@@ -292,7 +294,7 @@ export const IssueDetailDrawer: React.FC = () => {
 
           {/* Story Points */}
           <div>
-            <label className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider block mb-1">
+            <label className="text-[10px] font-medium text-zinc-400 dark:text-slate-400 uppercase tracking-wider block mb-1">
               Story Points
             </label>
             <div className="flex items-center gap-1">
@@ -306,7 +308,7 @@ export const IssueDetailDrawer: React.FC = () => {
                     storyPoints: e.target.value ? parseInt(e.target.value, 10) : undefined,
                   })
                 }
-                className="w-full h-7 px-2 bg-white border border-zinc-200 rounded text-xs font-mono font-medium text-zinc-800 focus:outline-none focus:border-zinc-400 text-center shadow-2xs"
+                className="w-full h-7 px-2 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded text-xs font-mono font-medium text-zinc-800 dark:text-slate-100 focus:outline-none focus:border-zinc-400 dark:focus:border-slate-500 text-center shadow-2xs"
                 placeholder="Pts"
               />
             </div>
@@ -314,9 +316,9 @@ export const IssueDetailDrawer: React.FC = () => {
         </div>
 
         {/* Secondary Metadata Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-zinc-100">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-zinc-100 dark:border-slate-800">
           <div>
-            <label className="text-[11px] font-medium text-zinc-500 block mb-1">Sprint</label>
+            <label className="text-[11px] font-medium text-zinc-500 dark:text-slate-400 block mb-1">Sprint</label>
             <Dropdown
               value={issue.sprintId || 'none'}
               onChange={(val) => updateIssue(issue.id, { sprintId: val === 'none' ? null : val })}
@@ -324,7 +326,7 @@ export const IssueDetailDrawer: React.FC = () => {
               trigger={
                 <button
                   type="button"
-                  className="w-full text-left px-2.5 py-1.5 bg-white border border-zinc-200 rounded hover:border-zinc-300 text-xs text-zinc-800 flex items-center justify-between"
+                  className="w-full text-left px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded hover:border-zinc-300 dark:hover:border-slate-600 text-xs text-zinc-800 dark:text-slate-200 flex items-center justify-between"
                 >
                   <span className="truncate">{currentSprint ? currentSprint.name : 'Backlog'}</span>
                 </button>
@@ -333,31 +335,93 @@ export const IssueDetailDrawer: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[11px] font-medium text-zinc-500 block mb-1">Due Date</label>
+            <label className="text-[11px] font-medium text-zinc-500 dark:text-slate-400 block mb-1">Due Date</label>
             <div className="relative flex items-center">
               <input
                 type="date"
                 value={issue.dueDate || ''}
                 onChange={(e) => updateIssue(issue.id, { dueDate: e.target.value || undefined })}
-                className="w-full h-8 px-2.5 bg-white border border-zinc-200 rounded text-xs text-zinc-800 focus:outline-none focus:border-zinc-400"
+                className="w-full h-8 px-2.5 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded text-xs text-zinc-800 dark:text-slate-100 focus:outline-none focus:border-zinc-400 dark:focus:border-slate-500"
               />
             </div>
           </div>
         </div>
 
+        {/* Parent Work Item in Azure DevOps Hierarchy */}
+        {issue.type !== 'FEATURE' && (
+          <div>
+            <label className="text-[11px] font-medium text-zinc-500 dark:text-slate-400 block mb-1">
+              Parent Work Item
+            </label>
+            <select
+              value={issue.parentId || ''}
+              onChange={(e) => updateIssue(issue.id, { parentId: e.target.value || null })}
+              className="w-full h-8 px-2.5 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded text-xs text-zinc-800 dark:text-slate-100 focus:outline-none"
+            >
+              <option value="">No Parent (Standalone Item)</option>
+              {issues
+                .filter(
+                  (p) =>
+                    p.projectId === issue.projectId &&
+                    p.id !== issue.id &&
+                    (issue.type === 'TASK' ? ['STORY', 'BUG'].includes(p.type) : p.type === 'FEATURE')
+                )
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    [{p.type}] {p.key}: {p.title}
+                  </option>
+                ))}
+            </select>
+          </div>
+        )}
+
+        {/* Child Work Items Rollup */}
+        {issue.children && issue.children.length > 0 && (
+          <div className="space-y-2 pt-2 border-t border-zinc-100 dark:border-slate-800">
+            <div className="flex items-center justify-between text-xs font-bold text-zinc-800 dark:text-slate-200 uppercase tracking-wider">
+              <span>Child Work Items ({issue.children.length})</span>
+              <span className="text-[11px] font-mono text-zinc-400 font-normal">
+                {issue.children.filter((c: any) => c.status === 'DONE').length} of {issue.children.length} closed
+              </span>
+            </div>
+            <div className="space-y-1.5">
+              {issue.children.map((child: any) => (
+                <div
+                  key={child.id}
+                  onClick={() => setSelectedIssueId(child.id)}
+                  className="p-2 rounded-lg bg-zinc-50/70 hover:bg-zinc-100/80 dark:bg-slate-900 dark:hover:bg-slate-800 border border-zinc-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <IssueTypeIcon type={child.type} size="xs" />
+                    <span className="font-mono text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
+                      {child.key}
+                    </span>
+                    <span className="truncate text-xs font-medium text-zinc-800 dark:text-slate-200">
+                      {child.title}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <StatusBadge status={child.status} size="xs" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Labels Tag Manager */}
         <div>
-          <label className="text-[11px] font-medium text-zinc-500 block mb-1.5">Labels</label>
+          <label className="text-[11px] font-medium text-zinc-500 dark:text-slate-400 block mb-1.5">Labels</label>
           <div className="flex flex-wrap items-center gap-1.5">
             {issue.labels.map((label) => (
               <span
                 key={label}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-200 text-xs font-mono"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-100 dark:bg-slate-800 text-zinc-700 dark:text-slate-200 border border-zinc-200 dark:border-slate-700 text-xs font-mono"
               >
                 #{label}
                 <button
                   onClick={() => handleRemoveLabel(label)}
-                  className="text-zinc-400 hover:text-zinc-700"
+                  className="text-zinc-400 hover:text-zinc-700 dark:hover:text-slate-200"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -371,7 +435,7 @@ export const IssueDetailDrawer: React.FC = () => {
                   value={newLabelInput}
                   onChange={(e) => setNewLabelInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleAddLabel()}
-                  className="h-6 w-20 px-1.5 text-xs bg-white border border-zinc-300 rounded focus:outline-none focus:border-zinc-500 font-mono"
+                  className="h-6 w-20 px-1.5 text-xs bg-white dark:bg-slate-800 border border-zinc-300 dark:border-slate-600 rounded focus:outline-none focus:border-zinc-500 dark:focus:border-slate-400 text-zinc-900 dark:text-white font-mono"
                   autoFocus
                 />
                 <Button variant="primary" size="xs" onClick={handleAddLabel}>
@@ -388,7 +452,7 @@ export const IssueDetailDrawer: React.FC = () => {
             ) : (
               <button
                 onClick={() => setShowAddLabel(true)}
-                className="inline-flex items-center gap-1 px-2 py-0.5 text-xs text-zinc-500 hover:text-zinc-800 border border-dashed border-zinc-300 rounded hover:border-zinc-400 transition-colors"
+                className="inline-flex items-center gap-1 px-2 py-0.5 text-xs text-zinc-500 dark:text-slate-400 hover:text-zinc-800 dark:hover:text-slate-200 border border-dashed border-zinc-300 dark:border-slate-700 rounded hover:border-zinc-400 dark:hover:border-slate-600 transition-colors"
               >
                 <Plus className="w-3 h-3" /> Add Label
               </button>
@@ -398,18 +462,18 @@ export const IssueDetailDrawer: React.FC = () => {
 
         {/* Description Section */}
         <div>
-          <label className="text-[11px] font-medium text-zinc-500 block mb-1.5">Description</label>
+          <label className="text-[11px] font-medium text-zinc-500 dark:text-slate-400 block mb-1.5">Description</label>
           <textarea
             rows={5}
             value={issue.description}
             onChange={(e) => updateIssue(issue.id, { description: e.target.value })}
             placeholder="Add detailed acceptance criteria, logs, or context..."
-            className="w-full p-2.5 text-xs text-zinc-800 bg-white border border-zinc-200 rounded-[5px] focus:outline-none focus:border-zinc-400 leading-relaxed font-sans"
+            className="w-full p-2.5 text-xs text-zinc-800 dark:text-slate-200 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-[5px] focus:outline-none focus:border-zinc-400 dark:focus:border-slate-500 leading-relaxed font-sans"
           />
         </div>
 
         {/* Azure DevOps-Style Child Work Items / Sub-tasks */}
-        <div className="border border-zinc-200 rounded-[8px] p-4 bg-zinc-50/70 space-y-3">
+        <div className="border border-zinc-200 dark:border-slate-800 rounded-[8px] p-4 bg-zinc-50/70 dark:bg-slate-800/50 space-y-3">
           {/* Section Header & Rollup Metrics */}
           {(() => {
             const totalSubtasks = issue.subtasks.length;
@@ -431,12 +495,12 @@ export const IssueDetailDrawer: React.FC = () => {
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded bg-blue-500/10 text-blue-600 flex items-center justify-center font-bold text-xs">
+                    <div className="w-6 h-6 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xs">
                       <CheckSquare className="w-3.5 h-3.5" />
                     </div>
                     <div>
-                      <span className="text-xs font-bold text-zinc-900">Child Work Items & Sub-tasks</span>
-                      <span className="ml-2 text-[11px] font-semibold text-zinc-500">
+                      <span className="text-xs font-bold text-zinc-900 dark:text-white">Child Work Items & Sub-tasks</span>
+                      <span className="ml-2 text-[11px] font-semibold text-zinc-500 dark:text-slate-400">
                         {completedCount} of {totalSubtasks} completed ({percentComplete}%)
                       </span>
                     </div>
@@ -444,8 +508,8 @@ export const IssueDetailDrawer: React.FC = () => {
 
                   <div className="flex items-center gap-2">
                     {totalEstimated > 0 && (
-                      <span className="text-[11px] font-medium text-zinc-500 bg-white border border-zinc-200 px-2 py-0.5 rounded-full flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-zinc-400" />
+                      <span className="text-[11px] font-medium text-zinc-500 dark:text-slate-400 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <Clock className="w-3 h-3 text-zinc-400 dark:text-slate-500" />
                         {totalRemaining}h rem / {totalEstimated}h total
                       </span>
                     )}
@@ -462,7 +526,7 @@ export const IssueDetailDrawer: React.FC = () => {
 
                 {/* Progress Roll-up Bar */}
                 {totalSubtasks > 0 && (
-                  <div className="w-full bg-zinc-200 h-2 rounded-full overflow-hidden">
+                  <div className="w-full bg-zinc-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
                     <div
                       className={`h-full transition-all duration-300 ${
                         percentComplete === 100 ? 'bg-emerald-500' : 'bg-blue-600'
@@ -474,9 +538,9 @@ export const IssueDetailDrawer: React.FC = () => {
 
                 {/* Auto-transition prompt if all subtasks done */}
                 {allCompleted && issue.status !== 'DONE' && (
-                  <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between text-xs text-emerald-900 animate-in fade-in duration-200">
+                  <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-lg flex items-center justify-between text-xs text-emerald-900 dark:text-emerald-200 animate-in fade-in duration-200">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <span>All child work items completed! Transition parent story to <strong>Done</strong>?</span>
                     </div>
                     <button
@@ -502,19 +566,19 @@ export const IssueDetailDrawer: React.FC = () => {
 
               // Activity color mapping
               const activityStyles: Record<string, string> = {
-                Development: 'bg-blue-50 text-blue-700 border-blue-200',
-                DevOps: 'bg-amber-50 text-amber-700 border-amber-200',
-                Testing: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                Design: 'bg-purple-50 text-purple-700 border-purple-200',
-                Documentation: 'bg-sky-50 text-sky-700 border-sky-200',
+                Development: 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+                DevOps: 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+                Testing: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+                Design: 'bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800',
+                Documentation: 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800',
               };
 
               const statusStyles: Record<string, string> = {
-                TODO: 'bg-zinc-100 text-zinc-700 border-zinc-200',
-                IN_PROGRESS: 'bg-blue-50 text-blue-700 border-blue-300 font-semibold',
-                IN_REVIEW: 'bg-amber-50 text-amber-700 border-amber-300 font-semibold',
-                DONE: 'bg-emerald-50 text-emerald-700 border-emerald-300 font-semibold',
-                BLOCKED: 'bg-rose-50 text-rose-700 border-rose-300 font-semibold',
+                TODO: 'bg-zinc-100 dark:bg-slate-800 text-zinc-700 dark:text-slate-300 border-zinc-200 dark:border-slate-700',
+                IN_PROGRESS: 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-800 font-semibold',
+                IN_REVIEW: 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-800 font-semibold',
+                DONE: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800 font-semibold',
+                BLOCKED: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-800 font-semibold',
               };
 
               return (
@@ -522,8 +586,8 @@ export const IssueDetailDrawer: React.FC = () => {
                   key={st.id || idx}
                   className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg border transition-all ${
                     isDone
-                      ? 'bg-zinc-100/60 border-zinc-200 opacity-75'
-                      : 'bg-white border-zinc-200/90 shadow-xs hover:border-zinc-300'
+                      ? 'bg-zinc-100/60 dark:bg-slate-800/40 border-zinc-200 dark:border-slate-800/80 opacity-75'
+                      : 'bg-white dark:bg-slate-800 border-zinc-200/90 dark:border-slate-700/80 shadow-xs hover:border-zinc-300 dark:hover:border-slate-600'
                   }`}
                 >
                   {/* Left: Checkbox + Title */}
@@ -534,7 +598,7 @@ export const IssueDetailDrawer: React.FC = () => {
                       className={`w-4 h-4 rounded border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                         isDone
                           ? 'bg-emerald-600 border-emerald-600 text-white'
-                          : 'border-zinc-300 bg-white hover:border-zinc-400'
+                          : 'border-zinc-300 dark:border-slate-600 bg-white dark:bg-slate-700 hover:border-zinc-400 dark:hover:border-slate-500'
                       }`}
                     >
                       {isDone && <Check className="w-3 h-3 stroke-[3]" />}
@@ -543,7 +607,7 @@ export const IssueDetailDrawer: React.FC = () => {
                     <div className="min-w-0 flex-1">
                       <span
                         className={`text-xs font-medium block truncate ${
-                          isDone ? 'line-through text-zinc-400' : 'text-zinc-900'
+                          isDone ? 'line-through text-zinc-400 dark:text-slate-500' : 'text-zinc-900 dark:text-slate-100'
                         }`}
                       >
                         {st.title}
@@ -562,14 +626,14 @@ export const IssueDetailDrawer: React.FC = () => {
                         })
                       }
                       className={`text-[10px] px-2 py-0.5 rounded border focus:outline-none cursor-pointer ${
-                        statusStyles[currentStatus] || 'bg-zinc-100 text-zinc-700 border-zinc-200'
+                        statusStyles[currentStatus] || 'bg-zinc-100 dark:bg-slate-800 text-zinc-700 dark:text-slate-300 border-zinc-200 dark:border-slate-700'
                       }`}
                     >
-                      <option value="TODO">To Do</option>
-                      <option value="IN_PROGRESS">In Progress</option>
-                      <option value="IN_REVIEW">In Review</option>
-                      <option value="DONE">Done</option>
-                      <option value="BLOCKED">Blocked</option>
+                      <option value="TODO" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">To Do</option>
+                      <option value="IN_PROGRESS" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">In Progress</option>
+                      <option value="IN_REVIEW" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">In Review</option>
+                      <option value="DONE" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">Done</option>
+                      <option value="BLOCKED" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">Blocked</option>
                     </select>
 
                     {/* Activity Pill */}
@@ -581,18 +645,18 @@ export const IssueDetailDrawer: React.FC = () => {
                         })
                       }
                       className={`text-[10px] px-2 py-0.5 rounded border focus:outline-none cursor-pointer font-medium ${
-                        activityStyles[activity] || 'bg-zinc-50 text-zinc-600 border-zinc-200'
+                        activityStyles[activity] || 'bg-zinc-50 dark:bg-slate-800 text-zinc-600 dark:text-slate-300 border-zinc-200 dark:border-slate-700'
                       }`}
                     >
-                      <option value="Development">Dev</option>
-                      <option value="DevOps">DevOps</option>
-                      <option value="Testing">QA/Test</option>
-                      <option value="Design">Design</option>
-                      <option value="Documentation">Docs</option>
+                      <option value="Development" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">Dev</option>
+                      <option value="DevOps" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">DevOps</option>
+                      <option value="Testing" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">QA/Test</option>
+                      <option value="Design" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">Design</option>
+                      <option value="Documentation" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">Docs</option>
                     </select>
 
                     {/* Assignee Picker */}
-                    <div className="flex items-center gap-1 bg-zinc-50 border border-zinc-200 rounded px-1.5 py-0.5">
+                    <div className="flex items-center gap-1 bg-zinc-50 dark:bg-slate-900 border border-zinc-200 dark:border-slate-700 rounded px-1.5 py-0.5">
                       {subAssignee ? (
                         <div className="flex items-center gap-1">
                           <UserAvatar name={subAssignee.name} size="xs" />
@@ -603,11 +667,11 @@ export const IssueDetailDrawer: React.FC = () => {
                                 assigneeId: e.target.value || null,
                               })
                             }
-                            className="text-[10px] text-zinc-700 bg-transparent border-0 p-0 focus:ring-0 cursor-pointer max-w-[70px] truncate"
+                            className="text-[10px] text-zinc-700 dark:text-slate-300 bg-transparent border-0 p-0 focus:ring-0 cursor-pointer max-w-[70px] truncate"
                           >
-                            <option value="">Unassigned</option>
+                            <option value="" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">Unassigned</option>
                             {users.map((u) => (
-                              <option key={u.id} value={u.id}>
+                              <option key={u.id} value={u.id} className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">
                                 {u.name}
                               </option>
                             ))}
@@ -619,7 +683,7 @@ export const IssueDetailDrawer: React.FC = () => {
                           onClick={() =>
                             updateSubtask(issue.id, st.id, { assigneeId: currentUser.id })
                           }
-                          className="text-[10px] text-blue-600 hover:text-blue-800 font-medium cursor-pointer"
+                          className="text-[10px] text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium cursor-pointer"
                         >
                           + Assign me
                         </button>
@@ -628,7 +692,7 @@ export const IssueDetailDrawer: React.FC = () => {
 
                     {/* Hours Indicator */}
                     {(st.estimatedHours !== undefined || st.remainingHours !== undefined) && (
-                      <span className="text-[10px] text-zinc-500 font-mono">
+                      <span className="text-[10px] text-zinc-500 dark:text-slate-400 font-mono">
                         {st.remainingHours ?? st.estimatedHours ?? 0}h
                       </span>
                     )}
@@ -637,7 +701,7 @@ export const IssueDetailDrawer: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => deleteSubtask(issue.id, st.id)}
-                      className="text-zinc-400 hover:text-rose-600 p-1 rounded transition-colors cursor-pointer"
+                      className="text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 p-1 rounded transition-colors cursor-pointer"
                       title="Delete sub-task"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -648,7 +712,7 @@ export const IssueDetailDrawer: React.FC = () => {
             })}
 
             {issue.subtasks.length === 0 && !isAddingSubtask && (
-              <div className="text-center py-4 border border-dashed border-zinc-200 rounded-lg bg-white/50 text-zinc-400 text-xs">
+              <div className="text-center py-4 border border-dashed border-zinc-200 dark:border-slate-800 rounded-lg bg-white/50 dark:bg-slate-800/30 text-zinc-400 dark:text-slate-500 text-xs">
                 No child work items yet. Decompose this story into actionable sub-tasks below.
               </div>
             )}
@@ -657,7 +721,7 @@ export const IssueDetailDrawer: React.FC = () => {
             {isAddingSubtask && (
               <form
                 onSubmit={handleAddSubtaskSubmit}
-                className="p-3 bg-white border border-blue-200 rounded-lg space-y-2 shadow-xs animate-in fade-in duration-150"
+                className="p-3 bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-800/80 rounded-lg space-y-2 shadow-xs animate-in fade-in duration-150"
               >
                 <div className="flex items-center gap-2">
                   <input
@@ -665,7 +729,7 @@ export const IssueDetailDrawer: React.FC = () => {
                     placeholder="Enter child task title... (press Enter to save)"
                     value={newSubtaskTitle}
                     onChange={(e) => setNewSubtaskTitle(e.target.value)}
-                    className="flex-1 h-8 px-3 text-xs bg-zinc-50 border border-zinc-300 rounded-md focus:outline-none focus:border-blue-500 text-zinc-900"
+                    className="flex-1 h-8 px-3 text-xs bg-zinc-50 dark:bg-slate-900 border border-zinc-300 dark:border-slate-700 rounded-md focus:outline-none focus:border-blue-500 text-zinc-900 dark:text-white"
                     autoFocus
                   />
                 </div>
@@ -674,46 +738,46 @@ export const IssueDetailDrawer: React.FC = () => {
                   <div className="flex items-center gap-2">
                     {/* Activity Type */}
                     <div className="flex items-center gap-1">
-                      <span className="text-[11px] text-zinc-500 font-medium">Activity:</span>
+                      <span className="text-[11px] text-zinc-500 dark:text-slate-400 font-medium">Activity:</span>
                       <select
                         value={newSubtaskActivity}
                         onChange={(e) => setNewSubtaskActivity(e.target.value)}
-                        className="h-7 px-2 text-[11px] bg-zinc-50 border border-zinc-200 rounded focus:outline-none cursor-pointer"
+                        className="h-7 px-2 text-[11px] bg-zinc-50 dark:bg-slate-900 border border-zinc-200 dark:border-slate-700 rounded focus:outline-none cursor-pointer text-zinc-900 dark:text-slate-100"
                       >
-                        <option value="Development">Development</option>
-                        <option value="DevOps">DevOps</option>
-                        <option value="Testing">Testing</option>
-                        <option value="Design">Design</option>
-                        <option value="Documentation">Documentation</option>
+                        <option value="Development" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">Development</option>
+                        <option value="DevOps" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">DevOps</option>
+                        <option value="Testing" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">Testing</option>
+                        <option value="Design" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">Design</option>
+                        <option value="Documentation" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">Documentation</option>
                       </select>
                     </div>
 
                     {/* Est Hours */}
                     <div className="flex items-center gap-1">
-                      <span className="text-[11px] text-zinc-500 font-medium">Est Hours:</span>
+                      <span className="text-[11px] text-zinc-500 dark:text-slate-400 font-medium">Est Hours:</span>
                       <input
                         type="number"
                         min="0.5"
                         step="0.5"
                         value={newSubtaskEstHours}
                         onChange={(e) => setNewSubtaskEstHours(e.target.value)}
-                        className="w-14 h-7 px-2 text-[11px] bg-zinc-50 border border-zinc-200 rounded text-center focus:outline-none"
+                        className="w-14 h-7 px-2 text-[11px] bg-zinc-50 dark:bg-slate-900 border border-zinc-200 dark:border-slate-700 rounded text-center focus:outline-none text-zinc-900 dark:text-slate-100"
                       />
                     </div>
 
                     {/* Assignee */}
                     <div className="flex items-center gap-1">
-                      <span className="text-[11px] text-zinc-500 font-medium">Assignee:</span>
+                      <span className="text-[11px] text-zinc-500 dark:text-slate-400 font-medium">Assignee:</span>
                       <select
                         value={newSubtaskAssigneeId}
                         onChange={(e) => setNewSubtaskAssigneeId(e.target.value)}
-                        className="h-7 px-2 text-[11px] bg-zinc-50 border border-zinc-200 rounded focus:outline-none cursor-pointer"
+                        className="h-7 px-2 text-[11px] bg-zinc-50 dark:bg-slate-900 border border-zinc-200 dark:border-slate-700 rounded focus:outline-none cursor-pointer text-zinc-900 dark:text-slate-100"
                       >
-                        <option value={currentUser.id}>Assign to me</option>
+                        <option value={currentUser.id} className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">Assign to me</option>
                         {users
                           .filter((u) => u.id !== currentUser.id)
                           .map((u) => (
-                            <option key={u.id} value={u.id}>
+                            <option key={u.id} value={u.id} className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">
                               {u.name}
                             </option>
                           ))}
@@ -747,14 +811,14 @@ export const IssueDetailDrawer: React.FC = () => {
         </div>
 
         {/* Activity & Comments Tabs */}
-        <div className="border-t border-zinc-200 pt-4">
-          <div className="flex items-center gap-4 border-b border-zinc-200 mb-3 text-xs">
+        <div className="border-t border-zinc-200 dark:border-slate-800 pt-4">
+          <div className="flex items-center gap-4 border-b border-zinc-200 dark:border-slate-800 mb-3 text-xs">
             <button
               onClick={() => setActiveTab('comments')}
               className={`pb-2 font-medium flex items-center gap-1.5 border-b-2 -mb-px transition-colors ${
                 activeTab === 'comments'
-                  ? 'border-zinc-900 text-zinc-900'
-                  : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                  ? 'border-zinc-900 dark:border-blue-500 text-zinc-900 dark:text-white'
+                  : 'border-transparent text-zinc-500 dark:text-slate-400 hover:text-zinc-800 dark:hover:text-slate-200'
               }`}
             >
               <MessageSquare className="w-3.5 h-3.5" /> Comments ({issue.comments.length})
@@ -763,8 +827,8 @@ export const IssueDetailDrawer: React.FC = () => {
               onClick={() => setActiveTab('activity')}
               className={`pb-2 font-medium flex items-center gap-1.5 border-b-2 -mb-px transition-colors ${
                 activeTab === 'activity'
-                  ? 'border-zinc-900 text-zinc-900'
-                  : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                  ? 'border-zinc-900 dark:border-blue-500 text-zinc-900 dark:text-white'
+                  : 'border-transparent text-zinc-500 dark:text-slate-400 hover:text-zinc-800 dark:hover:text-slate-200'
               }`}
             >
               <History className="w-3.5 h-3.5" /> Activity
@@ -782,7 +846,7 @@ export const IssueDetailDrawer: React.FC = () => {
                     placeholder="Write a comment..."
                     value={commentInput}
                     onChange={(e) => setCommentInput(e.target.value)}
-                    className="w-full p-2 text-xs bg-white border border-zinc-200 rounded focus:outline-none focus:border-zinc-400"
+                    className="w-full p-2 text-xs bg-white dark:bg-slate-850 border border-zinc-200 dark:border-slate-700 rounded focus:outline-none focus:border-zinc-400 dark:focus:border-slate-500 text-zinc-900 dark:text-slate-100"
                   />
                   <div className="flex justify-end mt-1">
                     <Button
@@ -805,17 +869,17 @@ export const IssueDetailDrawer: React.FC = () => {
                   return (
                     <div
                       key={comment.id}
-                      className="flex gap-2.5 p-2.5 rounded bg-zinc-50 border border-zinc-100"
+                      className="flex gap-2.5 p-2.5 rounded bg-zinc-50 dark:bg-slate-850 border border-zinc-100 dark:border-slate-800"
                     >
                       <UserAvatar user={author} size="sm" />
                       <div className="flex-1">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="font-semibold text-zinc-900 text-xs">
+                          <span className="font-semibold text-zinc-900 dark:text-slate-100 text-xs">
                             {author?.name || 'User'}
                           </span>
-                          <span className="text-[10px] text-zinc-400">{comment.createdAt}</span>
+                          <span className="text-[10px] text-zinc-400 dark:text-slate-500">{comment.createdAt}</span>
                         </div>
-                        <p className="text-zinc-700 text-xs leading-relaxed">{comment.content}</p>
+                        <p className="text-zinc-700 dark:text-slate-300 text-xs leading-relaxed">{comment.content}</p>
                       </div>
                     </div>
                   );
@@ -829,11 +893,11 @@ export const IssueDetailDrawer: React.FC = () => {
               {issue.activities.map((act) => {
                 const actor = users.find((u) => u.id === act.userId);
                 return (
-                  <div key={act.id} className="flex items-center gap-2 text-xs text-zinc-600">
+                  <div key={act.id} className="flex items-center gap-2 text-xs text-zinc-600 dark:text-slate-400">
                     <UserAvatar user={actor} size="xs" />
-                    <span className="font-medium text-zinc-800">{actor?.name || 'User'}</span>
+                    <span className="font-medium text-zinc-800 dark:text-slate-200">{actor?.name || 'User'}</span>
                     <span>{act.action}</span>
-                    <span className="text-zinc-400 text-[10px]">· {act.timestamp}</span>
+                    <span className="text-zinc-400 dark:text-slate-500 text-[10px]">· {act.timestamp}</span>
                   </div>
                 );
               })}
