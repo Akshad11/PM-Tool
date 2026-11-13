@@ -89,11 +89,13 @@ export const TenantUserDetailPage: React.FC = () => {
                 <h1 className="text-lg font-bold text-zinc-900 dark:text-white leading-tight">{user.name}</h1>
                 <RoleBadge role={user.role} />
                 <span
-                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60'
-                        : user.status === 'INVITED'
-                          ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800/60'
-                          : 'bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400 border-zinc-200 dark:border-slate-700'
-                      }`}
+                  className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border ${
+                    user.status === 'ACTIVE'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60'
+                      : user.status === 'INVITED'
+                      ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800/60'
+                      : 'bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400 border-zinc-200 dark:border-slate-700'
+                  }`}
                 >
                   {user.status}
                 </span>

@@ -56,7 +56,9 @@ export const RolesPage: React.FC = () => {
                       <span>{role.name}</span>
                       {role.isSystem && (
                         <span
-                              }`}
+                          className={`text-[9px] px-1 py-0.5 rounded font-mono ${
+                            isSelected ? 'bg-zinc-800 dark:bg-indigo-700 text-zinc-300 dark:text-indigo-100' : 'bg-zinc-100 dark:bg-slate-800 text-zinc-500 dark:text-slate-400'
+                          }`}
                         >
                           SYS
                         </span>
