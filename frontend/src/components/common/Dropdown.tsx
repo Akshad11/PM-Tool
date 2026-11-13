@@ -62,9 +62,9 @@ export function Dropdown<T = string>({
 
   const filteredItems = searchable
     ? items.filter((item) =>
-        item.label.toLowerCase().includes(search.toLowerCase()) ||
-        item.sublabel?.toLowerCase().includes(search.toLowerCase())
-      )
+      item.label.toLowerCase().includes(search.toLowerCase()) ||
+      item.sublabel?.toLowerCase().includes(search.toLowerCase())
+    )
     : items;
 
   return (
@@ -78,7 +78,7 @@ export function Dropdown<T = string>({
           type="button"
           disabled={disabled}
           onClick={() => setIsOpen(!isOpen)}
-          className="h-8 px-2.5 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 hover:border-zinc-300 dark:hover:border-slate-600 rounded-[5px] text-xs text-zinc-800 dark:text-slate-100 flex items-center justify-between gap-2 shadow-2xs focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-1 disabled:bg-zinc-50 dark:disabled:bg-slate-850 disabled:text-zinc-400 dark:disabled:text-slate-500 min-w-[120px]"
+          className="h-8 px-2.5 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 hover:border-zinc-300 dark:hover:border-slate-600 rounded-[5px] text-xs text-zinc-800 dark:text-slate-100 flex items-center justify-between gap-2 shadow-2xs focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-1 disabled:bg-zinc-50 dark:disabled:bg-slate-800 disabled:text-zinc-400 dark:disabled:text-slate-500 min-w-[120px]"
         >
           <span className="truncate flex items-center gap-1.5">
             {selectedItem ? (
@@ -96,9 +96,8 @@ export function Dropdown<T = string>({
 
       {isOpen && (
         <div
-          className={`absolute z-50 mt-1 w-56 rounded-[6px] bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 shadow-lg py-1 text-xs focus:outline-none animate-in fade-in zoom-in-95 duration-100 ${
-            align === 'right' ? 'right-0' : 'left-0'
-          }`}
+          className={`absolute z-50 mt-1 w-56 rounded-[6px] bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 shadow-lg py-1 text-xs focus:outline-none animate-in fade-in zoom-in-95 duration-100 ${align === 'right' ? 'right-0' : 'left-0'
+            }`}
         >
           {searchable && (
             <div className="px-2 py-1.5 border-b border-zinc-100 dark:border-slate-700">
@@ -132,11 +131,10 @@ export function Dropdown<T = string>({
                       setIsOpen(false);
                       setSearch('');
                     }}
-                    className={`w-full text-left px-2.5 py-1.5 flex items-center justify-between gap-2 transition-colors ${
-                      isSelected
+                    className={`w-full text-left px-2.5 py-1.5 flex items-center justify-between gap-2 transition-colors ${isSelected
                         ? 'bg-zinc-100/90 dark:bg-slate-700/80 text-zinc-900 dark:text-white font-medium'
                         : 'text-zinc-700 dark:text-slate-200 hover:bg-zinc-50 dark:hover:bg-slate-700/50'
-                    } ${item.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                      } ${item.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                   >
                     <div className="flex items-center gap-2 truncate">
                       {item.icon}

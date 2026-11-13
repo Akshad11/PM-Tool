@@ -46,20 +46,17 @@ export const RolesPage: React.FC = () => {
                   key={role.id}
                   type="button"
                   onClick={() => setSelectedRoleId(role.id)}
-                  className={`w-full text-left p-2.5 rounded-[5px] transition-colors cursor-pointer flex items-center justify-between ${
-                    isSelected
+                  className={`w-full text-left p-2.5 rounded-[5px] transition-colors cursor-pointer flex items-center justify-between ${isSelected
                       ? 'bg-zinc-900 dark:bg-indigo-600 text-white shadow-xs font-semibold'
                       : 'text-zinc-700 dark:text-slate-300 hover:bg-zinc-100 dark:hover:bg-slate-800'
-                  }`}
+                    }`}
                 >
                   <div className="min-w-0 pr-2">
                     <div className="text-xs truncate flex items-center gap-1.5">
                       <span>{role.name}</span>
                       {role.isSystem && (
                         <span
-                          className={`text-[9px] px-1 py-0.2 rounded font-mono ${
-                            isSelected ? 'bg-zinc-800 dark:bg-indigo-700 text-zinc-300 dark:text-indigo-100' : 'bg-zinc-100 dark:bg-slate-800 text-zinc-500 dark:text-slate-400'
-                          }`}
+                              }`}
                         >
                           SYS
                         </span>
@@ -68,11 +65,11 @@ export const RolesPage: React.FC = () => {
                   </div>
                   <span
                     className={`text-[11px] px-1.5 py-0.5 rounded font-mono shrink-0 ${
-                      isSelected ? 'bg-zinc-800 dark:bg-indigo-700 text-zinc-200 dark:text-indigo-100' : 'bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400'
-                    }`}
+                        isSelected ? 'bg-zinc-800 dark:bg-indigo-700 text-zinc-200 dark:text-indigo-100' : 'bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400'
+                      }`}
                   >
-                    {count}
-                  </span>
+                      {count}
+                    </span>
                 </button>
               );
             })}

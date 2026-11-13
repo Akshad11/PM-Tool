@@ -172,17 +172,17 @@ export const ManageProjectAccessModal: React.FC = () => {
                         <div className="font-medium text-zinc-900 dark:text-slate-100 truncate flex items-center gap-1.5">
                           <span>{m.name || m.email}</span>
                           {isOwner && (
-                            <span className="text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 px-1.5 py-0.2 rounded font-mono">
-                              Owner
-                            </span>
+                              <span className="text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 px-1.5 py-0.5 rounded font-mono">
+                                Owner
+                              </span>
                           )}
-                          {isTeam && (
-                            <span className="text-[10px] bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 px-1.5 py-0.2 rounded font-mono">
-                              via Team
-                            </span>
+                              {isTeam && (
+                                  <span className="text-[10px] bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 px-1.5 py-0.5 rounded font-mono">
+                                    via Team
+                                  </span>
                           )}
-                          {isDirect && (
-                            <span className="text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 px-1.5 py-0.2 rounded font-mono">
+                                  {isDirect && (
+                            <span className="text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 px-1.5 py-0.5 rounded font-mono">
                               Direct Permission
                             </span>
                           )}
@@ -194,25 +194,25 @@ export const ManageProjectAccessModal: React.FC = () => {
                     </div>
 
                     {isDirect && (
-                      <Button
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => handleRemoveMember(m.id)}
-                        disabled={isSubmitting}
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 p-1"
-                        title="Revoke access"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    )}
-                  </div>
-                );
+                            <Button
+                              variant="ghost"
+                              size="xs"
+                              onClick={() => handleRemoveMember(m.id)}
+                              disabled={isSubmitting}
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 p-1"
+                              title="Revoke access"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          )}
+                        </div>
+                        );
               })
             )}
-          </div>
-        </div>
-      </div>
+                      </div>
+                    </div>
+                  </div>
     </Modal>
-  );
+          );
 };
 

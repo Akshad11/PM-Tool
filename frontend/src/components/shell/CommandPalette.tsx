@@ -60,150 +60,150 @@ export const CommandPalette: React.FC = () => {
     icon: React.ReactNode;
     run: () => void;
   }[] = [
-    {
-      id: 'cmd-create-issue',
-      category: 'Actions',
-      title: 'Create new issue',
-      subtitle: 'Shortcut: C',
-      icon: <Plus className="w-3.5 h-3.5 text-zinc-600" />,
-      run: () => {
-        setIsCommandPaletteOpen(false);
-        setIsQuickCreateOpen(true);
+      {
+        id: 'cmd-create-issue',
+        category: 'Actions',
+        title: 'Create new issue',
+        subtitle: 'Shortcut: C',
+        icon: <Plus className="w-3.5 h-3.5 text-zinc-600" />,
+        run: () => {
+          setIsCommandPaletteOpen(false);
+          setIsQuickCreateOpen(true);
+        },
       },
-    },
-    {
-      id: 'cmd-create-sprint',
-      category: 'Actions',
-      title: 'Create new sprint',
-      subtitle: 'Plan upcoming cycle',
-      icon: <Plus className="w-3.5 h-3.5 text-zinc-600" />,
-      run: () => {
-        setIsCommandPaletteOpen(false);
-        setIsCreateSprintOpen(true);
+      {
+        id: 'cmd-create-sprint',
+        category: 'Actions',
+        title: 'Create new sprint',
+        subtitle: 'Plan upcoming cycle',
+        icon: <Plus className="w-3.5 h-3.5 text-zinc-600" />,
+        run: () => {
+          setIsCommandPaletteOpen(false);
+          setIsCreateSprintOpen(true);
+        },
       },
-    },
-    {
-      id: 'cmd-create-project',
-      category: 'Actions',
-      title: 'Create new project',
-      subtitle: 'Add workspace repository',
-      icon: <Plus className="w-3.5 h-3.5 text-zinc-600" />,
-      run: () => {
-        setIsCommandPaletteOpen(false);
-        setIsCreateProjectOpen(true);
+      {
+        id: 'cmd-create-project',
+        category: 'Actions',
+        title: 'Create new project',
+        subtitle: 'Add workspace repository',
+        icon: <Plus className="w-3.5 h-3.5 text-zinc-600" />,
+        run: () => {
+          setIsCommandPaletteOpen(false);
+          setIsCreateProjectOpen(true);
+        },
       },
-    },
-    {
-      id: 'cmd-invite-user',
-      category: 'Actions',
-      title: 'Invite team member',
-      subtitle: 'Send email invitation',
-      icon: <Users className="w-3.5 h-3.5 text-zinc-600" />,
-      run: () => {
-        setIsCommandPaletteOpen(false);
-        setIsInviteUserOpen(true);
+      {
+        id: 'cmd-invite-user',
+        category: 'Actions',
+        title: 'Invite team member',
+        subtitle: 'Send email invitation',
+        icon: <Users className="w-3.5 h-3.5 text-zinc-600" />,
+        run: () => {
+          setIsCommandPaletteOpen(false);
+          setIsInviteUserOpen(true);
+        },
       },
-    },
-    {
-      id: 'nav-dashboard',
-      category: 'Navigation',
-      title: 'Go to Dashboard',
-      subtitle: 'Overview & my assignments',
-      icon: <LayoutDashboard className="w-3.5 h-3.5 text-zinc-600" />,
-      run: () => {
-        setIsCommandPaletteOpen(false);
-        navigateTo('dashboard');
+      {
+        id: 'nav-dashboard',
+        category: 'Navigation',
+        title: 'Go to Dashboard',
+        subtitle: 'Overview & my assignments',
+        icon: <LayoutDashboard className="w-3.5 h-3.5 text-zinc-600" />,
+        run: () => {
+          setIsCommandPaletteOpen(false);
+          navigateTo('dashboard');
+        },
       },
-    },
-    {
-      id: 'nav-my-work',
-      category: 'Navigation',
-      title: 'Go to My Work',
-      subtitle: 'Today, upcoming & overdue',
-      icon: <CheckCircle2 className="w-3.5 h-3.5 text-zinc-600" />,
-      run: () => {
-        setIsCommandPaletteOpen(false);
-        navigateTo('my-work');
+      {
+        id: 'nav-my-work',
+        category: 'Navigation',
+        title: 'Go to My Work',
+        subtitle: 'Today, upcoming & overdue',
+        icon: <CheckCircle2 className="w-3.5 h-3.5 text-zinc-600" />,
+        run: () => {
+          setIsCommandPaletteOpen(false);
+          navigateTo('my-work');
+        },
       },
-    },
-    {
-      id: 'nav-backlog',
-      category: 'Navigation',
-      title: 'Go to Project Backlog',
-      subtitle: 'Sprint backlog & epics',
-      icon: <ListTodo className="w-3.5 h-3.5 text-zinc-600" />,
-      run: () => {
-        setIsCommandPaletteOpen(false);
-        navigateTo('backlog');
+      {
+        id: 'nav-backlog',
+        category: 'Navigation',
+        title: 'Go to Project Backlog',
+        subtitle: 'Sprint backlog & epics',
+        icon: <ListTodo className="w-3.5 h-3.5 text-zinc-600" />,
+        run: () => {
+          setIsCommandPaletteOpen(false);
+          navigateTo('backlog');
+        },
       },
-    },
-    {
-      id: 'nav-board',
-      category: 'Navigation',
-      title: 'Go to Scrum Board',
-      subtitle: 'Kanban columns & active WIP',
-      icon: <KanbanSquare className="w-3.5 h-3.5 text-zinc-600" />,
-      run: () => {
-        setIsCommandPaletteOpen(false);
-        navigateTo('board');
+      {
+        id: 'nav-board',
+        category: 'Navigation',
+        title: 'Go to Scrum Board',
+        subtitle: 'Kanban columns & active WIP',
+        icon: <KanbanSquare className="w-3.5 h-3.5 text-zinc-600" />,
+        run: () => {
+          setIsCommandPaletteOpen(false);
+          navigateTo('board');
+        },
       },
-    },
-    {
-      id: 'nav-sprints',
-      category: 'Navigation',
-      title: 'Go to Sprints & Velocity',
-      subtitle: 'Active cycles & burndown',
-      icon: <TrendingUp className="w-3.5 h-3.5 text-zinc-600" />,
-      run: () => {
-        setIsCommandPaletteOpen(false);
-        navigateTo('sprints');
+      {
+        id: 'nav-sprints',
+        category: 'Navigation',
+        title: 'Go to Sprints & Velocity',
+        subtitle: 'Active cycles & burndown',
+        icon: <TrendingUp className="w-3.5 h-3.5 text-zinc-600" />,
+        run: () => {
+          setIsCommandPaletteOpen(false);
+          navigateTo('sprints');
+        },
       },
-    },
-    {
-      id: 'nav-reports',
-      category: 'Navigation',
-      title: 'Go to Reports & Analytics',
-      subtitle: 'Throughput & team velocity',
-      icon: <TrendingUp className="w-3.5 h-3.5 text-zinc-600" />,
-      run: () => {
-        setIsCommandPaletteOpen(false);
-        navigateTo('reports');
+      {
+        id: 'nav-reports',
+        category: 'Navigation',
+        title: 'Go to Reports & Analytics',
+        subtitle: 'Throughput & team velocity',
+        icon: <TrendingUp className="w-3.5 h-3.5 text-zinc-600" />,
+        run: () => {
+          setIsCommandPaletteOpen(false);
+          navigateTo('reports');
+        },
       },
-    },
-    {
-      id: 'nav-roles',
-      category: 'Navigation',
-      title: 'Go to Roles & Permissions',
-      subtitle: 'Permission matrix & access control',
-      icon: <Shield className="w-3.5 h-3.5 text-zinc-600" />,
-      run: () => {
-        setIsCommandPaletteOpen(false);
-        navigateTo('roles');
+      {
+        id: 'nav-roles',
+        category: 'Navigation',
+        title: 'Go to Roles & Permissions',
+        subtitle: 'Permission matrix & access control',
+        icon: <Shield className="w-3.5 h-3.5 text-zinc-600" />,
+        run: () => {
+          setIsCommandPaletteOpen(false);
+          navigateTo('roles');
+        },
       },
-    },
-    {
-      id: 'nav-settings',
-      category: 'Navigation',
-      title: 'Go to Workspace Settings',
-      subtitle: 'Profile & preferences',
-      icon: <Settings className="w-3.5 h-3.5 text-zinc-600" />,
-      run: () => {
-        setIsCommandPaletteOpen(false);
-        navigateTo('settings');
+      {
+        id: 'nav-settings',
+        category: 'Navigation',
+        title: 'Go to Workspace Settings',
+        subtitle: 'Profile & preferences',
+        icon: <Settings className="w-3.5 h-3.5 text-zinc-600" />,
+        run: () => {
+          setIsCommandPaletteOpen(false);
+          navigateTo('settings');
+        },
       },
-    },
-    {
-      id: 'nav-super-admin',
-      category: 'Navigation',
-      title: 'Go to Platform Administration',
-      subtitle: 'Multi-tenant control plane',
-      icon: <Server className="w-3.5 h-3.5 text-zinc-600" />,
-      run: () => {
-        setIsCommandPaletteOpen(false);
-        navigateTo('super-admin');
+      {
+        id: 'nav-super-admin',
+        category: 'Navigation',
+        title: 'Go to Platform Administration',
+        subtitle: 'Multi-tenant control plane',
+        icon: <Server className="w-3.5 h-3.5 text-zinc-600" />,
+        run: () => {
+          setIsCommandPaletteOpen(false);
+          navigateTo('super-admin');
+        },
       },
-    },
-  ];
+    ];
 
   // Dynamic search across issues, projects, users
   const matchingIssues = issues
@@ -266,9 +266,9 @@ export const CommandPalette: React.FC = () => {
 
   const filteredCommands = query
     ? standardCommands.filter((c) =>
-        c.title.toLowerCase().includes(query.toLowerCase()) ||
-        c.subtitle?.toLowerCase().includes(query.toLowerCase())
-      )
+      c.title.toLowerCase().includes(query.toLowerCase()) ||
+      c.subtitle?.toLowerCase().includes(query.toLowerCase())
+    )
     : standardCommands;
 
   const allResults = [
@@ -342,9 +342,8 @@ export const CommandPalette: React.FC = () => {
                   type="button"
                   onClick={item.run}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`w-full text-left px-3 py-2 rounded-[5px] flex items-center justify-between gap-3 transition-colors ${
-                    isSelected ? 'bg-zinc-100 text-zinc-900' : 'text-zinc-700 hover:bg-zinc-50'
-                  }`}
+                  className={`w-full text-left px-3 py-2 rounded-[5px] flex items-center justify-between gap-3 transition-colors ${isSelected ? 'bg-zinc-100 text-zinc-900' : 'text-zinc-700 hover:bg-zinc-50'
+                    }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <span className="shrink-0 flex items-center justify-center w-5 h-5 text-zinc-500">
@@ -358,10 +357,10 @@ export const CommandPalette: React.FC = () => {
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="text-[10px] font-mono text-zinc-400 px-1.5 py-0.2 rounded bg-zinc-50 border border-zinc-200">
-                      {item.category}
-                    </span>
-                    {isSelected && <ArrowRight className="w-3 h-3 text-zinc-600" />}
+                      <span className="text-[10px] font-mono text-zinc-400 px-1.5 py-0.5 rounded bg-zinc-50 border border-zinc-200">
+                        {item.category}
+                      </span>
+                      {isSelected && <ArrowRight className="w-3 h-3 text-zinc-600" />}
                   </div>
                 </button>
               );

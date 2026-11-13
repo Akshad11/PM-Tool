@@ -106,81 +106,80 @@ export const TenantsPage: React.FC = () => {
                 key={status}
                 type="button"
                 onClick={() => setStatusFilter(status)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                  statusFilter === status
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${statusFilter === status
                     ? 'bg-blue-600 text-white font-semibold shadow-xs'
-                    : 'bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-slate-200 hover:bg-zinc-200/60 dark:hover:bg-slate-750'
+                    : 'bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-slate-200 hover:bg-zinc-200/60 dark:hover:bg-slate-700'
                 }`}
               >
-                {status === 'ALL' ? 'All Statuses' : status}
-              </button>
+            {status === 'ALL' ? 'All Statuses' : status}
+          </button>
             ))}
 
-            {/* Plan Tier Dropdown */}
-            <select
-              value={planFilter}
-              onChange={(e) => setPlanFilter(e.target.value)}
-              className="px-3 py-1.5 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-xs text-zinc-800 dark:text-slate-300 font-medium focus:outline-none focus:border-blue-500"
-            >
-              <option value="ALL">All Plans</option>
-              <option value="Enterprise">Enterprise</option>
-              <option value="Professional">Professional</option>
-              <option value="Growth">Growth</option>
-              <option value="Starter">Starter</option>
-            </select>
-          </div>
+          {/* Plan Tier Dropdown */}
+          <select
+            value={planFilter}
+            onChange={(e) => setPlanFilter(e.target.value)}
+            className="px-3 py-1.5 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-xs text-zinc-800 dark:text-slate-300 font-medium focus:outline-none focus:border-blue-500"
+          >
+            <option value="ALL">All Plans</option>
+            <option value="Enterprise">Enterprise</option>
+            <option value="Professional">Professional</option>
+            <option value="Growth">Growth</option>
+            <option value="Starter">Starter</option>
+          </select>
         </div>
+      </div>
 
-        {/* Tenant Cards Grid */}
-        {filteredTenants.length === 0 ? (
-          <div className="bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-xl p-12 text-center space-y-3 shadow-xs">
-            <Building2 className="w-10 h-10 text-zinc-400 dark:text-slate-600 mx-auto" />
-            <h4 className="text-sm font-semibold text-zinc-900 dark:text-slate-200">No organizations match your filters</h4>
-            <p className="text-xs text-zinc-500 dark:text-slate-400 max-w-sm mx-auto">
-              Try adjusting your search criteria or create a new tenant workspace using the button above.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredTenants.map((t) => {
-              const userLimit = t.maxUsers || 100;
-              const currentUsers = t.userCount || 0;
-              const userPercentage = Math.min(100, Math.round((currentUsers / userLimit) * 100));
-              const isLoggingIn = loggingInTenantId === t.id;
+      {/* Tenant Cards Grid */}
+      {filteredTenants.length === 0 ? (
+        <div className="bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-xl p-12 text-center space-y-3 shadow-xs">
+          <Building2 className="w-10 h-10 text-zinc-400 dark:text-slate-600 mx-auto" />
+          <h4 className="text-sm font-semibold text-zinc-900 dark:text-slate-200">No organizations match your filters</h4>
+          <p className="text-xs text-zinc-500 dark:text-slate-400 max-w-sm mx-auto">
+            Try adjusting your search criteria or create a new tenant workspace using the button above.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filteredTenants.map((t) => {
+            const userLimit = t.maxUsers || 100;
+            const currentUsers = t.userCount || 0;
+            const userPercentage = Math.min(100, Math.round((currentUsers / userLimit) * 100));
+            const isLoggingIn = loggingInTenantId === t.id;
 
-              return (
-                <div
-                  key={t.id}
-                  className="bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500/50 rounded-xl p-5 space-y-4 transition-all shadow-xs flex flex-col justify-between group"
-                >
-                  <div>
-                    {/* Card Header */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-purple-50 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 font-bold rounded-xl flex items-center justify-center text-sm shrink-0">
-                          {t.name.substring(0, 2).toUpperCase()}
-                        </div>
-                        <div>
-                          <h3
-                            onClick={() => {
-                              setSelectedTenantForDetail(t);
-                              navigateTo('super-admin-tenant-detail');
-                            }}
-                            className="text-base font-semibold text-zinc-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 cursor-pointer transition-colors"
-                          >
-                            {t.name}
-                          </h3>
-                          <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-slate-400 mt-0.5">
-                            <Globe className="w-3 h-3 text-zinc-400 dark:text-slate-500" />
-                            <span className="font-mono text-[11px]">{t.domain || `${t.slug}.internal`}</span>
-                          </div>
+            return (
+              <div
+                key={t.id}
+                className="bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500/50 rounded-xl p-5 space-y-4 transition-all shadow-xs flex flex-col justify-between group"
+              >
+                <div>
+                  {/* Card Header */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-purple-50 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 font-bold rounded-xl flex items-center justify-center text-sm shrink-0">
+                        {t.name.substring(0, 2).toUpperCase()}
+                      </div>
+                      <div>
+                        <h3
+                          onClick={() => {
+                            setSelectedTenantForDetail(t);
+                            navigateTo('super-admin-tenant-detail');
+                          }}
+                          className="text-base font-semibold text-zinc-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 cursor-pointer transition-colors"
+                        >
+                          {t.name}
+                        </h3>
+                        <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-slate-400 mt-0.5">
+                          <Globe className="w-3 h-3 text-zinc-400 dark:text-slate-500" />
+                          <span className="font-mono text-[11px]">{t.domain || `${t.slug}.internal`}</span>
                         </div>
                       </div>
-                      <TenantStatusBadge status={t.status} />
                     </div>
+                    <TenantStatusBadge status={t.status} />
+                  </div>
 
-                    {/* Tenant Admin Metadata Badge */}
-                    <div className="mt-3 px-2.5 py-1.5 bg-zinc-50 dark:bg-slate-850/80 border border-zinc-200 dark:border-slate-800 rounded-lg flex items-center justify-between text-xs">
+                  {/* Tenant Admin Metadata Badge */}
+                    <div className="mt-3 px-2.5 py-1.5 bg-zinc-50 dark:bg-slate-800/80 border border-zinc-200 dark:border-slate-800 rounded-lg flex items-center justify-between text-xs">
                       <div className="flex items-center gap-1.5 text-zinc-700 dark:text-slate-300 truncate">
                         <Shield className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                         <span className="truncate font-medium">
@@ -280,10 +279,11 @@ export const TenantsPage: React.FC = () => {
                     </Button>
                   </div>
                 </div>
-              );
+                );
             })}
-          </div>
-        )}
+              </div>
+            )
+          }
       </div>
     </div>
   );

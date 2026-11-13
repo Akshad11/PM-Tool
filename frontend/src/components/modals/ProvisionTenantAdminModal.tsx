@@ -205,171 +205,169 @@ Portal Login: /admin/login`;
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-            <div className="p-3 bg-zinc-50 dark:bg-slate-850/80 border border-zinc-200 dark:border-slate-800 rounded-xl space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <label className="font-semibold text-zinc-800 dark:text-slate-200">
-                  Target Organization Workspace
-                </label>
-                <span className="font-mono text-zinc-500 dark:text-slate-400 text-[11px]">
-                  {tenant.domain || `${tenant.slug}.internal`}
-                </span>
-              </div>
+              <div className="p-3 bg-zinc-50 dark:bg-slate-800/80 border border-zinc-200 dark:border-slate-800 rounded-xl space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <label className="font-semibold text-zinc-800 dark:text-slate-200">
+                    Target Organization Workspace
+                  </label>
+                  <span className="font-mono text-zinc-500 dark:text-slate-400 text-[11px]">
+                    {tenant.domain || `${tenant.slug}.internal`}
+                  </span>
+                </div>
 
-              {/* Organization Switcher Dropdown */}
-              <select
-                value={tenant.id}
-                onChange={(e) => {
-                  const matched = tenants.find((t) => t.id === e.target.value);
-                  if (matched) {
-                    setTargetTenantForAdminProvision(matched);
-                  }
-                }}
-                className="w-full p-2 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 text-xs focus:outline-hidden focus:ring-1 focus:ring-purple-600 font-medium cursor-pointer"
-              >
-                {tenants.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name} ({t.slug})
-                  </option>
-                ))}
-              </select>
-
-              <div className="text-zinc-600 dark:text-slate-400 flex items-center justify-between text-[11px] font-mono bg-white dark:bg-slate-900 p-1.5 px-2 rounded border border-zinc-200 dark:border-slate-800">
-                <span>Tenant ID: <strong className="text-purple-600 dark:text-purple-400">{tenant.id}</strong></span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard.writeText(tenant.id);
-                    setCopiedTenantId(true);
-                    setTimeout(() => setCopiedTenantId(false), 2000);
+                {/* Organization Switcher Dropdown */}
+                <select
+                  value={tenant.id}
+                  onChange={(e) => {
+                    const matched = tenants.find((t) => t.id === e.target.value);
+                    if (matched) {
+                      setTargetTenantForAdminProvision(matched);
+                    }
                   }}
-                  className="text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1"
+                  className="w-full p-2 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 text-xs focus:outline-hidden focus:ring-1 focus:ring-purple-600 font-medium cursor-pointer"
                 >
-                  {copiedTenantId ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-                  {copiedTenantId ? 'Copied' : 'Copy ID'}
-                </button>
-              </div>
-              
-              <div className="flex items-center gap-2 pt-1 border-t border-zinc-200 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('create');
-                    setName('');
-                    setEmail('');
-                  }}
-                  className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
-                    mode === 'create'
-                      ? 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
-                      : 'text-zinc-500 hover:text-zinc-800 dark:text-slate-400'
-                  }`}
-                >
-                  + Add New Admin
-                </button>
-                <button
-                  type="button"
-                  onClick={handleFillOwnerCredentials}
-                  className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
-                    mode === 'reset'
-                      ? 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
-                      : 'text-zinc-500 hover:text-zinc-800 dark:text-slate-400'
-                  }`}
-                >
-                  Reset Primary Owner Admin
-                </button>
-              </div>
-            </div>
-            <p className="text-[11px] text-zinc-500 dark:text-slate-500">
-                This administrator will have full management rights over users, roles, projects, and settings within this tenant.
-            </p>
+                  {tenants.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name} ({t.slug})
+                    </option>
+                  ))}
+                </select>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-zinc-700 dark:text-slate-300 font-medium mb-1">Admin Full Name</label>
-                <div className="relative">
-                  <User className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-slate-500" />
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                    placeholder="e.g. Sarah Connor"
-                    className="w-full pl-9 pr-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-zinc-700 dark:text-slate-300 font-medium mb-1">Admin Email Address</label>
-                <div className="relative">
-                  <Mail className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-slate-500" />
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    placeholder="admin@company.com"
-                    className="w-full pl-9 pr-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-zinc-700 dark:text-slate-300 font-medium mb-1">Job Title</label>
-                <div className="relative">
-                  <Briefcase className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-slate-500" />
-                  <input
-                    type="text"
-                    value={jobTitle}
-                    onChange={(e) => setJobTitle(e.target.value)}
-                    placeholder="e.g. Head of Engineering"
-                    className="w-full pl-9 pr-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-zinc-700 dark:text-slate-300 font-medium">Initial Password</label>
+                <div className="text-zinc-600 dark:text-slate-400 flex items-center justify-between text-[11px] font-mono bg-white dark:bg-slate-900 p-1.5 px-2 rounded border border-zinc-200 dark:border-slate-800">
+                  <span>Tenant ID: <strong className="text-purple-600 dark:text-purple-400">{tenant.id}</strong></span>
                   <button
                     type="button"
-                    onClick={handleGeneratePassword}
-                    className="text-[10px] text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 flex items-center gap-1 cursor-pointer"
+                    onClick={() => {
+                      navigator.clipboard.writeText(tenant.id);
+                      setCopiedTenantId(true);
+                      setTimeout(() => setCopiedTenantId(false), 2000);
+                    }}
+                    className="text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1"
                   >
-                    <RefreshCw className="w-2.5 h-2.5" />
-                    Generate
+                    {copiedTenantId ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                    {copiedTenantId ? 'Copied' : 'Copy ID'}
                   </button>
                 </div>
-                <div className="relative">
-                  <KeyRound className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-slate-500" />
-                  <input
-                    type="text"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    placeholder="Password"
-                    className="w-full pl-9 pr-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 font-mono text-xs placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
-                  />
+
+                <div className="flex items-center gap-2 pt-1 border-t border-zinc-200 dark:border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('create');
+                      setName('');
+                      setEmail('');
+                    }}
+                    className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${mode === 'create'
+                        ? 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
+                        : 'text-zinc-500 hover:text-zinc-800 dark:text-slate-400'
+                      }`}
+                  >
+                    + Add New Admin
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleFillOwnerCredentials}
+                    className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${mode === 'reset'
+                        ? 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
+                        : 'text-zinc-500 hover:text-zinc-800 dark:text-slate-400'
+                      }`}
+                  >
+                    Reset Primary Owner Admin
+                  </button>
                 </div>
               </div>
-            </div>
+              <p className="text-[11px] text-zinc-500 dark:text-slate-500">
+                This administrator will have full management rights over users, roles, projects, and settings within this tenant.
+              </p>
 
-            {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-200 dark:border-slate-800">
-              <Button type="button" variant="ghost" size="sm" onClick={handleClose}>
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                variant="primary"
-                size="sm"
-                disabled={isSubmitting}
-                leftIcon={<UserCheck className="w-3.5 h-3.5" />}
-              >
-                {isSubmitting ? 'Provisioning...' : 'Provision Admin'}
-              </Button>
-            </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-zinc-700 dark:text-slate-300 font-medium mb-1">Admin Full Name</label>
+                  <div className="relative">
+                    <User className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-slate-500" />
+                    <input
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required
+                      placeholder="e.g. Sarah Connor"
+                      className="w-full pl-9 pr-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-zinc-700 dark:text-slate-300 font-medium mb-1">Admin Email Address</label>
+                  <div className="relative">
+                    <Mail className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-slate-500" />
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                      placeholder="admin@company.com"
+                      className="w-full pl-9 pr-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-zinc-700 dark:text-slate-300 font-medium mb-1">Job Title</label>
+                  <div className="relative">
+                    <Briefcase className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-slate-500" />
+                    <input
+                      type="text"
+                      value={jobTitle}
+                      onChange={(e) => setJobTitle(e.target.value)}
+                      placeholder="e.g. Head of Engineering"
+                      className="w-full pl-9 pr-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-zinc-700 dark:text-slate-300 font-medium">Initial Password</label>
+                    <button
+                      type="button"
+                      onClick={handleGeneratePassword}
+                      className="text-[10px] text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 flex items-center gap-1 cursor-pointer"
+                    >
+                      <RefreshCw className="w-2.5 h-2.5" />
+                      Generate
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <KeyRound className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-slate-500" />
+                    <input
+                      type="text"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      placeholder="Password"
+                      className="w-full pl-9 pr-3 py-2 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 font-mono text-xs placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Modal Actions */}
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-200 dark:border-slate-800">
+                <Button type="button" variant="ghost" size="sm" onClick={handleClose}>
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  disabled={isSubmitting}
+                  leftIcon={<UserCheck className="w-3.5 h-3.5" />}
+                >
+                  {isSubmitting ? 'Provisioning...' : 'Provision Admin'}
+                </Button>
+              </div>
           </form>
         )}
       </div>

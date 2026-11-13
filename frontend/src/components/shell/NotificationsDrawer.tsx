@@ -94,8 +94,8 @@ export const NotificationsDrawer: React.FC = () => {
               key={tab}
               onClick={() => setFilter(tab)}
               className={`flex-1 py-1 text-center font-medium rounded transition-colors text-[11px] ${filter === tab
-                  ? 'bg-white dark:bg-slate-700 text-zinc-900 dark:text-white shadow-2xs'
-                  : 'text-zinc-500 dark:text-slate-400 hover:text-zinc-800 dark:hover:text-slate-200'
+                ? 'bg-white dark:bg-slate-700 text-zinc-900 dark:text-white shadow-2xs'
+                : 'text-zinc-500 dark:text-slate-400 hover:text-zinc-800 dark:hover:text-slate-200'
                 }`}
             >
               {tab === 'ALL'
@@ -121,7 +121,7 @@ export const NotificationsDrawer: React.FC = () => {
                 key={notif.id}
                 onClick={() => handleNotificationClick(notif.id, notif.issueKey)}
                 className={`p-3 rounded-[6px] border transition-all cursor-pointer ${notif.read
-                    ? 'bg-white dark:bg-slate-850 border-zinc-100 dark:border-slate-800 hover:border-zinc-200 dark:hover:border-slate-700'
+                    ? 'bg-white dark:bg-slate-900 border-zinc-100 dark:border-slate-800 hover:border-zinc-200 dark:hover:border-slate-700'
                     : 'bg-blue-50/40 dark:bg-blue-950/30 border-blue-100 dark:border-blue-900/40 hover:border-blue-200 dark:hover:border-blue-800/60'
                   }`}
               >
@@ -145,19 +145,19 @@ export const NotificationsDrawer: React.FC = () => {
                       {notif.description}
                     </p>
                     {notif.issueKey && (
-                      <span className="inline-block mt-1.5 font-mono text-[10px] text-zinc-600 dark:text-slate-300 bg-white dark:bg-slate-800 px-1.5 py-0.2 rounded border border-zinc-200 dark:border-slate-700">
-                        {notif.issueKey}
-                      </span>
+                        <span className="inline-block mt-1.5 font-mono text-[10px] text-zinc-600 dark:text-slate-300 bg-white dark:bg-slate-800 px-1.5 py-0.5 rounded border border-zinc-200 dark:border-slate-700">
+                          {notif.issueKey}
+                        </span>
+                    )}
+                      </div>
+                  {!notif.read && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0 mt-1.5" />
                     )}
                   </div>
-                  {!notif.read && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0 mt-1.5" />
-                  )}
                 </div>
-              </div>
-            ))
+                ))
           )}
-        </div>
+              </div>
       </div>
     </Drawer>
   );

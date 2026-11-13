@@ -204,9 +204,9 @@ export const SuperAdminDashboard: React.FC = () => {
                       <span className="text-sm font-semibold text-zinc-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate">
                         {tenant.name}
                       </span>
-                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400 border border-zinc-200 dark:border-slate-700">
-                        {tenant.slug}
-                      </span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400 border border-zinc-200 dark:border-slate-700">
+                          {tenant.slug}
+                        </span>
                     </div>
                     <div className="text-xs text-zinc-500 dark:text-slate-400 truncate mt-0.5">
                       {tenant.ownerEmail || `${tenant.slug}@workspace.internal`} · {tenant.timezone || 'UTC'}

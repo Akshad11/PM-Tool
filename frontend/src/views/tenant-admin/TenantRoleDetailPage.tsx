@@ -218,33 +218,33 @@ export const TenantRoleDetailPage: React.FC = () => {
             </div>
 
             {assignedUsers.length === 0 ? (
-              <div className="p-4 text-center text-xs text-zinc-500 dark:text-slate-400 bg-zinc-50 dark:bg-slate-850/60 border border-zinc-200/60 dark:border-slate-800 rounded">
-                No active members assigned to this role.
-              </div>
-            ) : (
-              <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
-                {assignedUsers.map((u) => (
-                  <div
-                    key={u.id}
-                    className="flex items-center justify-between p-2.5 bg-zinc-50 dark:bg-slate-850/60 border border-zinc-200/80 dark:border-slate-700/80 rounded-[5px] text-xs hover:border-zinc-300 dark:hover:border-slate-600 transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-7 h-7 rounded-full bg-zinc-900 dark:bg-purple-600 text-white font-semibold text-[10px] flex items-center justify-center shrink-0">
-                        {u.initials}
+                <div className="p-4 text-center text-xs text-zinc-500 dark:text-slate-400 bg-zinc-50 dark:bg-slate-800/60 border border-zinc-200/60 dark:border-slate-800 rounded">
+                  No active members assigned to this role.
+                </div>
+                ) : (
+                <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
+                  {assignedUsers.map((u) => (
+                    <div
+                      key={u.id}
+                      className="flex items-center justify-between p-2.5 bg-zinc-50 dark:bg-slate-800/60 border border-zinc-200/80 dark:border-slate-700/80 rounded-[5px] text-xs hover:border-zinc-300 dark:hover:border-slate-600 transition-colors"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-7 h-7 rounded-full bg-zinc-900 dark:bg-purple-600 text-white font-semibold text-[10px] flex items-center justify-center shrink-0">
+                          {u.initials}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-zinc-900 dark:text-white truncate">{u.name}</p>
+                          <p className="text-[11px] text-zinc-500 dark:text-slate-400 truncate">{u.email}</p>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className="font-semibold text-zinc-900 dark:text-white truncate">{u.name}</p>
-                        <p className="text-[11px] text-zinc-500 dark:text-slate-400 truncate">{u.email}</p>
-                      </div>
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     </div>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
             )}
-          </div>
+              </div>
+        </div>
         </div>
       </div>
-    </div>
-  );
+      );
 };

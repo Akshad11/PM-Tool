@@ -153,7 +153,7 @@ export const BoardPage: React.FC = () => {
                 onDragLeave={(e) => handleColumnDragLeave(e, col.status)}
                 onDrop={(e) => handleColumnDrop(e, col.status)}
                 className={`bg-zinc-100/70 dark:bg-slate-900/80 border-t-2 ${col.color} border-x border-b border-zinc-200 dark:border-slate-800 rounded-xl p-3 flex flex-col min-h-[550px] w-[280px] shrink-0 md:w-auto md:shrink transition-all duration-150 ${isColumnTargeted
-                    ? `ring-2 ${col.activeGlow} bg-zinc-200/80 dark:bg-slate-850 border-zinc-300 dark:border-slate-700`
+                    ? `ring-2 ${col.activeGlow} bg-zinc-200/80 dark:bg-slate-800 border-zinc-300 dark:border-slate-700`
                     : ''
                   }`}
               >

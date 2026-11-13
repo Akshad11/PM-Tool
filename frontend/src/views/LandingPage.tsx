@@ -211,7 +211,7 @@ export const LandingPage: React.FC = () => {
             </Link>
             <a
               href="#product-preview"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-850 hover:border-slate-600 text-slate-200 text-sm font-medium transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 hover:border-slate-600 text-slate-200 text-sm font-medium transition-colors"
             >
               Explore Interactive Tour
             </a>
@@ -236,7 +236,7 @@ export const LandingPage: React.FC = () => {
                   type="button"
                   disabled={Boolean(isDemoLoading)}
                   onClick={() => handleQuickDemo('USER')}
-                  className="flex items-center justify-between p-2.5 rounded-lg bg-slate-800/80 hover:bg-slate-750 border border-slate-700 text-left transition-colors text-xs group disabled:opacity-60"
+                  className="flex items-center justify-between p-2.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-left transition-colors text-xs group disabled:opacity-60"
                 >
                   <div>
                     <div className="font-semibold text-slate-200 group-hover:text-white">Alex Rivera</div>
@@ -249,7 +249,7 @@ export const LandingPage: React.FC = () => {
                   type="button"
                   disabled={Boolean(isDemoLoading)}
                   onClick={() => handleQuickDemo('TENANT_ADMIN')}
-                  className="flex items-center justify-between p-2.5 rounded-lg bg-slate-800/80 hover:bg-slate-750 border border-slate-700 text-left transition-colors text-xs group disabled:opacity-60"
+                  className="flex items-center justify-between p-2.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-left transition-colors text-xs group disabled:opacity-60"
                 >
                   <div>
                     <div className="font-semibold text-emerald-300 group-hover:text-emerald-200">Sarah Chen</div>
@@ -262,7 +262,7 @@ export const LandingPage: React.FC = () => {
                   type="button"
                   disabled={Boolean(isDemoLoading)}
                   onClick={() => handleQuickDemo('SUPER_ADMIN')}
-                  className="flex items-center justify-between p-2.5 rounded-lg bg-slate-800/80 hover:bg-slate-750 border border-slate-700 text-left transition-colors text-xs group disabled:opacity-60"
+                  className="flex items-center justify-between p-2.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-left transition-colors text-xs group disabled:opacity-60"
                 >
                   <div>
                     <div className="font-semibold text-amber-300 group-hover:text-amber-200">Root Operator</div>
@@ -315,11 +315,10 @@ export const LandingPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('sprint')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border transition-colors ${
-              activeTab === 'sprint'
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border transition-colors ${activeTab === 'sprint'
                 ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm'
                 : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white'
-            }`}
+              }`}
           >
             <Kanban className="w-3.5 h-3.5" />
             <span>Active Sprint Board</span>
@@ -328,11 +327,10 @@ export const LandingPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('backlog')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border transition-colors ${
-              activeTab === 'backlog'
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border transition-colors ${activeTab === 'backlog'
                 ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm'
                 : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white'
-            }`}
+              }`}
           >
             <Layers className="w-3.5 h-3.5" />
             <span>Backlog & Planning</span>
@@ -341,11 +339,10 @@ export const LandingPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('tenant')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border transition-colors ${
-              activeTab === 'tenant'
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border transition-colors ${activeTab === 'tenant'
                 ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm'
                 : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white'
-            }`}
+              }`}
           >
             <Building2 className="w-3.5 h-3.5" />
             <span>Multi-Tenant Governance</span>
@@ -354,11 +351,10 @@ export const LandingPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('rbac')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border transition-colors ${
-              activeTab === 'rbac'
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border transition-colors ${activeTab === 'rbac'
                 ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm'
                 : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white'
-            }`}
+              }`}
           >
             <Shield className="w-3.5 h-3.5" />
             <span>RBAC Permission Matrix</span>
@@ -732,23 +728,23 @@ export const LandingPage: React.FC = () => {
                         { perm: 'platform.tenants_provision', sa: true, wa: false, tl: false, mem: false },
                         { perm: 'audit_logs.view_and_export', sa: true, wa: true, tl: false, mem: false },
                       ].map((row) => (
-                        <tr key={row.perm} className="hover:bg-slate-850/50 transition-colors">
-                          <td className="py-2.5 px-3 font-medium text-slate-300 font-sans">{row.perm}</td>
-                          <td className="py-2.5 px-3 text-center">
-                            {row.sa ? <Check className="w-3.5 h-3.5 text-emerald-400 mx-auto" /> : '—'}
-                          </td>
-                          <td className="py-2.5 px-3 text-center">
-                            {row.wa ? <Check className="w-3.5 h-3.5 text-emerald-400 mx-auto" /> : '—'}
-                          </td>
-                          <td className="py-2.5 px-3 text-center">
-                            {row.tl ? <Check className="w-3.5 h-3.5 text-emerald-400 mx-auto" /> : '—'}
-                          </td>
-                          <td className="py-2.5 px-3 text-center">
-                            {row.mem ? <Check className="w-3.5 h-3.5 text-emerald-400 mx-auto" /> : '—'}
-                          </td>
-                        </tr>
+                          <tr key={row.perm} className="hover:bg-slate-800/50 transition-colors">
+                            <td className="py-2.5 px-3 font-medium text-slate-300 font-sans">{row.perm}</td>
+                            <td className="py-2.5 px-3 text-center">
+                              {row.sa ? <Check className="w-3.5 h-3.5 text-emerald-400 mx-auto" /> : '—'}
+                            </td>
+                            <td className="py-2.5 px-3 text-center">
+                              {row.wa ? <Check className="w-3.5 h-3.5 text-emerald-400 mx-auto" /> : '—'}
+                            </td>
+                            <td className="py-2.5 px-3 text-center">
+                              {row.tl ? <Check className="w-3.5 h-3.5 text-emerald-400 mx-auto" /> : '—'}
+                            </td>
+                            <td className="py-2.5 px-3 text-center">
+                              {row.mem ? <Check className="w-3.5 h-3.5 text-emerald-400 mx-auto" /> : '—'}
+                            </td>
+                          </tr>
                       ))}
-                    </tbody>
+                        </tbody>
                   </table>
                 </div>
               </div>
@@ -1213,14 +1209,14 @@ export const LandingPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto mt-8 pt-8 border-t border-slate-850 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-4">
-          <div>© {new Date().getFullYear()} PulsePM. All rights reserved.</div>
-          <div className="flex items-center gap-4">
-            <a href="#privacy" className="hover:text-slate-300">Privacy Policy</a>
-            <a href="#terms" className="hover:text-slate-300">Terms of Service</a>
-            <a href="#security" className="hover:text-slate-300">Security Whitepaper</a>
+          <div className="max-w-7xl mx-auto mt-8 pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-4">
+            <div>© {new Date().getFullYear()} PulsePM. All rights reserved.</div>
+            <div className="flex items-center gap-4">
+              <a href="#privacy" className="hover:text-slate-300">Privacy Policy</a>
+              <a href="#terms" className="hover:text-slate-300">Terms of Service</a>
+              <a href="#security" className="hover:text-slate-300">Security Whitepaper</a>
+            </div>
           </div>
-        </div>
       </footer>
     </div>
   );

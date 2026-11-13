@@ -124,9 +124,9 @@ export const SuperAdminShell: React.FC<SuperAdminShellProps> = ({ children }) =>
                 <div className="truncate">
                   <div className="text-xs font-bold text-zinc-900 dark:text-white tracking-tight flex items-center gap-1.5">
                     <span>PULSE ADMIN</span>
-                    <span className="text-[9px] font-mono font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-1 py-0.2 rounded border border-purple-200 dark:border-purple-800/80">
-                      PLATFORM
-                    </span>
+                      <span className="text-[9px] font-mono font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-1.5 py-0.5 rounded border border-purple-200 dark:border-purple-800/80">
+                        PLATFORM
+                      </span>
                   </div>
                 </div>
               </div>
@@ -166,11 +166,10 @@ export const SuperAdminShell: React.FC<SuperAdminShellProps> = ({ children }) =>
                       <button
                         key={item.id}
                         onClick={() => navigateTo(item.id)}
-                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[5px] text-xs font-medium transition-colors ${
-                          isActive
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[5px] text-xs font-medium transition-colors ${isActive
                             ? 'bg-purple-100 dark:bg-purple-950/80 text-purple-950 dark:text-purple-200 font-semibold'
                             : 'text-zinc-600 dark:text-slate-400 hover:bg-zinc-100 dark:hover:bg-slate-800/60 hover:text-zinc-900 dark:hover:text-slate-100'
-                        }`}
+                          }`}
                       >
                         <span className="shrink-0">{item.icon}</span>
                         <span className="truncate">{item.label}</span>
@@ -191,11 +190,10 @@ export const SuperAdminShell: React.FC<SuperAdminShellProps> = ({ children }) =>
                       <button
                         key={item.id}
                         onClick={() => navigateTo(item.id)}
-                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[5px] text-xs font-medium transition-colors ${
-                          isActive
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[5px] text-xs font-medium transition-colors ${isActive
                             ? 'bg-purple-100 dark:bg-purple-950/80 text-purple-950 dark:text-purple-200 font-semibold'
                             : 'text-zinc-600 dark:text-slate-400 hover:bg-zinc-100 dark:hover:bg-slate-800/60 hover:text-zinc-900 dark:hover:text-slate-100'
-                        }`}
+                          }`}
                       >
                         <span className="shrink-0">{item.icon}</span>
                         <span className="truncate">{item.label}</span>
@@ -219,9 +217,8 @@ export const SuperAdminShell: React.FC<SuperAdminShellProps> = ({ children }) =>
 
       {/* Super Admin Dedicated Desktop Sidebar */}
       <aside
-        className={`hidden md:flex h-screen sticky top-0 bg-[#fbfbfb] dark:bg-slate-900 border-r border-zinc-200 dark:border-slate-800 flex-col justify-between transition-all duration-200 z-30 shrink-0 select-none ${
-          sidebarCollapsed ? 'w-14' : 'w-56'
-        }`}
+        className={`hidden md:flex h-screen sticky top-0 bg-[#fbfbfb] dark:bg-slate-900 border-r border-zinc-200 dark:border-slate-800 flex-col justify-between transition-all duration-200 z-30 shrink-0 select-none ${sidebarCollapsed ? 'w-14' : 'w-56'
+          }`}
       >
         {/* Brand Header */}
         <div className="h-12 border-b border-zinc-200 dark:border-slate-800 px-3.5 flex items-center justify-between shrink-0 bg-[#fbfbfb] dark:bg-slate-900">
@@ -233,9 +230,9 @@ export const SuperAdminShell: React.FC<SuperAdminShellProps> = ({ children }) =>
               <div className="truncate">
                 <div className="text-xs font-bold text-zinc-900 dark:text-white tracking-tight flex items-center gap-1.5">
                   <span>PULSE ADMIN</span>
-                  <span className="text-[9px] font-mono font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-1 py-0.2 rounded border border-purple-200 dark:border-purple-800/80">
-                    PLATFORM
-                  </span>
+                    <span className="text-[9px] font-mono font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-1.5 py-0.5 rounded border border-purple-200 dark:border-purple-800/80">
+                      PLATFORM
+                    </span>
                 </div>
               </div>
             </div>
@@ -291,11 +288,10 @@ export const SuperAdminShell: React.FC<SuperAdminShellProps> = ({ children }) =>
                     key={item.id}
                     onClick={() => navigateTo(item.id)}
                     title={sidebarCollapsed ? item.label : undefined}
-                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs font-medium transition-colors cursor-pointer ${
-                      isActive
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs font-medium transition-colors cursor-pointer ${isActive
                         ? 'bg-zinc-900 dark:bg-purple-950/80 text-white dark:text-purple-200 font-semibold shadow-xs'
                         : 'text-zinc-600 dark:text-slate-400 hover:bg-zinc-100 dark:hover:bg-slate-800/60 hover:text-zinc-900 dark:hover:text-slate-100'
-                    } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
+                      } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
                   >
                     <span className="shrink-0">{item.icon}</span>
                     {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
@@ -320,11 +316,10 @@ export const SuperAdminShell: React.FC<SuperAdminShellProps> = ({ children }) =>
                     key={item.id}
                     onClick={() => navigateTo(item.id)}
                     title={sidebarCollapsed ? item.label : undefined}
-                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs font-medium transition-colors cursor-pointer ${
-                      isActive
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs font-medium transition-colors cursor-pointer ${isActive
                         ? 'bg-zinc-900 dark:bg-purple-950/80 text-white dark:text-purple-200 font-semibold shadow-xs'
                         : 'text-zinc-600 dark:text-slate-400 hover:bg-zinc-100 dark:hover:bg-slate-800/60 hover:text-zinc-900 dark:hover:text-slate-100'
-                    } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
+                      } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
                   >
                     <span className="shrink-0">{item.icon}</span>
                     {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
@@ -378,106 +373,106 @@ export const SuperAdminShell: React.FC<SuperAdminShellProps> = ({ children }) =>
                 <span className="text-xs font-semibold text-zinc-800 dark:text-slate-200 truncate">
                   {selectedTenantForDetail.name}
                 </span>
-                <span className="text-[10px] font-mono text-zinc-500 dark:text-slate-400 bg-zinc-100 dark:bg-slate-800 px-1.5 py-0.2 rounded border border-zinc-200 dark:border-slate-700">
-                  {selectedTenantForDetail.plan}
-                </span>
-              </>
+                  <span className="text-[10px] font-mono text-zinc-500 dark:text-slate-400 bg-zinc-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-zinc-200 dark:border-slate-700">
+                    {selectedTenantForDetail.plan}
+                  </span>
+                </>
             )}
-          </div>
+              </div>
 
-          {/* Right: Theme Toggle, Search, Quick Tenant Create, Admin Profile & Log out */}
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Theme Toggle Button */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-              className="p-1.5 rounded-[5px] border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-800 hover:bg-zinc-100 dark:hover:bg-slate-700 text-zinc-600 dark:text-slate-300 transition-colors cursor-pointer"
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-3.5 h-3.5 text-amber-400" />
-              ) : (
-                <Moon className="w-3.5 h-3.5 text-zinc-600" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsCommandPaletteOpen(true)}
-              className="flex items-center gap-2 h-7 px-2.5 bg-zinc-50 dark:bg-slate-800 hover:bg-zinc-100 dark:hover:bg-slate-750 border border-zinc-200 dark:border-slate-700 rounded-[5px] text-xs text-zinc-400 dark:text-slate-400 hover:text-zinc-700 dark:hover:text-slate-200 transition-colors shadow-2xs cursor-pointer"
-            >
-              <Search className="w-3.5 h-3.5 text-zinc-400 dark:text-slate-400" />
-              <span className="hidden sm:inline text-xs text-zinc-500 dark:text-slate-400">Search platform...</span>
-              <kbd className="hidden sm:inline-flex items-center text-[10px] font-mono text-zinc-400 dark:text-slate-400 bg-white dark:bg-slate-900 px-1.5 py-0.2 rounded border border-zinc-200 dark:border-slate-700">
-                ⌘K
-              </kbd>
-            </button>
-
-            <Button
-              variant="primary"
-              size="xs"
-              onClick={() => setIsCreateTenantOpen(true)}
-              leftIcon={<Plus className="w-3 h-3" />}
-              className="h-7 px-2.5 bg-purple-900 hover:bg-purple-800 text-white"
-            >
-              <span className="hidden sm:inline">New Tenant</span>
-            </Button>
-
-            {/* Admin User Menu */}
-            <div className="relative" ref={userMenuRef}>
+            {/* Right: Theme Toggle, Search, Quick Tenant Create, Admin Profile & Log out */}
+            <div className="flex items-center gap-2 shrink-0">
+              {/* Theme Toggle Button */}
               <button
                 type="button"
-                onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                className="flex items-center gap-1.5 p-1 rounded-[5px] hover:bg-zinc-100 dark:hover:bg-slate-800 transition-colors border border-zinc-200 dark:border-slate-700 cursor-pointer"
+                onClick={toggleTheme}
+                aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                className="p-1.5 rounded-[5px] border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-800 hover:bg-zinc-100 dark:hover:bg-slate-700 text-zinc-600 dark:text-slate-300 transition-colors cursor-pointer"
               >
-                <div className="w-5 h-5 rounded bg-purple-950 text-purple-200 border border-purple-800 font-bold text-[10px] flex items-center justify-center">
-                  {currentUser?.initials || 'SA'}
-                </div>
-                <span className="text-xs font-semibold text-zinc-800 dark:text-slate-200 hidden sm:inline">
-                  {currentUser?.name || 'Root Super Admin'}
-                </span>
-                <ChevronDown className="w-3 h-3 text-zinc-400 dark:text-slate-400" />
+                {theme === 'dark' ? (
+                  <Sun className="w-3.5 h-3.5 text-amber-400" />
+                ) : (
+                  <Moon className="w-3.5 h-3.5 text-zinc-600" />
+                )}
               </button>
 
-              {isUserMenuOpen && (
-                <div className="absolute right-0 mt-1.5 w-56 rounded-[6px] bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 shadow-xl py-1 text-xs z-50 animate-in fade-in zoom-in-95 duration-100">
-                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-slate-800 bg-zinc-50/50 dark:bg-slate-800/50">
-                    <div className="font-semibold text-zinc-900 dark:text-slate-100">{currentUser?.name || 'Root Super Admin'}</div>
-                    <div className="text-[11px] text-zinc-500 dark:text-slate-400 truncate">{currentUser?.email || 'superadmin@system.com'}</div>
-                    <div className="text-[10px] font-semibold text-purple-700 dark:text-purple-300 mt-0.5">
-                      Super Administrator
+              <button
+                type="button"
+                onClick={() => setIsCommandPaletteOpen(true)}
+                className="flex items-center gap-2 h-7 px-2.5 bg-zinc-50 dark:bg-slate-800 hover:bg-zinc-100 dark:hover:bg-slate-700 border border-zinc-200 dark:border-slate-700 rounded-[5px] text-xs text-zinc-400 dark:text-slate-400 hover:text-zinc-700 dark:hover:text-slate-200 transition-colors shadow-2xs cursor-pointer"
+              >
+                <Search className="w-3.5 h-3.5 text-zinc-400 dark:text-slate-400" />
+                <span className="hidden sm:inline text-xs text-zinc-500 dark:text-slate-400">Search platform...</span>
+                  <kbd className="hidden sm:inline-flex items-center text-[10px] font-mono text-zinc-400 dark:text-slate-400 bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded border border-zinc-200 dark:border-slate-700">
+                    ⌘K
+                  </kbd>
+              </button>
+
+              <Button
+                variant="primary"
+                size="xs"
+                onClick={() => setIsCreateTenantOpen(true)}
+                leftIcon={<Plus className="w-3 h-3" />}
+                className="h-7 px-2.5 bg-purple-900 hover:bg-purple-800 text-white"
+              >
+                <span className="hidden sm:inline">New Tenant</span>
+              </Button>
+
+              {/* Admin User Menu */}
+              <div className="relative" ref={userMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                  className="flex items-center gap-1.5 p-1 rounded-[5px] hover:bg-zinc-100 dark:hover:bg-slate-800 transition-colors border border-zinc-200 dark:border-slate-700 cursor-pointer"
+                >
+                  <div className="w-5 h-5 rounded bg-purple-950 text-purple-200 border border-purple-800 font-bold text-[10px] flex items-center justify-center">
+                    {currentUser?.initials || 'SA'}
+                  </div>
+                  <span className="text-xs font-semibold text-zinc-800 dark:text-slate-200 hidden sm:inline">
+                    {currentUser?.name || 'Root Super Admin'}
+                  </span>
+                  <ChevronDown className="w-3 h-3 text-zinc-400 dark:text-slate-400" />
+                </button>
+
+                {isUserMenuOpen && (
+                  <div className="absolute right-0 mt-1.5 w-56 rounded-[6px] bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 shadow-xl py-1 text-xs z-50 animate-in fade-in zoom-in-95 duration-100">
+                    <div className="px-3 py-2 border-b border-zinc-100 dark:border-slate-800 bg-zinc-50/50 dark:bg-slate-800/50">
+                      <div className="font-semibold text-zinc-900 dark:text-slate-100">{currentUser?.name || 'Root Super Admin'}</div>
+                      <div className="text-[11px] text-zinc-500 dark:text-slate-400 truncate">{currentUser?.email || 'superadmin@system.com'}</div>
+                      <div className="text-[10px] font-semibold text-purple-700 dark:text-purple-300 mt-0.5">
+                        Super Administrator
+                      </div>
+                    </div>
+
+                    <div className="py-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsUserMenuOpen(false);
+                          navigateTo('super-admin-settings');
+                        }}
+                        className="w-full text-left px-3 py-1.5 text-zinc-700 dark:text-slate-300 hover:bg-zinc-50 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                      >
+                        <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-400 dark:text-slate-400" />
+                        <span>Platform Settings</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsUserMenuOpen(false);
+                          logout();
+                        }}
+                        className="w-full text-left px-3 py-1.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 flex items-center gap-2 border-t border-zinc-100 dark:border-slate-800 mt-1 cursor-pointer"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        <span>Sign Out</span>
+                      </button>
                     </div>
                   </div>
-
-                  <div className="py-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsUserMenuOpen(false);
-                        navigateTo('super-admin-settings');
-                      }}
-                      className="w-full text-left px-3 py-1.5 text-zinc-700 dark:text-slate-300 hover:bg-zinc-50 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
-                    >
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-400 dark:text-slate-400" />
-                      <span>Platform Settings</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsUserMenuOpen(false);
-                        logout();
-                      }}
-                      className="w-full text-left px-3 py-1.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 flex items-center gap-2 border-t border-zinc-100 dark:border-slate-800 mt-1 cursor-pointer"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                      <span>Sign Out</span>
-                    </button>
-                  </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          </div>
         </header>
 
         {/* Content Area */}

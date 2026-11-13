@@ -528,9 +528,8 @@ export const IssueDetailDrawer: React.FC = () => {
                 {totalSubtasks > 0 && (
                   <div className="w-full bg-zinc-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
                     <div
-                      className={`h-full transition-all duration-300 ${
-                        percentComplete === 100 ? 'bg-emerald-500' : 'bg-blue-600'
-                      }`}
+                      className={`h-full transition-all duration-300 ${percentComplete === 100 ? 'bg-emerald-500' : 'bg-blue-600'
+                        }`}
                       style={{ width: `${percentComplete}%` }}
                     />
                   </div>
@@ -584,31 +583,28 @@ export const IssueDetailDrawer: React.FC = () => {
               return (
                 <div
                   key={st.id || idx}
-                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg border transition-all ${
-                    isDone
+                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg border transition-all ${isDone
                       ? 'bg-zinc-100/60 dark:bg-slate-800/40 border-zinc-200 dark:border-slate-800/80 opacity-75'
                       : 'bg-white dark:bg-slate-800 border-zinc-200/90 dark:border-slate-700/80 shadow-xs hover:border-zinc-300 dark:hover:border-slate-600'
-                  }`}
+                    }`}
                 >
                   {/* Left: Checkbox + Title */}
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <button
                       type="button"
                       onClick={() => toggleSubtask(issue.id, st.id)}
-                      className={`w-4 h-4 rounded border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
-                        isDone
+                      className={`w-4 h-4 rounded border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isDone
                           ? 'bg-emerald-600 border-emerald-600 text-white'
                           : 'border-zinc-300 dark:border-slate-600 bg-white dark:bg-slate-700 hover:border-zinc-400 dark:hover:border-slate-500'
-                      }`}
+                        }`}
                     >
                       {isDone && <Check className="w-3 h-3 stroke-[3]" />}
                     </button>
 
                     <div className="min-w-0 flex-1">
                       <span
-                        className={`text-xs font-medium block truncate ${
-                          isDone ? 'line-through text-zinc-400 dark:text-slate-500' : 'text-zinc-900 dark:text-slate-100'
-                        }`}
+                        className={`text-xs font-medium block truncate ${isDone ? 'line-through text-zinc-400 dark:text-slate-500' : 'text-zinc-900 dark:text-slate-100'
+                          }`}
                       >
                         {st.title}
                       </span>
@@ -625,9 +621,8 @@ export const IssueDetailDrawer: React.FC = () => {
                           status: e.target.value as SubtaskStatus,
                         })
                       }
-                      className={`text-[10px] px-2 py-0.5 rounded border focus:outline-none cursor-pointer ${
-                        statusStyles[currentStatus] || 'bg-zinc-100 dark:bg-slate-800 text-zinc-700 dark:text-slate-300 border-zinc-200 dark:border-slate-700'
-                      }`}
+                      className={`text-[10px] px-2 py-0.5 rounded border focus:outline-none cursor-pointer ${statusStyles[currentStatus] || 'bg-zinc-100 dark:bg-slate-800 text-zinc-700 dark:text-slate-300 border-zinc-200 dark:border-slate-700'
+                        }`}
                     >
                       <option value="TODO" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">To Do</option>
                       <option value="IN_PROGRESS" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">In Progress</option>
@@ -644,9 +639,8 @@ export const IssueDetailDrawer: React.FC = () => {
                           activityType: e.target.value as SubtaskActivityType,
                         })
                       }
-                      className={`text-[10px] px-2 py-0.5 rounded border focus:outline-none cursor-pointer font-medium ${
-                        activityStyles[activity] || 'bg-zinc-50 dark:bg-slate-800 text-zinc-600 dark:text-slate-300 border-zinc-200 dark:border-slate-700'
-                      }`}
+                      className={`text-[10px] px-2 py-0.5 rounded border focus:outline-none cursor-pointer font-medium ${activityStyles[activity] || 'bg-zinc-50 dark:bg-slate-800 text-zinc-600 dark:text-slate-300 border-zinc-200 dark:border-slate-700'
+                        }`}
                     >
                       <option value="Development" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">Dev</option>
                       <option value="DevOps" className="bg-white dark:bg-slate-800 text-zinc-900 dark:text-slate-100">DevOps</option>
@@ -815,21 +809,19 @@ export const IssueDetailDrawer: React.FC = () => {
           <div className="flex items-center gap-4 border-b border-zinc-200 dark:border-slate-800 mb-3 text-xs">
             <button
               onClick={() => setActiveTab('comments')}
-              className={`pb-2 font-medium flex items-center gap-1.5 border-b-2 -mb-px transition-colors ${
-                activeTab === 'comments'
+              className={`pb-2 font-medium flex items-center gap-1.5 border-b-2 -mb-px transition-colors ${activeTab === 'comments'
                   ? 'border-zinc-900 dark:border-blue-500 text-zinc-900 dark:text-white'
                   : 'border-transparent text-zinc-500 dark:text-slate-400 hover:text-zinc-800 dark:hover:text-slate-200'
-              }`}
+                }`}
             >
               <MessageSquare className="w-3.5 h-3.5" /> Comments ({issue.comments.length})
             </button>
             <button
               onClick={() => setActiveTab('activity')}
-              className={`pb-2 font-medium flex items-center gap-1.5 border-b-2 -mb-px transition-colors ${
-                activeTab === 'activity'
+              className={`pb-2 font-medium flex items-center gap-1.5 border-b-2 -mb-px transition-colors ${activeTab === 'activity'
                   ? 'border-zinc-900 dark:border-blue-500 text-zinc-900 dark:text-white'
                   : 'border-transparent text-zinc-500 dark:text-slate-400 hover:text-zinc-800 dark:hover:text-slate-200'
-              }`}
+                }`}
             >
               <History className="w-3.5 h-3.5" /> Activity
             </button>
@@ -846,7 +838,7 @@ export const IssueDetailDrawer: React.FC = () => {
                     placeholder="Write a comment..."
                     value={commentInput}
                     onChange={(e) => setCommentInput(e.target.value)}
-                    className="w-full p-2 text-xs bg-white dark:bg-slate-850 border border-zinc-200 dark:border-slate-700 rounded focus:outline-none focus:border-zinc-400 dark:focus:border-slate-500 text-zinc-900 dark:text-slate-100"
+                    className="w-full p-2 text-xs bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-700 rounded focus:outline-none focus:border-zinc-400 dark:focus:border-slate-500 text-zinc-900 dark:text-slate-100"
                   />
                   <div className="flex justify-end mt-1">
                     <Button
@@ -869,7 +861,7 @@ export const IssueDetailDrawer: React.FC = () => {
                   return (
                     <div
                       key={comment.id}
-                      className="flex gap-2.5 p-2.5 rounded bg-zinc-50 dark:bg-slate-850 border border-zinc-100 dark:border-slate-800"
+                      className="flex gap-2.5 p-2.5 rounded bg-zinc-50 dark:bg-slate-800/60 border border-zinc-100 dark:border-slate-800"
                     >
                       <UserAvatar user={author} size="sm" />
                       <div className="flex-1">

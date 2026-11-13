@@ -285,31 +285,28 @@ export const TenantAdminsPage: React.FC = () => {
           <div className="inline-flex rounded-md border border-zinc-200 dark:border-slate-700 p-0.5 bg-zinc-100 dark:bg-slate-800 text-xs">
             <button
               onClick={() => setStatusFilter('ALL')}
-              className={`px-3 py-1 font-medium rounded transition-colors ${
-                statusFilter === 'ALL'
+              className={`px-3 py-1 font-medium rounded transition-colors ${statusFilter === 'ALL'
                   ? 'bg-white dark:bg-slate-700 text-zinc-900 dark:text-slate-100 shadow-2xs'
                   : 'text-zinc-600 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-slate-200'
-              }`}
+                }`}
             >
               All ({tenantAdmins.length})
             </button>
             <button
               onClick={() => setStatusFilter('ACTIVE')}
-              className={`px-3 py-1 font-medium rounded transition-colors ${
-                statusFilter === 'ACTIVE'
+              className={`px-3 py-1 font-medium rounded transition-colors ${statusFilter === 'ACTIVE'
                   ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-2xs'
                   : 'text-zinc-600 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-slate-200'
-              }`}
+                }`}
             >
               Active ({activeCount})
             </button>
             <button
               onClick={() => setStatusFilter('INACTIVE')}
-              className={`px-3 py-1 font-medium rounded transition-colors ${
-                statusFilter === 'INACTIVE'
+              className={`px-3 py-1 font-medium rounded transition-colors ${statusFilter === 'INACTIVE'
                   ? 'bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-2xs'
                   : 'text-zinc-600 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-slate-200'
-              }`}
+                }`}
             >
               Inactive ({inactiveCount})
             </button>
@@ -369,19 +366,19 @@ export const TenantAdminsPage: React.FC = () => {
                           <div className="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800 flex items-center justify-center font-bold text-xs text-purple-700 dark:text-purple-300 shrink-0">
                             {admin.name
                               ? admin.name
-                                  .split(' ')
-                                  .map((n) => n[0])
-                                  .join('')
-                                  .substring(0, 2)
-                                  .toUpperCase()
+                                .split(' ')
+                                .map((n) => n[0])
+                                .join('')
+                                .substring(0, 2)
+                                .toUpperCase()
                               : 'AD'}
                           </div>
                           <div>
                             <div className="font-semibold text-zinc-900 dark:text-slate-100 flex items-center gap-1.5">
                               {admin.name}
-                              <span className="text-[10px] font-mono px-1 py-0.2 bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400 rounded border border-zinc-200 dark:border-slate-700">
-                                {admin.role}
-                              </span>
+                                <span className="text-[10px] font-mono px-1.5 py-0.5 bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400 rounded border border-zinc-200 dark:border-slate-700">
+                                  {admin.role}
+                                </span>
                             </div>
                             <div className="text-[11px] text-zinc-500 dark:text-slate-400">
                               {admin.email}
@@ -402,7 +399,7 @@ export const TenantAdminsPage: React.FC = () => {
                             <>
                               <span>•</span>
                               <span
-                                className="text-[10px] text-purple-600 dark:text-purple-400 font-mono bg-purple-50 dark:bg-purple-950/40 px-1 py-0.2 rounded border border-purple-200 dark:border-purple-800/60"
+                                className="text-[10px] text-purple-600 dark:text-purple-400 font-mono bg-purple-50 dark:bg-purple-950/40 px-1.5 py-0.5 rounded border border-purple-200 dark:border-purple-800/60"
                                 title={`Full Tenant ID: ${admin.tenantId}`}
                               >
                                 ID: {admin.tenantId.substring(0, 8)}...
@@ -604,11 +601,10 @@ export const TenantAdminsPage: React.FC = () => {
                         return (
                           <label
                             key={perm.code}
-                            className={`flex items-start gap-2.5 p-2 rounded-md border cursor-pointer transition-colors ${
-                              isChecked
+                            className={`flex items-start gap-2.5 p-2 rounded-md border cursor-pointer transition-colors ${isChecked
                                 ? 'bg-purple-50/50 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800/80 text-zinc-900 dark:text-slate-100'
                                 : 'bg-transparent border-zinc-200 dark:border-slate-800 text-zinc-600 dark:text-slate-400 hover:bg-zinc-50 dark:hover:bg-slate-800/50'
-                            }`}
+                              }`}
                           >
                             <input
                               type="checkbox"

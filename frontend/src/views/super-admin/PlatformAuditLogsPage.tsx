@@ -124,11 +124,10 @@ export const PlatformAuditLogsPage: React.FC = () => {
                 key={sev}
                 type="button"
                 onClick={() => setSeverityFilter(sev)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                  severityFilter === sev
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${severityFilter === sev
                     ? 'bg-blue-600 text-white font-semibold shadow-xs'
                     : 'bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-slate-200'
-                }`}
+                  }`}
               >
                 {sev === 'ALL' ? 'All Severities' : sev}
               </button>
@@ -140,63 +139,63 @@ export const PlatformAuditLogsPage: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 rounded-xl shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse min-w-[700px]">
-            <thead>
-              <tr className="bg-zinc-50 dark:bg-slate-850 border-b border-zinc-200 dark:border-slate-800 text-zinc-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
-                <th className="py-3 px-4">Event Action & Target</th>
-                <th className="py-3 px-4">Organization Node</th>
-                <th className="py-3 px-4">Actor & Role</th>
-                <th className="py-3 px-4">IP Address</th>
-                <th className="py-3 px-4">Timestamp</th>
-                <th className="py-3 px-4 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-100 dark:divide-slate-800">
-              {filteredLogs.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-12 text-center text-zinc-400 dark:text-slate-500">
-                    <ShieldCheck className="w-8 h-8 mx-auto mb-2 text-zinc-400 dark:text-slate-600" />
-                    No audit records match the current filter query.
-                  </td>
-                </tr>
-              ) : (
-                filteredLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-zinc-50 dark:hover:bg-slate-850/50 transition-colors">
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-zinc-900 dark:text-slate-100">{log.action}</div>
-                      <div className="text-[11px] text-zinc-500 dark:text-slate-400 mt-0.5">{log.resource || log.details}</div>
-                    </td>
-
-                    <td className="py-3 px-4">
-                      <span className="font-mono text-xs text-zinc-700 dark:text-slate-300 px-2 py-0.5 bg-zinc-100 dark:bg-slate-800 rounded border border-zinc-200 dark:border-slate-700">
-                        {log.tenant || 'Global Platform'}
-                      </span>
-                    </td>
-
-                    <td className="py-3 px-4">
-                      <div className="text-zinc-900 dark:text-slate-200 font-medium">{log.actor}</div>
-                      <div className="text-[11px] text-zinc-500 dark:text-slate-400">{log.actorRole || 'Super Admin'}</div>
-                    </td>
-
-                    <td className="py-3 px-4 text-zinc-500 dark:text-slate-400 font-mono text-[11px]">
-                      {log.ipAddress || '127.0.0.1'}
-                    </td>
-
-                    <td className="py-3 px-4 text-zinc-500 dark:text-slate-400 font-mono text-[11px]">
-                      {log.timestamp}
-                    </td>
-
-                    <td className="py-3 px-4 text-right">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                        Success
-                      </span>
+              <thead>
+                  <tr className="bg-zinc-50 dark:bg-slate-800 border-b border-zinc-200 dark:border-slate-800 text-zinc-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
+                    <th className="py-3 px-4">Event Action & Target</th>
+                    <th className="py-3 px-4">Organization Node</th>
+                    <th className="py-3 px-4">Actor & Role</th>
+                    <th className="py-3 px-4">IP Address</th>
+                    <th className="py-3 px-4">Timestamp</th>
+                    <th className="py-3 px-4 text-right">Status</th>
+                  </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100 dark:divide-slate-800">
+                {filteredLogs.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-12 text-center text-zinc-400 dark:text-slate-500">
+                      <ShieldCheck className="w-8 h-8 mx-auto mb-2 text-zinc-400 dark:text-slate-600" />
+                      No audit records match the current filter query.
                     </td>
                   </tr>
-                ))
+                ) : (
+                  filteredLogs.map((log) => (
+                      <tr key={log.id} className="hover:bg-zinc-50 dark:hover:bg-slate-800/50 transition-colors">
+                        <td className="py-3 px-4">
+                          <div className="font-semibold text-zinc-900 dark:text-slate-100">{log.action}</div>
+                          <div className="text-[11px] text-zinc-500 dark:text-slate-400 mt-0.5">{log.resource || log.details}</div>
+                        </td>
+
+                        <td className="py-3 px-4">
+                          <span className="font-mono text-xs text-zinc-700 dark:text-slate-300 px-2 py-0.5 bg-zinc-100 dark:bg-slate-800 rounded border border-zinc-200 dark:border-slate-700">
+                            {log.tenant || 'Global Platform'}
+                          </span>
+                        </td>
+
+                        <td className="py-3 px-4">
+                          <div className="text-zinc-900 dark:text-slate-200 font-medium">{log.actor}</div>
+                          <div className="text-[11px] text-zinc-500 dark:text-slate-400">{log.actorRole || 'Super Admin'}</div>
+                        </td>
+
+                        <td className="py-3 px-4 text-zinc-500 dark:text-slate-400 font-mono text-[11px]">
+                          {log.ipAddress || '127.0.0.1'}
+                        </td>
+
+                        <td className="py-3 px-4 text-zinc-500 dark:text-slate-400 font-mono text-[11px]">
+                          {log.timestamp}
+                        </td>
+
+                        <td className="py-3 px-4 text-right">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            Success
+                          </span>
+                        </td>
+                      </tr>
+                      ))
               )}
-            </tbody>
+                    </tbody>
           </table>
+          </div>
         </div>
-      </div>
       </div>
     </div>
   );

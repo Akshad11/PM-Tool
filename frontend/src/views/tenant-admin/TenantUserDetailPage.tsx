@@ -89,13 +89,11 @@ export const TenantUserDetailPage: React.FC = () => {
                 <h1 className="text-lg font-bold text-zinc-900 dark:text-white leading-tight">{user.name}</h1>
                 <RoleBadge role={user.role} />
                 <span
-                  className={`inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-semibold border ${
-                    user.status === 'ACTIVE'
-                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60'
-                      : user.status === 'INVITED'
-                      ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800/60'
-                      : 'bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400 border-zinc-200 dark:border-slate-700'
-                  }`}
+                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60'
+                        : user.status === 'INVITED'
+                          ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800/60'
+                          : 'bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400 border-zinc-200 dark:border-slate-700'
+                      }`}
                 >
                   {user.status}
                 </span>
@@ -162,7 +160,7 @@ export const TenantUserDetailPage: React.FC = () => {
             </div>
 
             {userIssues.length === 0 ? (
-              <div className="p-6 text-center text-xs text-zinc-500 dark:text-slate-400 bg-zinc-50 dark:bg-slate-850/60 border border-zinc-200/60 dark:border-slate-800 rounded">
+              <div className="p-6 text-center text-xs text-zinc-500 dark:text-slate-400 bg-zinc-50 dark:bg-slate-800/60 border border-zinc-200/60 dark:border-slate-800 rounded">
                 No active issues assigned to this member.
               </div>
             ) : (
@@ -170,7 +168,7 @@ export const TenantUserDetailPage: React.FC = () => {
                 {userIssues.map((iss) => (
                   <div
                     key={iss.id}
-                    className="p-3 bg-zinc-50/70 dark:bg-slate-850/60 border border-zinc-200 dark:border-slate-700/70 rounded-[5px] flex items-center justify-between gap-3 text-xs"
+                    className="p-3 bg-zinc-50/70 dark:bg-slate-800/60 border border-zinc-200 dark:border-slate-700/70 rounded-[5px] flex items-center justify-between gap-3 text-xs"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">

@@ -66,9 +66,8 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside
-      className={`h-screen sticky top-0 bg-[#fbfbfb] border-r border-zinc-200 flex flex-col justify-between transition-all duration-200 z-30 shrink-0 select-none ${
-        sidebarCollapsed ? 'w-14' : 'w-56'
-      }`}
+      className={`h-screen sticky top-0 bg-[#fbfbfb] border-r border-zinc-200 flex flex-col justify-between transition-all duration-200 z-30 shrink-0 select-none ${sidebarCollapsed ? 'w-14' : 'w-56'
+        }`}
     >
       {/* Top Header / Brand */}
       <div className="h-12 border-b border-zinc-200 px-3.5 flex items-center justify-between shrink-0 bg-[#fbfbfb]">
@@ -80,9 +79,9 @@ export const Sidebar: React.FC = () => {
             <div className="truncate">
               <div className="text-xs font-bold text-zinc-900 tracking-tight flex items-center gap-1.5">
                 <span>PULSE PM</span>
-                <span className="text-[9px] font-mono font-normal text-zinc-400 bg-zinc-100 px-1 py-0.2 rounded border border-zinc-200">
-                  SaaS
-                </span>
+                  <span className="text-[9px] font-mono font-normal text-zinc-400 bg-zinc-100 px-1.5 py-0.5 rounded border border-zinc-200">
+                    SaaS
+                  </span>
               </div>
             </div>
           </div>
@@ -131,11 +130,10 @@ export const Sidebar: React.FC = () => {
             )}
             <button
               onClick={() => navigateTo('super-admin')}
-              className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] font-medium transition-colors ${
-                currentPage === 'super-admin'
+              className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] font-medium transition-colors ${currentPage === 'super-admin'
                   ? 'bg-zinc-900 text-white'
                   : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900'
-              } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
+                } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
             >
               <Server className="w-4 h-4 shrink-0" />
               {!sidebarCollapsed && <span>Tenants & Audits</span>}
@@ -169,11 +167,10 @@ export const Sidebar: React.FC = () => {
                       key={item.id}
                       onClick={() => navigateTo(item.id)}
                       title={sidebarCollapsed ? item.label : undefined}
-                      className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs font-medium transition-colors ${
-                        isActive
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs font-medium transition-colors ${isActive
                           ? 'bg-zinc-200/80 text-zinc-900 font-semibold'
                           : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
-                      } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
+                        } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
                     >
                       <span className="shrink-0 text-zinc-500">{item.icon}</span>
                       {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
@@ -198,11 +195,10 @@ export const Sidebar: React.FC = () => {
                       key={item.id}
                       onClick={() => navigateTo(item.id, activeProject?.id)}
                       title={sidebarCollapsed ? item.label : undefined}
-                      className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs font-medium transition-colors ${
-                        isActive
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs font-medium transition-colors ${isActive
                           ? 'bg-zinc-200/80 text-zinc-900 font-semibold'
                           : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
-                      } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
+                        } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
                     >
                       <span className="shrink-0 text-zinc-500">{item.icon}</span>
                       {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
@@ -227,11 +223,10 @@ export const Sidebar: React.FC = () => {
                       key={item.id}
                       onClick={() => navigateTo(item.id)}
                       title={sidebarCollapsed ? item.label : undefined}
-                      className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs font-medium transition-colors ${
-                        isActive
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs font-medium transition-colors ${isActive
                           ? 'bg-zinc-200/80 text-zinc-900 font-semibold'
                           : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
-                      } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
+                        } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
                     >
                       <span className="shrink-0 text-zinc-500">{item.icon}</span>
                       {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
@@ -250,9 +245,8 @@ export const Sidebar: React.FC = () => {
           <button
             onClick={() => navigateTo('super-admin')}
             title="Super Admin Platform Management"
-            className={`w-full flex items-center gap-2 px-2 py-1.5 rounded text-[11px] font-medium text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-colors ${
-              sidebarCollapsed ? 'justify-center px-0' : ''
-            }`}
+            className={`w-full flex items-center gap-2 px-2 py-1.5 rounded text-[11px] font-medium text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-colors ${sidebarCollapsed ? 'justify-center px-0' : ''
+              }`}
           >
             <Server className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
             {!sidebarCollapsed && <span>Platform Admin</span>}

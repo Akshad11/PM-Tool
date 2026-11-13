@@ -63,23 +63,23 @@ export const ConfirmationDialog: React.FC = () => {
           </div>
         </div>
 
-        <div className="px-5 py-3 bg-zinc-50 dark:bg-slate-850 border-t border-zinc-200 dark:border-slate-800 flex items-center justify-end gap-2.5">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={hideConfirmation}
-          >
-            {confirmationDialog.cancelLabel || 'Cancel'}
-          </Button>
-          <Button
-            variant={confirmationDialog.variant === 'danger' ? 'destructive' : 'primary'}
-            size="sm"
-            onClick={handleConfirm}
-          >
-            {confirmationDialog.confirmLabel || 'Confirm Action'}
-          </Button>
+          <div className="px-5 py-3 bg-zinc-50 dark:bg-slate-800 border-t border-zinc-200 dark:border-slate-800 flex items-center justify-end gap-2.5">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={hideConfirmation}
+            >
+              {confirmationDialog.cancelLabel || 'Cancel'}
+            </Button>
+            <Button
+              variant={confirmationDialog.variant === 'danger' ? 'destructive' : 'primary'}
+              size="sm"
+              onClick={handleConfirm}
+            >
+              {confirmationDialog.confirmLabel || 'Confirm Action'}
+            </Button>
+          </div>
         </div>
       </div>
-    </div>
-  );
+      );
 };

@@ -85,11 +85,11 @@ export const Modal: React.FC<ModalProps> = ({
 
         {/* Footer */}
         {footer && (
-          <div className="px-5 py-3 border-t border-zinc-100 dark:border-slate-800 bg-zinc-50/70 dark:bg-slate-850/80 flex items-center justify-end gap-2">
-            {footer}
-          </div>
+            <div className="px-5 py-3 border-t border-zinc-100 dark:border-slate-800 bg-zinc-50/70 dark:bg-slate-800/80 flex items-center justify-end gap-2">
+              {footer}
+            </div>
         )}
-      </div>
+          </div>
     </div>
-  );
+      );
 };

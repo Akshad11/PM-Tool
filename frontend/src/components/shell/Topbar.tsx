@@ -100,7 +100,7 @@ export const Topbar: React.FC = () => {
           trigger={
             <button
               type="button"
-              className="flex items-center gap-1.5 px-2 py-1 rounded-[5px] bg-white dark:bg-slate-800 hover:bg-zinc-50 dark:hover:bg-slate-750 border border-zinc-200 dark:border-slate-700 text-xs font-medium text-zinc-700 dark:text-slate-300 transition-colors shadow-2xs cursor-pointer"
+              className="flex items-center gap-1.5 px-2 py-1 rounded-[5px] bg-white dark:bg-slate-800 hover:bg-zinc-50 dark:hover:bg-slate-700 border border-zinc-200 dark:border-slate-700 text-xs font-medium text-zinc-700 dark:text-slate-300 transition-colors shadow-2xs cursor-pointer"
             >
               <FolderKanban className="w-3.5 h-3.5 text-zinc-500 dark:text-slate-400" />
               <span className="truncate max-w-[150px]">
@@ -140,14 +140,14 @@ export const Topbar: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsCommandPaletteOpen(true)}
-          className="flex items-center gap-2 h-7 px-2.5 bg-zinc-50 dark:bg-slate-800 hover:bg-zinc-100 dark:hover:bg-slate-750 border border-zinc-200 dark:border-slate-700 rounded-[5px] text-xs text-zinc-400 dark:text-slate-400 hover:text-zinc-700 dark:hover:text-slate-200 transition-colors shadow-2xs cursor-pointer"
+          className="flex items-center gap-2 h-7 px-2.5 bg-zinc-50 dark:bg-slate-800 hover:bg-zinc-100 dark:hover:bg-slate-700 border border-zinc-200 dark:border-slate-700 rounded-[5px] text-xs text-zinc-400 dark:text-slate-400 hover:text-zinc-700 dark:hover:text-slate-200 transition-colors shadow-2xs cursor-pointer"
           title="Search anything (Cmd+K)"
         >
           <Search className="w-3.5 h-3.5 text-zinc-400 dark:text-slate-400" />
           <span className="hidden sm:inline text-xs text-zinc-500 dark:text-slate-400 font-normal">Search or command...</span>
-          <kbd className="hidden sm:inline-flex items-center text-[10px] font-mono text-zinc-400 dark:text-slate-400 bg-white dark:bg-slate-900 px-1.5 py-0.2 rounded border border-zinc-200 dark:border-slate-700">
-            ⌘K
-          </kbd>
+            <kbd className="hidden sm:inline-flex items-center text-[10px] font-mono text-zinc-400 dark:text-slate-400 bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded border border-zinc-200 dark:border-slate-700">
+              ⌘K
+            </kbd>
         </button>
 
         {/* Quick Create Issue button */}
@@ -190,48 +190,48 @@ export const Topbar: React.FC = () => {
           {isUserMenuOpen && (
             <div className="absolute right-0 mt-1.5 w-60 rounded-[6px] bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 shadow-xl py-1 text-xs z-50 animate-in fade-in zoom-in-95 duration-100">
               {/* Profile details */}
-              <div className="px-3 py-2 border-b border-zinc-100 dark:border-slate-800 bg-zinc-50/50 dark:bg-slate-850/60">
-                <div className="font-semibold text-zinc-900 dark:text-white">{currentUser.name}</div>
-                <div className="text-[11px] text-zinc-500 dark:text-slate-400 truncate">{currentUser.email}</div>
-                <div className="text-[10px] font-mono text-zinc-400 dark:text-slate-500 mt-0.5">{currentUser.role}</div>
-              </div>
+                <div className="px-3 py-2 border-b border-zinc-100 dark:border-slate-800 bg-zinc-50/50 dark:bg-slate-800/60">
+                  <div className="font-semibold text-zinc-900 dark:text-white">{currentUser.name}</div>
+                  <div className="text-[11px] text-zinc-500 dark:text-slate-400 truncate">{currentUser.email}</div>
+                  <div className="text-[10px] font-mono text-zinc-400 dark:text-slate-500 mt-0.5">{currentUser.role}</div>
+                </div>
 
-              {/* Navigation links */}
-              <div className="py-1">
-                <button
-                  onClick={() => {
-                    setIsUserMenuOpen(false);
-                    navigateTo('settings');
-                  }}
-                  className="w-full text-left px-3 py-1.5 text-zinc-700 dark:text-slate-300 hover:bg-zinc-50 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
-                >
-                  <Sliders className="w-3.5 h-3.5 text-zinc-400 dark:text-slate-500" />
-                  <span>Account Settings</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setIsUserMenuOpen(false);
-                    navigateTo('my-work');
-                  }}
-                  className="w-full text-left px-3 py-1.5 text-zinc-700 dark:text-slate-300 hover:bg-zinc-50 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
-                >
-                  <User className="w-3.5 h-3.5 text-zinc-400 dark:text-slate-500" />
-                  <span>My Assigned Tasks</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setIsUserMenuOpen(false);
-                    logout();
-                  }}
-                  className="w-full text-left px-3 py-1.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-2 border-t border-zinc-100 dark:border-slate-800 mt-1 cursor-pointer"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Sign Out</span>
-                </button>
+                {/* Navigation links */}
+                <div className="py-1">
+                  <button
+                    onClick={() => {
+                      setIsUserMenuOpen(false);
+                      navigateTo('settings');
+                    }}
+                    className="w-full text-left px-3 py-1.5 text-zinc-700 dark:text-slate-300 hover:bg-zinc-50 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                  >
+                    <Sliders className="w-3.5 h-3.5 text-zinc-400 dark:text-slate-500" />
+                    <span>Account Settings</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setIsUserMenuOpen(false);
+                      navigateTo('my-work');
+                    }}
+                    className="w-full text-left px-3 py-1.5 text-zinc-700 dark:text-slate-300 hover:bg-zinc-50 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                  >
+                    <User className="w-3.5 h-3.5 text-zinc-400 dark:text-slate-500" />
+                    <span>My Assigned Tasks</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setIsUserMenuOpen(false);
+                      logout();
+                    }}
+                    className="w-full text-left px-3 py-1.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-2 border-t border-zinc-100 dark:border-slate-800 mt-1 cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
               </div>
-            </div>
           )}
-        </div>
+            </div>
       </div>
     </header>
   );

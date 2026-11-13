@@ -28,9 +28,8 @@ export const IssueRow: React.FC<IssueRowProps> = ({
   return (
     <div
       onClick={() => setSelectedIssueId(issue.id)}
-      className={`group flex items-center justify-between gap-3 px-3 py-2 bg-white dark:bg-slate-900 hover:bg-zinc-50/90 dark:hover:bg-slate-800/60 border-b border-zinc-100 dark:border-slate-800 last:border-0 cursor-pointer transition-colors text-xs select-none ${
-        compact ? 'py-1.5' : ''
-      }`}
+      className={`group flex items-center justify-between gap-3 px-3 py-2 bg-white dark:bg-slate-900 hover:bg-zinc-50/90 dark:hover:bg-slate-800/60 border-b border-zinc-100 dark:border-slate-800 last:border-0 cursor-pointer transition-colors text-xs select-none ${compact ? 'py-1.5' : ''
+        }`}
     >
       {/* Left side: Type, Key, Title, Subtasks summary */}
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -58,7 +57,7 @@ export const IssueRow: React.FC<IssueRowProps> = ({
             {issue.labels.slice(0, 2).map((label) => (
               <span
                 key={label}
-                className="px-1.5 py-0.2 text-[10px] text-zinc-500 dark:text-slate-400 bg-zinc-100 dark:bg-slate-800 rounded border border-zinc-200 dark:border-slate-700"
+                className="px-1.5 py-0.5 text-[10px] text-zinc-500 dark:text-slate-400 bg-zinc-100 dark:bg-slate-800 rounded border border-zinc-200 dark:border-slate-700"
               >
                 {label}
               </span>

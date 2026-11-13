@@ -14,7 +14,7 @@ export const Badge: React.FC<BadgeProps> = ({
   className = '',
 }) => {
   let sizeStyles = 'px-1.5 py-0.5 text-[11px] leading-tight';
-  if (size === 'xs') sizeStyles = 'px-1 py-0.2 text-[10px] leading-none';
+  if (size === 'xs') sizeStyles = 'px-1 py-0.5 text-[10px] leading-none';
 
   let variantStyles = 'bg-zinc-100 text-zinc-700 border-zinc-200';
   switch (variant) {
