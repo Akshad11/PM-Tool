@@ -2,13 +2,20 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  BadRequestException,
 } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
+import { CacheService } from '../../infrastructure/cache/cache.service';
+import { CacheKeys } from '../../infrastructure/cache/keys/cache-keys';
 import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class TenantService {
-  constructor(private readonly db: DatabaseService) { }
+  constructor(
+    private readonly db: DatabaseService,
+    private readonly cache: CacheService,
+  ) { }
 
   async findAll() {
     return this.db.tenant.findMany({
@@ -131,6 +138,12 @@ export class TenantService {
 
   async getPermissions() {
     const defaultPermissions = [
+      // Features & Requirements (Portfolio Backlog)
+      { code: 'feature.view', name: 'View Features', category: 'Features & Portfolio', description: 'Can view portfolio features, roadmap, and requirements hierarchy' },
+      { code: 'feature.create', name: 'Create Features', category: 'Features & Portfolio', description: 'Can create top-level portfolio features and requirements' },
+      { code: 'feature.update', name: 'Update Features', category: 'Features & Portfolio', description: 'Can edit feature details, roadmap alignment, and completion state' },
+      { code: 'feature.delete', name: 'Delete Features', category: 'Features & Portfolio', description: 'Can delete portfolio features and backlog epics' },
+
       // Tasks & Sub-tasks
       { code: 'issue.view', name: 'View Issues & Sub-tasks', category: 'Tasks & Sub-tasks', description: 'Can view work items, tickets, and task hierarchy' },
       { code: 'issue.create', name: 'Create Work Items', category: 'Tasks & Sub-tasks', description: 'Can create stories, bugs, epics, and tasks' },
@@ -201,7 +214,7 @@ export class TenantService {
     }));
   }
 
-  async createTenantUser(tenantId: string, data: any) {
+  async createTenantUser(tenantId: string, data: any, actorId?: string) {
     const passwordHash = await bcrypt.hash(data.password || 'Admin@123', 10);
     const fullName =
       `${data.firstName || ''} ${data.lastName || ''}`.trim() ||
@@ -416,39 +429,184 @@ export class TenantService {
         .catch(() => { });
     }
 
+    await this.db.auditLog
+      .create({
+        data: {
+          tenantId,
+          userId: actorId || user.id,
+          action: 'user.created',
+          resource: 'User',
+          resourceId: user.id,
+          correlationId: crypto.randomUUID(),
+          newValues: { name: user.name, email: user.email, jobTitle: user.jobTitle },
+        },
+      })
+      .catch(() => { });
+
     return user;
   }
 
-  async updateTenantUser(tenantId: string, userId: string, data: any) {
+  async updateTenantUser(tenantId: string, userId: string, data: any, actorId?: string) {
     const user = await this.db.user.findFirst({
       where: { id: userId, tenantId },
     });
     if (!user) throw new NotFoundException('User not found in tenant');
 
-    return this.db.user.update({
+    if (data.status === 'INACTIVE') {
+      await this.ensureNotLastAdmin(tenantId, userId, 'deactivate');
+    }
+
+    const updateData: any = {
+      ...(data.name ? { name: data.name } : {}),
+      ...(data.title || data.jobTitle ? { jobTitle: data.title || data.jobTitle } : {}),
+      ...(data.department !== undefined ? { department: data.department } : {}),
+      ...(data.status ? { status: data.status } : {}),
+    };
+
+    if (data.password && data.password.trim()) {
+      updateData.passwordHash = await bcrypt.hash(data.password.trim(), 10);
+    }
+
+    const updated = await this.db.user.update({
       where: { id: userId },
-      data: {
-        name: data.name,
-        jobTitle: data.title || data.jobTitle,
-        department: data.department,
-        status: data.status,
-      },
+      data: updateData,
     });
+
+    if (data.status === 'INACTIVE') {
+      await this.cache.del(CacheKeys.userRoles(userId)).catch(() => { });
+      await this.cache.invalidatePattern(`user:${userId}:*`).catch(() => { });
+    }
+
+    await this.db.auditLog
+      .create({
+        data: {
+          tenantId,
+          userId: actorId || userId,
+          action: 'user.updated',
+          resource: 'User',
+          resourceId: userId,
+          correlationId: crypto.randomUUID(),
+          newValues: updateData,
+        },
+      })
+      .catch(() => { });
+
+    return updated;
   }
 
-  async deleteTenantUser(tenantId: string, userId: string) {
+  async changeTenantUserPassword(tenantId: string, userId: string, newPassword?: string, actorId?: string) {
+    const user = await this.db.user.findFirst({
+      where: { id: userId, tenantId, deletedAt: null },
+    });
+    if (!user) throw new NotFoundException('User not found in this workspace');
+
+    const passwordToSet =
+      newPassword && newPassword.trim().length >= 6
+        ? newPassword.trim()
+        : `User@${Math.random().toString(36).slice(-8)}!1`;
+
+    const passwordHash = await bcrypt.hash(passwordToSet, 10);
+
+    await this.db.user.update({
+      where: { id: userId },
+      data: { passwordHash },
+    });
+
+    await this.db.auditLog
+      .create({
+        data: {
+          tenantId,
+          userId,
+          action: 'user.password.updated',
+          resource: 'User',
+          resourceId: user.id,
+          correlationId: crypto.randomUUID(),
+        },
+      })
+      .catch(() => { });
+
+    await this.cache.invalidatePattern(`user:${userId}:*`).catch(() => { });
+
+    return {
+      success: true,
+      userId: user.id,
+      email: user.email,
+      temporaryPassword: passwordToSet,
+      message: 'Password updated successfully',
+    };
+  }
+
+  private async ensureNotLastAdmin(tenantId: string, userId: string, actionName: string) {
+    const userRole = await this.db.userRole.findFirst({
+      where: { userId },
+      include: { role: true },
+    });
+    const isAdmin =
+      userRole?.role?.isSystem ||
+      userRole?.role?.code === 'super_admin' ||
+      userRole?.role?.code?.startsWith('admin_') ||
+      userRole?.role?.name?.toLowerCase().includes('tenant administrator');
+
+    if (isAdmin) {
+      const remainingAdmins = await this.db.userRole.count({
+        where: {
+          user: {
+            tenantId,
+            status: 'ACTIVE',
+            deletedAt: null,
+            id: { not: userId },
+          },
+          OR: [
+            { role: { isSystem: true, tenantId } },
+            { role: { code: { startsWith: 'admin_' } } },
+            { role: { name: { contains: 'Tenant Administrator', mode: 'insensitive' } } },
+          ],
+        },
+      });
+
+      if (remainingAdmins === 0) {
+        throw new BadRequestException(
+          `Cannot ${actionName} the last active Tenant Administrator. Assign another active member as Tenant Administrator first.`
+        );
+      }
+    }
+  }
+
+  async deleteTenantUser(tenantId: string, userId: string, actorId?: string) {
     const user = await this.db.user.findFirst({
       where: { id: userId, tenantId },
     });
     if (!user) throw new NotFoundException('User not found in tenant');
 
-    return this.db.user.update({
+    await this.ensureNotLastAdmin(tenantId, userId, 'deactivate');
+
+    const res = await this.db.user.update({
       where: { id: userId },
       data: { deletedAt: new Date(), isActive: false, status: 'INACTIVE' },
     });
+
+    // Invalidate user roles and session cache
+    await this.cache.del(CacheKeys.userRoles(userId)).catch(() => { });
+    await this.cache.invalidatePattern(`user:${userId}:*`).catch(() => { });
+
+    await this.db.auditLog
+      .create({
+        data: {
+          tenantId,
+          userId: actorId || userId,
+          action: 'user.deactivated',
+          resource: 'User',
+          resourceId: userId,
+          correlationId: crypto.randomUUID(),
+          newValues: { status: 'INACTIVE', isActive: false },
+        },
+      })
+      .catch(() => { });
+
+    return res;
   }
 
-  async changeUserRole(tenantId: string, userId: string, roleIdOrName: string) {
+  async changeUserRole(tenantId: string, userId: string, roleIdOrName: string, actorId?: string) {
     if (!roleIdOrName || !roleIdOrName.trim()) {
       throw new NotFoundException('Role identifier or name is required');
     }
@@ -500,6 +658,11 @@ export class TenantService {
       throw new NotFoundException(`Role '${roleIdOrName}' not found for this workspace`);
     }
 
+    // Prevent demoting last active Tenant Administrator
+    if (!validRole.isSystem && !validRole.code.startsWith('admin_')) {
+      await this.ensureNotLastAdmin(tenantId, userId, 'demote');
+    }
+
     // 5. Update user roles and job title
     await this.db.userRole.deleteMany({ where: { userId } });
     await this.db.userRole.create({
@@ -510,6 +673,23 @@ export class TenantService {
       where: { id: userId },
       data: { jobTitle: validRole.name },
     });
+
+    // Invalidate user role cache in Redis
+    await this.cache.del(CacheKeys.userRoles(userId)).catch(() => { });
+
+    await this.db.auditLog
+      .create({
+        data: {
+          tenantId,
+          userId: actorId || userId,
+          action: 'user.role_changed',
+          resource: 'User',
+          resourceId: userId,
+          correlationId: crypto.randomUUID(),
+          newValues: { roleId: validRole.id, roleName: validRole.name },
+        },
+      })
+      .catch(() => { });
 
     return {
       success: true,
@@ -522,6 +702,9 @@ export class TenantService {
 
   // Roles Management
   async getTenantRoles(tenantId: string) {
+    // Ensure all standard system permissions exist in Permission table
+    await this.getPermissions();
+
     const defaultRoles = [
       {
         name: 'Tenant Administrator',
@@ -529,6 +712,7 @@ export class TenantService {
         description: 'Full workspace administrator access and policy management',
         isSystem: true,
         perms: [
+          'feature.view', 'feature.create', 'feature.update', 'feature.delete',
           'project.view', 'project.create', 'project.edit', 'project.update', 'project.delete',
           'sprint.view', 'sprint.manage', 'board.reorder',
           'issue.view', 'issue.create', 'issue.edit_own', 'issue.edit_all', 'issue.assign', 'issue.delete',
@@ -543,6 +727,7 @@ export class TenantService {
         description: 'Manage sprints, backlogs, team workloads, and project roadmaps',
         isSystem: false,
         perms: [
+          'feature.view', 'feature.create', 'feature.update', 'feature.delete',
           'project.view', 'project.create', 'project.update',
           'sprint.view', 'sprint.manage', 'board.reorder',
           'issue.view', 'issue.create', 'issue.edit_own', 'issue.edit_all', 'issue.assign', 'issue.delete',
@@ -555,6 +740,7 @@ export class TenantService {
         description: 'Create and update assigned work items, decompose sub-tasks, and log work',
         isSystem: false,
         perms: [
+          'feature.view',
           'project.view', 'sprint.view',
           'issue.view', 'issue.create', 'issue.edit_own', 'issue.assign',
           'subtask.manage', 'comments.create', 'attachments.upload', 'team.view',
@@ -566,6 +752,7 @@ export class TenantService {
         description: 'Manage deployments, infrastructure sub-tasks, build tags, and release pipelines',
         isSystem: false,
         perms: [
+          'feature.view',
           'project.view', 'sprint.view', 'board.reorder',
           'issue.view', 'issue.create', 'issue.edit_own', 'issue.edit_all', 'issue.assign',
           'subtask.manage', 'comments.create', 'attachments.upload',
@@ -576,7 +763,7 @@ export class TenantService {
         code: `${tenantId.slice(0, 8)}_viewer`,
         description: 'Read-only access to boards, roadmaps, sprint burndowns, and progress metrics',
         isSystem: false,
-        perms: ['project.view', 'sprint.view', 'issue.view', 'team.view'],
+        perms: ['feature.view', 'project.view', 'sprint.view', 'issue.view', 'team.view'],
       },
     ];
 
@@ -619,7 +806,7 @@ export class TenantService {
               update: {},
               create: { roleId: role.id, permissionId: p.id },
             })
-            .catch(() => {});
+            .catch(() => { });
         }
       }
     }
@@ -649,6 +836,13 @@ export class TenantService {
         isSystem: r.isSystem,
         userCount: r.userRoles.length,
         permissions: [
+          {
+            module: 'Features',
+            read: permCodes.some((c: string) => c.startsWith('feature.view') || c.startsWith('issue.view')),
+            create: permCodes.some((c: string) => c === 'feature.create'),
+            update: permCodes.some((c: string) => c === 'feature.update'),
+            delete: permCodes.some((c: string) => c === 'feature.delete'),
+          },
           {
             module: 'Issues',
             read: permCodes.some((c: string) => c.startsWith('issue.view')),
@@ -689,45 +883,225 @@ export class TenantService {
     });
   }
 
-  async createTenantRole(tenantId: string, data: any) {
+  private convertMatrixToPermissionCodes(permissions: any[]): string[] {
+    if (!Array.isArray(permissions)) return [];
+    if (permissions.length > 0 && typeof permissions[0] === 'string') {
+      return permissions;
+    }
+
+    const codes = new Set<string>();
+    for (const p of permissions) {
+      if (!p || typeof p !== 'object') continue;
+      const mod = (p.module || '').toLowerCase();
+
+      if (mod === 'features' || mod === 'feature') {
+        if (p.read) codes.add('feature.view');
+        if (p.create) codes.add('feature.create');
+        if (p.update) codes.add('feature.update');
+        if (p.delete) codes.add('feature.delete');
+      } else if (mod === 'issues' || mod === 'issue' || mod === 'tasks') {
+        if (p.read) codes.add('issue.view');
+        if (p.create) codes.add('issue.create');
+        if (p.update) {
+          codes.add('issue.update');
+          codes.add('issue.edit_own');
+          codes.add('issue.edit_all');
+          codes.add('subtask.manage');
+        }
+        if (p.delete) codes.add('issue.delete');
+      } else if (mod === 'projects' || mod === 'project') {
+        if (p.read) codes.add('project.view');
+        if (p.create) codes.add('project.create');
+        if (p.update) {
+          codes.add('project.update');
+          codes.add('project.edit');
+        }
+        if (p.delete) codes.add('project.delete');
+      } else if (mod === 'sprints' || mod === 'sprint') {
+        if (p.read) codes.add('sprint.view');
+        if (p.create) codes.add('sprint.manage');
+        if (p.update) {
+          codes.add('sprint.manage');
+          codes.add('board.reorder');
+        }
+        if (p.delete) codes.add('sprint.manage');
+      } else if (mod === 'teams' || mod === 'team' || mod === 'users' || mod === 'user') {
+        if (p.read) {
+          codes.add('team.view');
+          codes.add('user.view');
+        }
+        if (p.create || p.update || p.delete) {
+          codes.add('user.manage');
+        }
+      } else if (mod === 'settings' || mod === 'tenant') {
+        if (p.read) {
+          codes.add('audit.view');
+          codes.add('role.view');
+        }
+        if (p.create || p.update) {
+          codes.add('settings.update');
+          codes.add('tenant.update');
+          codes.add('role.manage');
+        }
+        if (p.delete) codes.add('tenant.billing');
+      }
+    }
+    return Array.from(codes);
+  }
+
+  async createTenantRole(tenantId: string, data: any, actorId?: string) {
     const code = `${tenantId.substring(0, 8)}_${data.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
-    return this.db.role.create({
+    const role = await this.db.role.create({
       data: {
         tenantId,
         name: data.name,
         code,
-        description: data.description,
+        description: data.description || '',
         isSystem: false,
       },
     });
+
+    if (data.permissions && Array.isArray(data.permissions)) {
+      const permCodes = this.convertMatrixToPermissionCodes(data.permissions);
+      await this.getPermissions();
+
+      const perms = await this.db.permission.findMany({
+        where: { code: { in: permCodes } },
+      });
+
+      for (const p of perms) {
+        await this.db.rolePermission
+          .create({
+            data: { roleId: role.id, permissionId: p.id },
+          })
+          .catch(() => { });
+      }
+    }
+
+    await this.db.auditLog
+      .create({
+        data: {
+          tenantId,
+          userId: actorId || null,
+          action: 'role.created',
+          resource: 'Role',
+          resourceId: role.id,
+          correlationId: crypto.randomUUID(),
+          newValues: { name: role.name, code: role.code },
+        },
+      })
+      .catch(() => { });
+
+    return role;
   }
 
-  async updateTenantRole(tenantId: string, roleId: string, data: any) {
+  async updateTenantRole(tenantId: string, roleId: string, data: any, actorId?: string) {
     const role = await this.db.role.findFirst({
       where: { id: roleId, tenantId },
     });
-    if (!role) throw new NotFoundException('Role not found or system role');
+    if (!role) throw new NotFoundException('Role not found or invalid workspace');
 
-    return this.db.role.update({
+    const updatedRole = await this.db.role.update({
       where: { id: roleId },
       data: {
-        name: data.name,
-        description: data.description,
+        ...(data.name ? { name: data.name } : {}),
+        ...(data.description !== undefined ? { description: data.description } : {}),
       },
     });
+
+    if (data.permissions && Array.isArray(data.permissions)) {
+      const permCodes = this.convertMatrixToPermissionCodes(data.permissions);
+      await this.getPermissions();
+
+      const perms = await this.db.permission.findMany({
+        where: { code: { in: permCodes } },
+      });
+
+      await this.db.rolePermission.deleteMany({
+        where: { roleId },
+      });
+
+      for (const p of perms) {
+        await this.db.rolePermission
+          .create({
+            data: { roleId, permissionId: p.id },
+          })
+          .catch(() => { });
+      }
+    }
+
+    // Invalidate role permissions cache
+    await this.cache.del(CacheKeys.rolePermissions(roleId)).catch(() => { });
+
+    // Invalidate user roles cache for all members currently holding this role
+    const assignedUsers = await this.db.userRole.findMany({
+      where: { roleId },
+      select: { userId: true },
+    });
+    for (const u of assignedUsers) {
+      await this.cache.del(CacheKeys.userRoles(u.userId)).catch(() => { });
+    }
+
+    await this.db.auditLog
+      .create({
+        data: {
+          tenantId,
+          userId: actorId || null,
+          action: 'role.updated',
+          resource: 'Role',
+          resourceId: roleId,
+          correlationId: crypto.randomUUID(),
+          newValues: { name: updatedRole.name },
+        },
+      })
+      .catch(() => { });
+
+    return updatedRole;
   }
 
-  async deleteTenantRole(tenantId: string, roleId: string) {
+  async deleteTenantRole(tenantId: string, roleId: string, actorId?: string) {
     const role = await this.db.role.findFirst({
       where: { id: roleId, tenantId },
     });
     if (!role || role.isSystem)
       throw new ForbiddenException('Cannot delete system or unowned role');
 
-    return this.db.role.update({
+    const assignedCount = await this.db.userRole.count({
+      where: {
+        roleId,
+        user: { deletedAt: null, status: 'ACTIVE' },
+      },
+    });
+
+    if (assignedCount > 0) {
+      throw new BadRequestException(
+        `Cannot delete role "${role.name}" because ${assignedCount} active member(s) are currently assigned to it. Please reassign them to another role first.`
+      );
+    }
+
+    const res = await this.db.role.update({
       where: { id: roleId },
       data: { deletedAt: new Date(), isActive: false },
     });
+
+    // Invalidate role cache
+    await this.cache.del(CacheKeys.rolePermissions(roleId)).catch(() => { });
+
+    await this.db.auditLog
+      .create({
+        data: {
+          tenantId,
+          userId: actorId || null,
+          action: 'role.deleted',
+          resource: 'Role',
+          resourceId: roleId,
+          correlationId: crypto.randomUUID(),
+          oldValues: { name: role.name, code: role.code },
+        },
+      })
+      .catch(() => { });
+
+    return res;
   }
 
   // Invitations
@@ -739,8 +1113,8 @@ export class TenantService {
     });
   }
 
-  async createInvitation(tenantId: string, data: any) {
-    const token = `inv-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
+  async createInvitation(tenantId: string, data: any, actorId?: string) {
+    const token = crypto.randomBytes(32).toString('hex');
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
     let roleId = data.roleId || null;
@@ -777,10 +1151,25 @@ export class TenantService {
     });
   }
 
-  async cancelInvitation(tenantId: string, invitationId: string) {
-    return this.db.tenantInvitation.deleteMany({
+  async cancelInvitation(tenantId: string, invitationId: string, actorId?: string) {
+    const res = await this.db.tenantInvitation.deleteMany({
       where: { id: invitationId, tenantId },
     });
+
+    await this.db.auditLog
+      .create({
+        data: {
+          tenantId,
+          userId: actorId || null,
+          action: 'invitation.cancelled',
+          resource: 'TenantInvitation',
+          resourceId: invitationId,
+          correlationId: crypto.randomUUID(),
+        },
+      })
+      .catch(() => { });
+
+    return res;
   }
 
   // Settings
@@ -806,7 +1195,7 @@ export class TenantService {
     };
   }
 
-  async updateTenantSettings(tenantId: string, data: any) {
+  async updateTenantSettings(tenantId: string, data: any, actorId?: string) {
     if (
       data.name ||
       data.domain ||

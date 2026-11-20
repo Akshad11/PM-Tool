@@ -8,31 +8,45 @@ import {
   Param,
   Query,
   UseGuards,
+  ForbiddenException,
 } from '@nestjs/common';
 import { IssueService } from './issue.service';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
+import { PermissionGuard } from '../../shared/guards/permission.guard';
+import { Permissions } from '../../shared/decorators/permissions.decorator';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 
 @Controller('issues')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionGuard)
 export class IssueController {
-  constructor(private readonly issueService: IssueService) {}
+  constructor(private readonly issueService: IssueService) { }
+
+  private getTenantId(user: any): string {
+    const tenantId = user?.tenantId;
+    if (!tenantId) {
+      throw new ForbiddenException('Tenant context is required');
+    }
+    return tenantId;
+  }
 
   @Get()
+  @Permissions('issue.view')
   async findAll(@CurrentUser() user: any, @Query() query: any) {
-    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    const tenantId = this.getTenantId(user);
     return this.issueService.findAll(tenantId, query, user);
   }
 
   @Get(':id')
+  @Permissions('issue.view')
   async findOne(@CurrentUser() user: any, @Param('id') id: string) {
-    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    const tenantId = this.getTenantId(user);
     return this.issueService.findOne(tenantId, id, user);
   }
 
   @Post()
+  @Permissions('issue.create')
   async create(@CurrentUser() user: any, @Body() body: any) {
-    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    const tenantId = this.getTenantId(user);
     return this.issueService.create(tenantId, user.id, body);
   }
 
@@ -41,7 +55,7 @@ export class IssueController {
     @CurrentUser() user: any,
     @Body() body: { estimates: Array<{ issueId: string; storyPoints: number }> },
   ) {
-    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    const tenantId = this.getTenantId(user);
     return this.issueService.bulkEstimate(tenantId, user.id, body.estimates || []);
   }
 
@@ -51,7 +65,7 @@ export class IssueController {
     @Param('id') id: string,
     @Body() body: any,
   ) {
-    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    const tenantId = this.getTenantId(user);
     return this.issueService.update(tenantId, user.id, id, body);
   }
 
@@ -61,7 +75,7 @@ export class IssueController {
     @Param('id') id: string,
     @Body() body: { sprintId?: string | null; position: number },
   ) {
-    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    const tenantId = this.getTenantId(user);
     return this.issueService.updatePosition(tenantId, id, body);
   }
 
@@ -71,7 +85,7 @@ export class IssueController {
     @Param('id') id: string,
     @Body('status') status: string,
   ) {
-    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    const tenantId = this.getTenantId(user);
     return this.issueService.update(tenantId, user.id, id, { status });
   }
 
@@ -81,7 +95,7 @@ export class IssueController {
     @Param('id') id: string,
     @Body('priority') priority: string,
   ) {
-    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    const tenantId = this.getTenantId(user);
     return this.issueService.update(tenantId, user.id, id, { priority });
   }
 
@@ -91,7 +105,7 @@ export class IssueController {
     @Param('id') id: string,
     @Body('assigneeId') assigneeId: string,
   ) {
-    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    const tenantId = this.getTenantId(user);
     return this.issueService.update(tenantId, user.id, id, { assigneeId });
   }
 
@@ -101,44 +115,48 @@ export class IssueController {
     @Param('id') id: string,
     @Body('sprintId') sprintId: string,
   ) {
-    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    const tenantId = this.getTenantId(user);
     return this.issueService.update(tenantId, user.id, id, { sprintId });
   }
 
   @Delete(':id')
+  @Permissions('issue.delete')
   async delete(@CurrentUser() user: any, @Param('id') id: string) {
-    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    const tenantId = this.getTenantId(user);
     return this.issueService.delete(tenantId, id);
   }
 
   @Post(':id/subtasks')
+  @Permissions('subtask.manage')
   async addSubtask(
     @CurrentUser() user: any,
     @Param('id') id: string,
     @Body() body: any,
   ) {
-    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    const tenantId = this.getTenantId(user);
     return this.issueService.addSubtask(tenantId, id, body);
   }
 
   @Patch(':id/subtasks/:subtaskId')
+  @Permissions('subtask.manage')
   async updateSubtask(
     @CurrentUser() user: any,
     @Param('id') id: string,
     @Param('subtaskId') subtaskId: string,
     @Body() body: any,
   ) {
-    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    const tenantId = this.getTenantId(user);
     return this.issueService.updateSubtask(tenantId, id, subtaskId, body);
   }
 
   @Delete(':id/subtasks/:subtaskId')
+  @Permissions('subtask.manage')
   async deleteSubtask(
     @CurrentUser() user: any,
     @Param('id') id: string,
     @Param('subtaskId') subtaskId: string,
   ) {
-    const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
+    const tenantId = this.getTenantId(user);
     return this.issueService.deleteSubtask(tenantId, id, subtaskId);
   }
 }

@@ -6,12 +6,11 @@ import { Button } from '../common/Button';
 import { PermissionMatrix } from '../common/PermissionMatrix';
 
 const defaultCustomPermissions: RolePermission[] = [
-  { module: 'Users', create: false, read: true, update: false, delete: false },
-  { module: 'Projects', create: false, read: true, update: false, delete: false },
+  { module: 'Features', create: false, read: true, update: false, delete: false },
   { module: 'Issues', create: true, read: true, update: true, delete: false },
+  { module: 'Projects', create: false, read: true, update: false, delete: false },
   { module: 'Sprints', create: false, read: true, update: false, delete: false },
   { module: 'Teams', create: false, read: true, update: false, delete: false },
-  { module: 'Reports', create: false, read: true, update: false, delete: false },
   { module: 'Settings', create: false, read: false, update: false, delete: false },
 ];
 

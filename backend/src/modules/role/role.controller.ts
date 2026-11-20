@@ -12,6 +12,7 @@ import { RoleService } from './role.service';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
 import { PermissionGuard } from '../../shared/guards/permission.guard';
 import { Permissions } from '../../shared/decorators/permissions.decorator';
+import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 
 @Controller('roles')
 @UseGuards(JwtAuthGuard, PermissionGuard)
@@ -20,8 +21,8 @@ export class RoleController {
 
   @Get()
   @Permissions('role.manage')
-  async findAll() {
-    return this.roleService.findAll();
+  async findAll(@CurrentUser() user: any) {
+    return this.roleService.findAll(user?.tenantId);
   }
 
   @Get(':id')

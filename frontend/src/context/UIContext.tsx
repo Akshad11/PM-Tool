@@ -166,6 +166,7 @@ interface UIContextType {
   updateUser: (id: string, updates: Partial<User>) => Promise<void>;
   deactivateUser: (id: string) => Promise<void>;
   changeUserRole: (userId: string, newRole: string) => Promise<void>;
+  changeUserPassword: (userId: string, newPassword?: string) => Promise<{ temporaryPassword?: string; message: string }>;
 
   // Roles & Permissions (Tenant Admin)
   roles: RoleDef[];
@@ -179,7 +180,7 @@ interface UIContextType {
   epics: Epic[];
   createSprint: (data: Partial<Sprint>) => Promise<void>;
   startSprint: (sprintId: string) => Promise<void>;
-  completeSprint: (sprintId: string) => Promise<void>;
+  completeSprint: (sprintId: string, targetSprintId?: string | null) => Promise<void>;
 
   // Tenant Backups & Disaster Recovery
   backups: TenantBackup[];
@@ -244,6 +245,10 @@ interface UIContextType {
   setIsChangeRoleOpen: (open: boolean) => void;
   targetUserForRoleChange: User | null;
   setTargetUserForRoleChange: (user: User | null) => void;
+  isChangePasswordOpen: boolean;
+  setIsChangePasswordOpen: (open: boolean) => void;
+  targetUserForPasswordChange: User | null;
+  setTargetUserForPasswordChange: (user: User | null) => void;
   isNotificationsDrawerOpen: boolean;
   setIsNotificationsDrawerOpen: (open: boolean) => void;
 
@@ -420,6 +425,7 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [selectedRoleForDetail, setSelectedRoleForDetail] = useState<RoleDef | null>(null);
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
   const [targetUserForRoleChange, setTargetUserForRoleChange] = useState<User | null>(null);
+  const [targetUserForPasswordChange, setTargetUserForPasswordChange] = useState<User | null>(null);
 
   // Modals
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
@@ -435,6 +441,7 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [isInviteUserOpen, setIsInviteUserOpen] = useState<boolean>(false);
   const [isCreateRoleOpen, setIsCreateRoleOpen] = useState<boolean>(false);
   const [isChangeRoleOpen, setIsChangeRoleOpen] = useState<boolean>(false);
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState<boolean>(false);
   const [isNotificationsDrawerOpen, setIsNotificationsDrawerOpen] = useState<boolean>(false);
   const [isProvisionAdminOpen, setIsProvisionAdminOpen] = useState<boolean>(false);
   const [targetTenantForAdminProvision, setTargetTenantForAdminProvision] = useState<Tenant | null>(null);
@@ -1356,8 +1363,40 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   const hasPermission = (permissionCode: string): boolean => {
     if (authRole === 'SUPER_ADMIN' || authRole === 'TENANT_ADMIN') return true;
-    if (!currentUser) return false;
-    return currentUser.permissions?.includes(permissionCode) ?? false;
+    if (!currentUser || !currentUser.permissions) return false;
+    const perms = currentUser.permissions;
+    if (perms.includes(permissionCode)) return true;
+
+    const code = permissionCode.toLowerCase();
+    // Normalize permission checks between UI conventions and DB codes
+    if (code === 'create_issue' || code === 'create.issue') {
+      return perms.includes('issue.create') || perms.includes('feature.create');
+    }
+    if (code === 'create_feature' || code === 'create.feature') {
+      return perms.includes('feature.create');
+    }
+    if (code === 'edit_issues' || code === 'edit.issues' || code === 'update.issue') {
+      return perms.includes('issue.update') || perms.includes('issue.edit_own') || perms.includes('issue.edit_all');
+    }
+    if (code === 'edit_features' || code === 'edit.features' || code === 'update.feature') {
+      return perms.includes('feature.update');
+    }
+    if (code === 'manage_sprints' || code === 'manage.sprints' || code === 'sprint.manage') {
+      return perms.includes('sprint.manage');
+    }
+    if (code === 'delete_issue' || code === 'delete.issue' || code === 'issue.delete') {
+      return perms.includes('issue.delete');
+    }
+    if (code === 'manage_subtasks' || code === 'subtask.manage') {
+      return perms.includes('subtask.manage');
+    }
+
+    return perms.some(
+      (p) =>
+        p.toLowerCase() === code ||
+        p.toLowerCase().replace(/_/g, '.') === code.replace(/_/g, '.') ||
+        p.toLowerCase().includes(code)
+    );
   };
 
   const inviteUsers = async (emails: string[], role: string, teamId: string): Promise<any[]> => {
@@ -1483,24 +1522,101 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     }
   };
 
+  const changeUserPassword = async (
+    userId: string,
+    newPassword?: string
+  ): Promise<{ temporaryPassword?: string; message: string }> => {
+    try {
+      const res = await api.patch(`/tenant/users/${userId}/password`, {
+        password: newPassword,
+      });
+      addToast({
+        title: 'Password Updated',
+        description: res?.message || 'Member password has been updated.',
+        type: 'success',
+      });
+      return res;
+    } catch (err: any) {
+      console.error('Failed to change member password:', err);
+      addToast({
+        title: 'Password Update Failed',
+        description: err?.message || 'Failed to update member password.',
+        type: 'error',
+      });
+      throw err;
+    }
+  };
+
   // Role APIs
   const createRole = async (data: { name: string; description: string; permissions: RolePermission[] }): Promise<RoleDef> => {
-    const res = await api.post('/tenant/roles', data);
-    addToast(`Role "${data.name}" created`, 'success');
-    loadData();
-    return res;
+    try {
+      const res = await api.post('/tenant/roles', data);
+      addToast({
+        title: 'Role Created',
+        description: `Role "${data.name}" created successfully.`,
+        type: 'success',
+      });
+      await loadData();
+      return res;
+    } catch (err: any) {
+      console.error('Failed to create role:', err);
+      addToast({
+        title: 'Failed to Create Role',
+        description: err?.message || 'Error creating custom role.',
+        type: 'error',
+      });
+      throw err;
+    }
   };
 
   const updateRole = async (id: string, updates: Partial<RoleDef>) => {
-    await api.patch(`/tenant/roles/${id}`, updates);
-    addToast('Role updated', 'success');
-    loadData();
+    try {
+      const res = await api.patch(`/tenant/roles/${id}`, updates);
+      setRoles((prev) =>
+        prev.map((r) => (r.id === id ? { ...r, ...updates } : r))
+      );
+      setSelectedRoleForDetail((prev) =>
+        prev && prev.id === id ? { ...prev, ...updates } : prev
+      );
+      addToast({
+        title: 'Role Updated',
+        description: `Role "${updates.name || 'Policy'}" permissions saved successfully.`,
+        type: 'success',
+      });
+      await loadData();
+    } catch (err: any) {
+      console.error('Failed to update role:', err);
+      addToast({
+        title: 'Role Update Failed',
+        description: err?.message || 'Failed to update role permissions.',
+        type: 'error',
+      });
+      throw err;
+    }
   };
 
   const deleteRole = async (id: string) => {
-    await api.delete(`/tenant/roles/${id}`);
-    addToast('Role deleted', 'info');
-    loadData();
+    try {
+      await api.delete(`/tenant/roles/${id}`);
+      setRoles((prev) => prev.filter((r) => r.id !== id));
+      if (selectedRoleForDetail?.id === id) {
+        setSelectedRoleForDetail(null);
+      }
+      addToast({
+        title: 'Role Deleted',
+        description: 'Custom role has been removed.',
+        type: 'info',
+      });
+      await loadData();
+    } catch (err: any) {
+      console.error('Failed to delete role:', err);
+      addToast({
+        title: 'Failed to Delete Role',
+        description: err?.message || 'Cannot delete role.',
+        type: 'error',
+      });
+      throw err;
+    }
   };
 
   // Project API
@@ -1556,9 +1672,9 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     loadData();
   };
 
-  const completeSprint = async (sprintId: string) => {
-    await api.post(`/sprints/${sprintId}/complete`);
-    addToast('Sprint completed', 'success');
+  const completeSprint = async (sprintId: string, targetSprintId?: string | null) => {
+    await api.post(`/sprints/${sprintId}/complete`, { targetSprintId });
+    addToast('Sprint completed and iteration metrics calculated', 'success');
     loadData();
   };
 
@@ -1976,6 +2092,11 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         setIsChangeRoleOpen,
         targetUserForRoleChange,
         setTargetUserForRoleChange,
+        isChangePasswordOpen,
+        setIsChangePasswordOpen,
+        targetUserForPasswordChange,
+        setTargetUserForPasswordChange,
+        changeUserPassword,
         isNotificationsDrawerOpen,
         setIsNotificationsDrawerOpen,
         confirmationDialog,

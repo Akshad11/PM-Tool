@@ -20,6 +20,7 @@ export interface User {
   createdAt?: string;
   title?: string;
   jobTitle?: string;
+  department?: string;
   tenantId?: string | null;
   authRole?: AuthRole;
   permissions?: string[];

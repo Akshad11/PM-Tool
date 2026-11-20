@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useUI } from '@/context/UIContext';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
@@ -16,7 +16,13 @@ export const CreateSprintModal: React.FC = () => {
     d.setDate(d.getDate() + 14);
     return d.toISOString().split('T')[0];
   });
-  const [totalPoints, setTotalPoints] = useState(30);
+  const [totalPoints, setTotalPoints] = useState(0);
+
+  useEffect(() => {
+    if (activeProjectId) {
+      setProjectId(activeProjectId);
+    }
+  }, [activeProjectId, isCreateSprintOpen]);
 
   if (!isCreateSprintOpen) return null;
 
@@ -28,8 +34,10 @@ export const CreateSprintModal: React.FC = () => {
       goal: goal.trim(),
       startDate,
       endDate,
-      totalPoints,
+      totalPoints: totalPoints > 0 ? totalPoints : undefined,
     });
+    setName('');
+    setGoal('');
     setIsCreateSprintOpen(false);
   };
 
@@ -61,7 +69,7 @@ export const CreateSprintModal: React.FC = () => {
 
         <Input
           label="Sprint Name"
-          placeholder="e.g. Sprint 46: Distributed Cache Invalidation"
+          placeholder="e.g. Sprint 1, Sprint 2..."
           value={name}
           onChange={(e) => setName(e.target.value)}
           autoFocus

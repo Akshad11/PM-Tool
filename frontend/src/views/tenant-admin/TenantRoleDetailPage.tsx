@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useUI } from '@/context/UIContext';
 import { RolePermission } from '@/types';
 import {
@@ -10,6 +10,7 @@ import {
   Save,
   CheckCircle2,
   Copy,
+  Loader2,
 } from 'lucide-react';
 import { Button } from '@/components/common/Button';
 import { RoleBadge } from '@/components/common/RoleBadge';
@@ -32,6 +33,15 @@ export const TenantRoleDetailPage: React.FC = () => {
   const [name, setName] = useState(role?.name || '');
   const [description, setDescription] = useState(role?.description || '');
   const [permissions, setPermissions] = useState<RolePermission[]>(role?.permissions || []);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (selectedRoleForDetail) {
+      setName(selectedRoleForDetail.name || '');
+      setDescription(selectedRoleForDetail.description || '');
+      setPermissions(selectedRoleForDetail.permissions || []);
+    }
+  }, [selectedRoleForDetail]);
 
   if (!role) {
     return (
@@ -46,24 +56,40 @@ export const TenantRoleDetailPage: React.FC = () => {
 
   const assignedUsers = users.filter((u) => u.role === role.name);
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateRole(role.id, {
-      name,
-      description,
-      permissions,
-    });
+    if (isSaving) return;
+    try {
+      setIsSaving(true);
+      await updateRole(role.id, {
+        name,
+        description,
+        permissions,
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleDelete = () => {
+    if (assignedUsers.length > 0) {
+      addToast(
+        `Cannot delete role "${role.name}" because ${assignedUsers.length} active member(s) are currently assigned to it. Please reassign them to another role first.`,
+        'error'
+      );
+      return;
+    }
+
     showConfirmation({
       title: `Delete Custom Role "${role.name}"?`,
-      description: `This role will be permanently removed. Any assigned members must be reassigned to a different role.`,
+      description: `This role will be permanently removed from this workspace.`,
       confirmLabel: 'Delete Role',
       variant: 'danger',
-      onConfirm: () => {
-        deleteRole(role.id);
-        navigateTo('tenant-admin-roles');
+      onConfirm: async () => {
+        try {
+          await deleteRole(role.id);
+          navigateTo('tenant-admin-roles');
+        } catch (_) {}
       },
     });
   };
@@ -196,9 +222,10 @@ export const TenantRoleDetailPage: React.FC = () => {
                   type="submit"
                   variant="primary"
                   size="sm"
-                  leftIcon={<Save className="w-3.5 h-3.5" />}
+                  disabled={isSaving}
+                  leftIcon={isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
                 >
-                  Save Policy Matrix
+                  {isSaving ? 'Saving Policy...' : 'Save Policy Matrix'}
                 </Button>
               </div>
             )}

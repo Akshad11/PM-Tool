@@ -60,6 +60,7 @@ import { CreateUserModal } from '@/components/modals/CreateUserModal';
 import { InviteUserModal } from '@/components/modals/InviteUserModal';
 import { CreateRoleModal } from '@/components/modals/CreateRoleModal';
 import { ChangeRoleModal } from '@/components/modals/ChangeRoleModal';
+import { ChangePasswordModal } from '@/components/modals/ChangePasswordModal';
 import { IssueDetailDrawer } from '@/components/issue/IssueDetailDrawer';
 import { CommandPalette } from '@/components/shell/CommandPalette';
 import { NotificationsDrawer } from '@/components/shell/NotificationsDrawer';
@@ -276,6 +277,7 @@ const AppCore: React.FC = () => {
       <InviteUserModal />
       <CreateRoleModal />
       <ChangeRoleModal />
+      <ChangePasswordModal />
       <IssueDetailDrawer />
       <CommandPalette />
       <NotificationsDrawer />

@@ -19,6 +19,8 @@ export const QuickCreateModal: React.FC = () => {
     issues,
     currentUser,
     setSelectedIssueId,
+    hasPermission,
+    authRole,
   } = useUI();
 
   const [projectId, setProjectId] = useState(activeProjectId);
@@ -136,7 +138,9 @@ export const QuickCreateModal: React.FC = () => {
               setParentId('');
             }}
             options={[
-              { value: 'FEATURE', label: 'Feature (Portfolio Backlog)' },
+              ...((hasPermission('feature.create') || hasPermission('CREATE_FEATURE') || authRole === 'TENANT_ADMIN' || authRole === 'SUPER_ADMIN')
+                ? [{ value: 'FEATURE', label: 'Feature (Portfolio Backlog)' }]
+                : []),
               { value: 'STORY', label: 'User Story (Requirement)' },
               { value: 'TASK', label: 'Task (Work Item)' },
               { value: 'BUG', label: 'Bug (Defect)' },

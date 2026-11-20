@@ -83,11 +83,13 @@ export const SprintsPage: React.FC = () => {
 
   // RBAC Permission checks
   const canManageSprints =
+    hasPermission('sprint.manage') ||
     hasPermission('MANAGE_SPRINTS') ||
     authRole === 'TENANT_ADMIN' ||
     authRole === 'SUPER_ADMIN';
 
   const canEditIssues =
+    hasPermission('issue.update') ||
     hasPermission('EDIT_ISSUES') ||
     authRole === 'TENANT_ADMIN' ||
     authRole === 'SUPER_ADMIN';
@@ -168,10 +170,16 @@ export const SprintsPage: React.FC = () => {
   };
 
   const handleCompleteSprint = (sprintId: string) => {
+    const incompleteCount = sprintIssues.filter(
+      (i) => i.status !== 'DONE' && i.status !== 'COMPLETED'
+    ).length;
+
     showConfirmation({
       title: `Complete ${currentSprint?.name}?`,
       description:
-        'Completing this sprint will archive its iteration metrics. Any unfinished work items will remain in the backlog or roll into the next planned sprint.',
+        incompleteCount > 0
+          ? `Completing this sprint will archive its iteration metrics. ${incompleteCount} incomplete item(s) will automatically be moved to the backlog.`
+          : 'Completing this sprint will archive its iteration metrics and record final team velocity.',
       confirmLabel: 'Complete & Archive',
       onConfirm: async () => {
         await completeSprint(sprintId);
@@ -203,8 +211,9 @@ export const SprintsPage: React.FC = () => {
   const bugs = sprintIssues.filter((i) => i.type === 'BUG');
   const standaloneTasks = sprintIssues.filter((i) => i.type === 'TASK');
   const epics = sprintIssues.filter((i) => i.type === 'EPIC');
+  const features = sprintIssues.filter((i) => i.type === 'FEATURE');
 
-  const filteredStories = [...userStories, ...bugs, ...standaloneTasks, ...epics].filter(
+  const filteredStories = [...userStories, ...bugs, ...standaloneTasks, ...epics, ...features].filter(
     (i) =>
       i.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       i.key.toLowerCase().includes(searchQuery.toLowerCase())
@@ -229,7 +238,7 @@ export const SprintsPage: React.FC = () => {
       {/* Top Page Header */}
       <PageHeader
         title={`Sprints: ${activeProject?.name || 'Project Iterations'}`}
-        subtitle={`Azure DevOps iteration backlog for ${activeProject?.key || 'PROJ'}. Plan commitments, decompose stories, and track burn-down.`}
+        subtitle={`Iteration backlog for ${activeProject?.key || 'PROJ'}. Plan commitments, decompose work items, and track sprint burndown.`}
         actions={
           <div className="flex items-center gap-2 flex-wrap">
             <Button
@@ -316,10 +325,10 @@ export const SprintsPage: React.FC = () => {
 
                     <span
                       className={`text-xs px-2.5 py-0.5 font-bold rounded-full border ${currentSprint?.status === 'ACTIVE'
-                          ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20'
-                          : currentSprint?.status === 'COMPLETED'
-                            ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-500/20'
-                            : 'bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400 border-zinc-200 dark:border-slate-700'
+                        ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20'
+                        : currentSprint?.status === 'COMPLETED'
+                          ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-500/20'
+                          : 'bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-400 border-zinc-200 dark:border-slate-700'
                         }`}
                     >
                       {currentSprint?.status}
@@ -632,8 +641,8 @@ export const SprintsPage: React.FC = () => {
                                   <div
                                     key={st.id}
                                     className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 rounded-lg border text-xs transition-colors shadow-2xs ${isDone
-                                        ? 'bg-zinc-100/80 dark:bg-slate-900/60 border-zinc-200 dark:border-slate-800 text-zinc-500 dark:text-slate-400 opacity-75'
-                                        : 'bg-white dark:bg-slate-800 border-zinc-200 dark:border-slate-700 text-zinc-800 dark:text-slate-100 hover:border-zinc-300 dark:hover:border-slate-600'
+                                      ? 'bg-zinc-100/80 dark:bg-slate-900/60 border-zinc-200 dark:border-slate-800 text-zinc-500 dark:text-slate-400 opacity-75'
+                                      : 'bg-white dark:bg-slate-800 border-zinc-200 dark:border-slate-700 text-zinc-800 dark:text-slate-100 hover:border-zinc-300 dark:hover:border-slate-600'
                                       }`}
                                   >
                                     {/* Left: Checkbox + Title */}
@@ -642,16 +651,16 @@ export const SprintsPage: React.FC = () => {
                                         type="button"
                                         onClick={() => toggleSubtask(issue.id, st.id)}
                                         className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 cursor-pointer ${isDone
-                                            ? 'bg-emerald-600 border-emerald-600 text-white'
-                                            : 'border-zinc-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:border-zinc-400 dark:hover:border-slate-500'
+                                          ? 'bg-emerald-600 border-emerald-600 text-white'
+                                          : 'border-zinc-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:border-zinc-400 dark:hover:border-slate-500'
                                           }`}
                                       >
                                         {isDone && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                                       </button>
                                       <span
                                         className={`truncate ${isDone
-                                            ? 'line-through text-zinc-400 dark:text-slate-500'
-                                            : 'text-zinc-800 dark:text-slate-100 font-medium'
+                                          ? 'line-through text-zinc-400 dark:text-slate-500'
+                                          : 'text-zinc-800 dark:text-slate-100 font-medium'
                                           }`}
                                       >
                                         {st.title}
@@ -661,42 +670,42 @@ export const SprintsPage: React.FC = () => {
                                     {/* Right: Activity Pill + Assignee + Status + Hours */}
                                     <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto flex-wrap">
                                       {/* Activity Type */}
-                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900 font-medium">
-                                          {st.activityType || 'Development'}
-                                        </span>
+                                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900 font-medium">
+                                        {st.activityType || 'Development'}
+                                      </span>
 
-                                        {/* Subtask Assignee */}
-                                        {subAssignee && (
-                                          <div className="flex items-center gap-1 text-[11px] text-zinc-600 dark:text-slate-300">
-                                            <UserAvatar name={subAssignee.name} size="xs" />
-                                            <span className="truncate max-w-[80px]">
-                                              {subAssignee.name.split(' ')[0]}
-                                            </span>
-                                          </div>
-                                        )}
+                                      {/* Subtask Assignee */}
+                                      {subAssignee && (
+                                        <div className="flex items-center gap-1 text-[11px] text-zinc-600 dark:text-slate-300">
+                                          <UserAvatar name={subAssignee.name} size="xs" />
+                                          <span className="truncate max-w-[80px]">
+                                            {subAssignee.name.split(' ')[0]}
+                                          </span>
+                                        </div>
+                                      )}
 
-                                        {/* Hours */}
-                                        <span className="text-[10px] text-zinc-400 dark:text-slate-500 font-mono">
-                                          {st.remainingHours ?? st.estimatedHours ?? 2}h
-                                        </span>
+                                      {/* Hours */}
+                                      <span className="text-[10px] text-zinc-400 dark:text-slate-500 font-mono">
+                                        {st.remainingHours ?? st.estimatedHours ?? 2}h
+                                      </span>
 
-                                        {/* Status Selector */}
-                                        {canEditIssues && (
-                                          <select
-                                            value={st.status || (st.completed ? 'DONE' : 'TODO')}
-                                            onChange={(e) =>
-                                              updateSubtask(issue.id, st.id, {
-                                                status: e.target.value as SubtaskStatus,
-                                              })
-                                            }
-                                            className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 text-zinc-800 dark:text-slate-200 focus:outline-none cursor-pointer"
-                                          >
-                                            <option value="TODO">To Do</option>
-                                            <option value="IN_PROGRESS">In Progress</option>
-                                            <option value="IN_REVIEW">In Review</option>
-                                            <option value="DONE">Done</option>
-                                          </select>
-                                        )}
+                                      {/* Status Selector */}
+                                      {canEditIssues && (
+                                        <select
+                                          value={st.status || (st.completed ? 'DONE' : 'TODO')}
+                                          onChange={(e) =>
+                                            updateSubtask(issue.id, st.id, {
+                                              status: e.target.value as SubtaskStatus,
+                                            })
+                                          }
+                                          className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 text-zinc-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+                                        >
+                                          <option value="TODO">To Do</option>
+                                          <option value="IN_PROGRESS">In Progress</option>
+                                          <option value="IN_REVIEW">In Review</option>
+                                          <option value="DONE">Done</option>
+                                        </select>
+                                      )}
                                     </div>
                                   </div>
                                 );

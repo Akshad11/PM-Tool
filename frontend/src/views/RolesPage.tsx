@@ -11,10 +11,11 @@ export const RolesPage: React.FC = () => {
   const assignedUsers = users.filter((u) => u.role === activeRole?.name);
 
   const modules = [
+    { key: 'Features', label: 'Portfolio Features' },
     { key: 'Issues', label: 'Issues & Tasks' },
     { key: 'Projects', label: 'Projects & Workspaces' },
     { key: 'Sprints', label: 'Sprints & Planning' },
-    { key: 'Users', label: 'User & Team Management' },
+    { key: 'Teams', label: 'User & Team Management' },
     { key: 'Settings', label: 'Workspace Settings' },
   ];
 

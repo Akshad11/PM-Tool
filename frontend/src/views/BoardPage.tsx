@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useUI } from '@/context/UIContext';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Button } from '@/components/common/Button';
-import { Plus, Kanban, ArrowDown } from 'lucide-react';
+import { Plus, Kanban, ArrowDown, Filter, Calendar } from 'lucide-react';
 import { IssueCard } from '@/components/issue/IssueCard';
 import { Issue, IssueStatus } from '@/types';
 
 export const BoardPage: React.FC = () => {
   const {
     issues,
+    sprints,
     updateIssue,
     setIsQuickCreateOpen,
     activeProjectId,
@@ -19,8 +20,10 @@ export const BoardPage: React.FC = () => {
   const [draggedIssueId, setDraggedIssueId] = useState<string | null>(null);
   const [dragOverColumn, setDragOverColumn] = useState<IssueStatus | null>(null);
   const [dragOverIssueId, setDragOverIssueId] = useState<string | null>(null);
+  const [selectedSprintFilter, setSelectedSprintFilter] = useState<string>('ACTIVE');
 
   const canEdit =
+    hasPermission('issue.update') ||
     hasPermission('EDIT_ISSUES') ||
     authRole === 'TENANT_ADMIN' ||
     authRole === 'SUPER_ADMIN';
@@ -33,7 +36,28 @@ export const BoardPage: React.FC = () => {
   ];
 
   const activeProject = projects.find((p) => p.id === activeProjectId);
-  const boardIssues = issues.filter((i) => i.projectId === activeProjectId);
+  const projectSprints = useMemo(
+    () => sprints.filter((s) => s.projectId === activeProjectId),
+    [sprints, activeProjectId]
+  );
+  const activeSprint = useMemo(
+    () => projectSprints.find((s) => s.status === 'ACTIVE'),
+    [projectSprints]
+  );
+
+  const boardIssues = useMemo(() => {
+    let list = issues.filter((i) => i.projectId === activeProjectId);
+    if (selectedSprintFilter === 'ACTIVE') {
+      if (activeSprint) {
+        list = list.filter((i) => i.sprintId === activeSprint.id);
+      }
+    } else if (selectedSprintFilter === 'BACKLOG') {
+      list = list.filter((i) => !i.sprintId);
+    } else if (selectedSprintFilter !== 'ALL') {
+      list = list.filter((i) => i.sprintId === selectedSprintFilter);
+    }
+    return list;
+  }, [issues, activeProjectId, selectedSprintFilter, activeSprint]);
 
   const handleDragStart = (e: React.DragEvent, issue: Issue) => {
     if (!canEdit) return;
@@ -128,13 +152,32 @@ export const BoardPage: React.FC = () => {
         title={activeProject ? `${activeProject.name} Board` : 'Active Sprint Board'}
         subtitle="Drag and drop cards across swimlanes to update real-time sprint status."
         actions={
-          <Button
-            variant="primary"
-            leftIcon={<Plus className="w-4 h-4" />}
-            onClick={() => setIsQuickCreateOpen(true)}
-          >
-            Add Card
-          </Button>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 px-2.5 py-1.5 rounded-lg shadow-sm">
+              <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+              <select
+                value={selectedSprintFilter}
+                onChange={(e) => setSelectedSprintFilter(e.target.value)}
+                className="text-xs bg-transparent text-zinc-800 dark:text-zinc-200 focus:outline-none cursor-pointer"
+              >
+                <option value="ACTIVE">{activeSprint ? `Active: ${activeSprint.name}` : 'Active Sprint (None)'}</option>
+                <option value="ALL">All Project Issues</option>
+                <option value="BACKLOG">Backlog Only</option>
+                {projectSprints.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name} ({s.status})</option>
+                ))}
+              </select>
+            </div>
+            {canEdit && (
+              <Button
+                variant="primary"
+                leftIcon={<Plus className="w-4 h-4" />}
+                onClick={() => setIsQuickCreateOpen(true)}
+              >
+                Add Card
+              </Button>
+            )}
+          </div>
         }
       />
 

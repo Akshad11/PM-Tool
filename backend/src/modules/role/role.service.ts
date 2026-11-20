@@ -5,9 +5,12 @@ import { DatabaseService } from '../../database/database.service';
 export class RoleService {
   constructor(private readonly db: DatabaseService) {}
 
-  async findAll() {
+  async findAll(tenantId?: string) {
     return this.db.role.findMany({
-      where: { deletedAt: null },
+      where: {
+        deletedAt: null,
+        ...(tenantId ? { OR: [{ tenantId }, { isSystem: true, tenantId: null }] } : {}),
+      },
       include: {
         rolePermissions: {
           include: { permission: true },

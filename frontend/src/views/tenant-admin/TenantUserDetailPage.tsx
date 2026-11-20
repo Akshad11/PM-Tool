@@ -13,6 +13,7 @@ import {
   FolderKanban,
   Edit2,
   Trash2,
+  Key,
 } from 'lucide-react';
 import { Button } from '@/components/common/Button';
 import { RoleBadge } from '@/components/common/RoleBadge';
@@ -28,6 +29,8 @@ export const TenantUserDetailPage: React.FC = () => {
     issues,
     setIsChangeRoleOpen,
     setTargetUserForRoleChange,
+    setIsChangePasswordOpen,
+    setTargetUserForPasswordChange,
     showConfirmation,
   } = useUI();
 
@@ -65,6 +68,11 @@ export const TenantUserDetailPage: React.FC = () => {
   const handleChangeRole = () => {
     setTargetUserForRoleChange(user);
     setIsChangeRoleOpen(true);
+  };
+
+  const handleChangePassword = () => {
+    setTargetUserForPasswordChange(user);
+    setIsChangePasswordOpen(true);
   };
 
   return (
@@ -109,6 +117,9 @@ export const TenantUserDetailPage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={handleChangePassword} leftIcon={<Key className="w-3.5 h-3.5" />}>
+              Change Password
+            </Button>
             <Button variant="secondary" size="sm" onClick={handleChangeRole}>
               Change Role
             </Button>

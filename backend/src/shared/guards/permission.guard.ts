@@ -37,6 +37,16 @@ export class PermissionGuard implements CanActivate {
       await this.cache.set(rolesCacheKey, userRoles, 300);
     }
 
+    // Super Administrators and Workspace Administrators have full administrative authority
+    if (userRoles && Array.isArray(userRoles)) {
+      if (
+        userRoles.includes('super_admin') ||
+        userRoles.some((r: string) => r.startsWith('admin_'))
+      ) {
+        return true;
+      }
+    }
+
     // 2. Fetch permissions mapping
     const userPermissions: string[] = [];
     if (userRoles && Array.isArray(userRoles)) {

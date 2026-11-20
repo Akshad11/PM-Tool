@@ -68,13 +68,13 @@ export const BacklogPage: React.FC = () => {
     [sprints, activeProjectId]
   );
 
-  // Group by Azure DevOps Hierarchy
+  // Group by Portfolio Hierarchy (Features & Epics)
   const features = useMemo(
-    () => projectIssues.filter((i) => i.type === 'FEATURE'),
+    () => projectIssues.filter((i) => i.type === 'FEATURE' || i.type === 'EPIC'),
     [projectIssues]
   );
   const userStoriesAndBugs = useMemo(
-    () => projectIssues.filter((i) => i.type === 'STORY' || i.type === 'BUG'),
+    () => projectIssues.filter((i) => i.type === 'STORY' || i.type === 'BUG' || i.type === 'TASK'),
     [projectIssues]
   );
   const unassignedStories = useMemo(
@@ -88,12 +88,20 @@ export const BacklogPage: React.FC = () => {
   );
 
   const canEditIssues =
+    hasPermission('issue.update') ||
     hasPermission('EDIT_ISSUES') ||
     authRole === 'TENANT_ADMIN' ||
     authRole === 'SUPER_ADMIN';
 
   const canCreateIssues =
+    hasPermission('issue.create') ||
     hasPermission('CREATE_ISSUE') ||
+    authRole === 'TENANT_ADMIN' ||
+    authRole === 'SUPER_ADMIN';
+
+  const canCreateFeatures =
+    hasPermission('feature.create') ||
+    hasPermission('CREATE_FEATURE') ||
     authRole === 'TENANT_ADMIN' ||
     authRole === 'SUPER_ADMIN';
 
@@ -151,7 +159,6 @@ export const BacklogPage: React.FC = () => {
         type: 'STORY',
         status: 'TODO',
         priority: 'MEDIUM',
-        storyPoints: 3,
       });
       setInlineNewStoryTitle('');
       setAddingStoryToFeatureId(null);
@@ -179,7 +186,7 @@ export const BacklogPage: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title={`Backlog: ${activeProject.name}`}
-        subtitle={`Azure DevOps Portfolio & Iteration Backlog for ${activeProject.key}. Structure Features, decompose User Stories, and plan Sprints.`}
+        subtitle={`Portfolio & Iteration Backlog for ${activeProject.key}. Structure Features, decompose User Stories, and plan Sprints.`}
         actions={
           <div className="flex items-center gap-2 flex-wrap">
             {/* Estimation Room CTA */}
@@ -240,11 +247,10 @@ export const BacklogPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('FEATURES')}
-              className={`flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-md transition-all ${
-                activeTab === 'FEATURES'
+              className={`flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-md transition-all ${activeTab === 'FEATURES'
                   ? 'bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-2xs'
                   : 'text-zinc-600 dark:text-slate-400 hover:text-zinc-900'
-              }`}
+                }`}
             >
               <Trophy className="w-3.5 h-3.5" />
               <span>Features Backlog ({features.length})</span>
@@ -252,11 +258,10 @@ export const BacklogPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('STORIES')}
-              className={`flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-md transition-all ${
-                activeTab === 'STORIES'
+              className={`flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-md transition-all ${activeTab === 'STORIES'
                   ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-2xs'
                   : 'text-zinc-600 dark:text-slate-400 hover:text-zinc-900'
-              }`}
+                }`}
             >
               <Bookmark className="w-3.5 h-3.5" />
               <span>Stories & Bugs ({unassignedStories.length})</span>
@@ -289,7 +294,7 @@ export const BacklogPage: React.FC = () => {
                       Portfolio Features & Requirements Hierarchy
                     </span>
                   </div>
-                  {canCreateIssues && (
+                  {canCreateFeatures && (
                     <Button
                       variant="secondary"
                       size="sm"
@@ -312,7 +317,7 @@ export const BacklogPage: React.FC = () => {
                     </div>
                     <input
                       type="text"
-                      placeholder="Feature Title (e.g., Biometric Authentication & SSO Integration)"
+                      placeholder="Feature Title (e.g. User Authentication & Authorization)"
                       value={newFeatureTitle}
                       onChange={(e) => setNewFeatureTitle(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-700 rounded-lg text-zinc-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500 font-medium"
@@ -365,10 +370,10 @@ export const BacklogPage: React.FC = () => {
                         totalPts > 0
                           ? Math.round((completedPts / totalPts) * 100)
                           : childStories.length > 0
-                          ? Math.round((completedStories.length / childStories.length) * 100)
-                          : feature.status === 'COMPLETED' || feature.status === 'DONE'
-                          ? 100
-                          : 0;
+                            ? Math.round((completedStories.length / childStories.length) * 100)
+                            : feature.status === 'COMPLETED' || feature.status === 'DONE'
+                              ? 100
+                              : 0;
 
                       const assignee = users.find((u) => u.id === feature.assigneeId);
 
@@ -422,9 +427,8 @@ export const BacklogPage: React.FC = () => {
                                 </div>
                                 <div className="w-full bg-zinc-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
                                   <div
-                                    className={`h-full transition-all duration-300 ${
-                                      percent === 100 ? 'bg-emerald-500' : 'bg-amber-500'
-                                    }`}
+                                    className={`h-full transition-all duration-300 ${percent === 100 ? 'bg-emerald-500' : 'bg-amber-500'
+                                      }`}
                                     style={{ width: `${percent}%` }}
                                   />
                                 </div>
@@ -516,9 +520,8 @@ export const BacklogPage: React.FC = () => {
                                           {story.key}
                                         </span>
                                         <span
-                                          className={`text-xs font-medium text-zinc-800 dark:text-slate-200 truncate ${
-                                            isStoryDone ? 'line-through text-zinc-400 dark:text-slate-500' : ''
-                                          }`}
+                                          className={`text-xs font-medium text-zinc-800 dark:text-slate-200 truncate ${isStoryDone ? 'line-through text-zinc-400 dark:text-slate-500' : ''
+                                            }`}
                                         >
                                           {story.title}
                                         </span>
@@ -699,11 +702,10 @@ export const BacklogPage: React.FC = () => {
                             {sprint.name}
                           </span>
                           <span
-                            className={`text-[10px] px-2 py-0.5 rounded font-bold ${
-                              sprint.status === 'ACTIVE'
+                            className={`text-[10px] px-2 py-0.5 rounded font-bold ${sprint.status === 'ACTIVE'
                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                 : 'bg-zinc-100 text-zinc-600 border border-zinc-200'
-                            }`}
+                              }`}
                           >
                             {sprint.status}
                           </span>

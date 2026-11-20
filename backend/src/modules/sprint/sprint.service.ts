@@ -1,9 +1,14 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+} from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 
 @Injectable()
 export class SprintService {
-  constructor(private readonly db: DatabaseService) {}
+  constructor(private readonly db: DatabaseService) { }
 
   async getEmployeeProjectIds(userId: string, tenantId: string): Promise<string[] | null> {
     const userRoles = await this.db.userRole.findMany({
@@ -86,7 +91,7 @@ export class SprintService {
           ? s.startDate.toISOString().split('T')[0]
           : undefined,
         endDate: s.endDate ? s.endDate.toISOString().split('T')[0] : undefined,
-        velocity: s.velocity || 30,
+        velocity: s.velocity ?? completedPoints,
         totalPoints,
         completedPoints,
       };
@@ -110,7 +115,7 @@ export class SprintService {
     }
 
     const completedPoints = sprint.issues
-      .filter((i) => i.status === 'DONE')
+      .filter((i) => i.status === 'DONE' || i.status === 'COMPLETED')
       .reduce((acc, curr) => acc + (curr.storyPoints || 0), 0);
     const totalPoints = sprint.issues.reduce(
       (acc, curr) => acc + (curr.storyPoints || 0),
@@ -129,7 +134,7 @@ export class SprintService {
       endDate: sprint.endDate
         ? sprint.endDate.toISOString().split('T')[0]
         : undefined,
-      velocity: sprint.velocity || 30,
+      velocity: sprint.velocity ?? completedPoints,
       totalPoints,
       completedPoints,
     };
@@ -168,16 +173,86 @@ export class SprintService {
   }
 
   async startSprint(tenantId: string, sprintId: string) {
-    return this.update(tenantId, sprintId, {
-      status: 'ACTIVE',
-      startDate: new Date(),
+    const sprint = await this.db.sprint.findFirst({
+      where: { id: sprintId, tenantId },
+    });
+    if (!sprint) throw new NotFoundException('Sprint not found');
+
+    // In Scrum, verify whether another sprint is already ACTIVE in this project
+    const activeSprint = await this.db.sprint.findFirst({
+      where: {
+        tenantId,
+        projectId: sprint.projectId,
+        status: 'ACTIVE',
+        id: { not: sprintId },
+      },
+    });
+    if (activeSprint) {
+      throw new BadRequestException(
+        `Sprint "${activeSprint.name}" is already active in this project. Complete it before starting another sprint.`
+      );
+    }
+
+    const startDate = new Date();
+    const endDate = sprint.endDate || new Date(startDate.getTime() + 14 * 24 * 60 * 60 * 1000);
+
+    return this.db.sprint.update({
+      where: { id: sprintId },
+      data: {
+        status: 'ACTIVE',
+        startDate,
+        endDate,
+      },
     });
   }
 
-  async completeSprint(tenantId: string, sprintId: string) {
-    return this.update(tenantId, sprintId, {
-      status: 'COMPLETED',
-      endDate: new Date(),
+  async completeSprint(tenantId: string, sprintId: string, targetSprintId?: string | null) {
+    const sprint = await this.db.sprint.findFirst({
+      where: { id: sprintId, tenantId },
+      include: { issues: true },
+    });
+    if (!sprint) throw new NotFoundException('Sprint not found');
+
+    const completedIssues = sprint.issues.filter(
+      (i) => i.status === 'DONE' || i.status === 'COMPLETED'
+    );
+    const completedPoints = completedIssues.reduce(
+      (acc, curr) => acc + (curr.storyPoints || 0),
+      0
+    );
+    const totalPoints = sprint.issues.reduce(
+      (acc, curr) => acc + (curr.storyPoints || 0),
+      0
+    );
+
+    // Calculate actual sprint velocity from completed story points
+    const velocity = completedPoints;
+
+    // Move incomplete issues to targetSprintId (or backlog if null/unspecified)
+    const incompleteIssues = sprint.issues.filter(
+      (i) => i.status !== 'DONE' && i.status !== 'COMPLETED'
+    );
+
+    if (incompleteIssues.length > 0) {
+      await this.db.issue.updateMany({
+        where: {
+          id: { in: incompleteIssues.map((i) => i.id) },
+        },
+        data: {
+          sprintId: targetSprintId || null,
+        },
+      });
+    }
+
+    return this.db.sprint.update({
+      where: { id: sprintId },
+      data: {
+        status: 'COMPLETED',
+        endDate: new Date(),
+        completedPoints,
+        totalPoints,
+        velocity,
+      },
     });
   }
 
