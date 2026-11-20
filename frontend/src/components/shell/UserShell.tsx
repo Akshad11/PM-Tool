@@ -267,10 +267,12 @@ export const UserShell: React.FC<UserShellProps> = ({ children }) => {
               <button
                 type="button"
                 onClick={() => setIsQuickCreateOpen(true)}
+                title="Create New Issue (Alt+C)"
                 className="w-full h-7 bg-zinc-900 hover:bg-zinc-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white text-xs font-medium rounded-[5px] flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Create Issue</span>
+                <kbd className="text-[9px] font-mono opacity-60 ml-1">Alt+C</kbd>
               </button>
             </div>
           )}

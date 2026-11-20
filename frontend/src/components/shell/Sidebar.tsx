@@ -115,7 +115,7 @@ export const Sidebar: React.FC = () => {
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Issue</span>
-              <kbd className="text-[9px] font-mono text-zinc-400 ml-1">C</kbd>
+              <kbd className="text-[9px] font-mono text-zinc-400 ml-1">Alt+C</kbd>
             </button>
           </div>
         )}

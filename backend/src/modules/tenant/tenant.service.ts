@@ -260,127 +260,148 @@ export class TenantService {
       await this.db.userRole.create({
         data: { userId: user.id, roleId: customRole.id },
       });
-    } else if (data.presetRole || data.role) {
-      // 2. Preset role mapping
-      const presetKey = (data.presetRole || data.role).toLowerCase();
-      let roleCode = `${tenantId.slice(0, 8)}_developer`;
-      let roleName = 'Contributor / Developer';
-      let presetPermCodes = [
-        'issue.view',
-        'issue.create',
-        'issue.edit_own',
-        'issue.assign',
-        'subtask.manage',
-        'comments.create',
-        'sprint.view',
-      ];
-
-      if (presetKey.includes('admin')) {
-        roleCode = `admin_${tenantId.replace(/-/g, '_')}`;
-        roleName = 'Tenant Administrator';
-        presetPermCodes = [
-          'project.view',
-          'project.create',
-          'project.edit',
-          'sprint.view',
-          'sprint.manage',
-          'board.reorder',
-          'issue.view',
-          'issue.create',
-          'issue.edit_own',
-          'issue.edit_all',
-          'issue.assign',
-          'issue.delete',
-          'subtask.manage',
-          'comments.create',
-          'attachments.upload',
-          'team.view',
-          'role.manage',
-          'user.manage',
-          'settings.update',
-        ];
-      } else if (presetKey.includes('manager') || presetKey.includes('lead')) {
-        roleCode = `${tenantId.slice(0, 8)}_manager`;
-        roleName = 'Project Lead / Manager';
-        presetPermCodes = [
-          'project.view',
-          'project.create',
-          'project.edit',
-          'sprint.view',
-          'sprint.manage',
-          'board.reorder',
-          'issue.view',
-          'issue.create',
-          'issue.edit_own',
-          'issue.edit_all',
-          'issue.assign',
-          'issue.delete',
-          'subtask.manage',
-          'comments.create',
-          'team.view',
-        ];
-      } else if (presetKey.includes('devops') || presetKey.includes('release')) {
-        roleCode = `${tenantId.slice(0, 8)}_devops`;
-        roleName = 'DevOps / Release Engineer';
-        presetPermCodes = [
-          'project.view',
-          'issue.view',
-          'issue.create',
-          'issue.edit_own',
-          'issue.edit_all',
-          'issue.assign',
-          'subtask.manage',
-          'comments.create',
-          'sprint.view',
-          'board.reorder',
-          'attachments.upload',
-        ];
-      } else if (presetKey.includes('viewer') || presetKey.includes('stakeholder')) {
-        roleCode = `${tenantId.slice(0, 8)}_viewer`;
-        roleName = 'Viewer / Stakeholder';
-        presetPermCodes = ['project.view', 'sprint.view', 'issue.view', 'team.view'];
-      }
-
-      const role = await this.db.role.upsert({
-        where: { code: roleCode },
-        update: { name: roleName },
-        create: {
-          tenantId,
-          name: roleName,
-          code: roleCode,
-          description: `Preset role: ${roleName}`,
-          isSystem: roleName === 'Tenant Administrator',
-        },
-      });
-
-      const perms = await this.db.permission.findMany({
-        where: { code: { in: presetPermCodes } },
-      });
-
-      for (const p of perms) {
-        await this.db.rolePermission
-          .upsert({
-            where: { roleId_permissionId: { roleId: role.id, permissionId: p.id } },
-            update: {},
-            create: { roleId: role.id, permissionId: p.id },
-          })
-          .catch(() => { });
-      }
-
-      await this.db.userRole
-        .create({
-          data: { userId: user.id, roleId: role.id },
-        })
-        .catch(() => { });
     } else if (data.roleId) {
-      // Validate roleId belongs strictly to this tenant, not global system role
+      // 2. Direct role assignment by roleId (validate role belongs strictly to this tenant)
       const validRole = await this.db.role.findFirst({
-        where: { id: data.roleId, tenantId },
+        where: { id: data.roleId, tenantId, deletedAt: null },
       });
       if (validRole) {
         await this.db.userRole
           .create({
             data: { userId: user.id, roleId: validRole.id },
+          })
+          .catch(() => { });
+      }
+    } else if (data.presetRole || data.role) {
+      // 3. Match existing tenant role by name or code first (handles custom roles and presets)
+      const roleSearch = (data.presetRole || data.role).trim();
+      const existingTenantRole = await this.db.role.findFirst({
+        where: {
+          tenantId,
+          deletedAt: null,
+          OR: [
+            { name: { equals: roleSearch, mode: 'insensitive' } },
+            { code: { equals: roleSearch, mode: 'insensitive' } },
+          ],
+        },
+      });
+
+      if (existingTenantRole) {
+        await this.db.userRole
+          .create({
+            data: { userId: user.id, roleId: existingTenantRole.id },
+          })
+          .catch(() => { });
+      } else {
+        // Fallback preset role mapping if not yet created
+        const presetKey = roleSearch.toLowerCase();
+        let roleCode = `${tenantId.slice(0, 8)}_developer`;
+        let roleName = 'Contributor / Developer';
+        let presetPermCodes = [
+          'issue.view',
+          'issue.create',
+          'issue.edit_own',
+          'issue.assign',
+          'subtask.manage',
+          'comments.create',
+          'sprint.view',
+        ];
+
+        if (presetKey.includes('admin')) {
+          roleCode = `admin_${tenantId.replace(/-/g, '_')}`;
+          roleName = 'Tenant Administrator';
+          presetPermCodes = [
+            'project.view',
+            'project.create',
+            'project.edit',
+            'sprint.view',
+            'sprint.manage',
+            'board.reorder',
+            'issue.view',
+            'issue.create',
+            'issue.edit_own',
+            'issue.edit_all',
+            'issue.assign',
+            'issue.delete',
+            'subtask.manage',
+            'comments.create',
+            'attachments.upload',
+            'team.view',
+            'role.manage',
+            'user.manage',
+            'settings.update',
+          ];
+        } else if (presetKey.includes('manager') || presetKey.includes('lead')) {
+          roleCode = `${tenantId.slice(0, 8)}_manager`;
+          roleName = 'Project Lead / Manager';
+          presetPermCodes = [
+            'project.view',
+            'project.create',
+            'project.edit',
+            'sprint.view',
+            'sprint.manage',
+            'board.reorder',
+            'issue.view',
+            'issue.create',
+            'issue.edit_own',
+            'issue.edit_all',
+            'issue.assign',
+            'issue.delete',
+            'subtask.manage',
+            'comments.create',
+            'team.view',
+          ];
+        } else if (presetKey.includes('devops') || presetKey.includes('release')) {
+          roleCode = `${tenantId.slice(0, 8)}_devops`;
+          roleName = 'DevOps / Release Engineer';
+          presetPermCodes = [
+            'project.view',
+            'issue.view',
+            'issue.create',
+            'issue.edit_own',
+            'issue.edit_all',
+            'issue.assign',
+            'subtask.manage',
+            'comments.create',
+            'sprint.view',
+            'board.reorder',
+            'attachments.upload',
+          ];
+        } else if (presetKey.includes('viewer') || presetKey.includes('stakeholder')) {
+          roleCode = `${tenantId.slice(0, 8)}_viewer`;
+          roleName = 'Viewer / Stakeholder';
+          presetPermCodes = ['project.view', 'sprint.view', 'issue.view', 'team.view'];
+        }
+
+        const role = await this.db.role.upsert({
+          where: { code: roleCode },
+          update: { name: roleName },
+          create: {
+            tenantId,
+            name: roleName,
+            code: roleCode,
+            description: `Preset role: ${roleName}`,
+            isSystem: roleName === 'Tenant Administrator',
+          },
+        });
+
+        const perms = await this.db.permission.findMany({
+          where: { code: { in: presetPermCodes } },
+        });
+
+        for (const p of perms) {
+          await this.db.rolePermission
+            .upsert({
+              where: { roleId_permissionId: { roleId: role.id, permissionId: p.id } },
+              update: {},
+              create: { roleId: role.id, permissionId: p.id },
+            })
+            .catch(() => { });
+        }
+
+        await this.db.userRole
+          .create({
+            data: { userId: user.id, roleId: role.id },
           })
           .catch(() => { });
       }
@@ -427,24 +448,183 @@ export class TenantService {
     });
   }
 
-  async changeUserRole(tenantId: string, userId: string, roleId: string) {
-    // Validate role belongs strictly to this tenant
-    const validRole = await this.db.role.findFirst({
-      where: { id: roleId, tenantId },
-    });
-    if (!validRole) {
-      throw new NotFoundException('Invalid role for this workspace');
+  async changeUserRole(tenantId: string, userId: string, roleIdOrName: string) {
+    if (!roleIdOrName || !roleIdOrName.trim()) {
+      throw new NotFoundException('Role identifier or name is required');
     }
+
+    // 1. Verify user exists and belongs to this tenant
+    const user = await this.db.user.findFirst({
+      where: { id: userId, tenantId, deletedAt: null },
+    });
+    if (!user) {
+      throw new NotFoundException('User not found in this workspace');
+    }
+
+    // 2. Ensure all 5 standard workspace roles are seeded for this tenant
+    await this.getTenantRoles(tenantId);
+
+    // 3. Resolve role by UUID, exact name, or code
+    const trimmedInput = roleIdOrName.trim();
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmedInput);
+
+    let validRole = await this.db.role.findFirst({
+      where: {
+        tenantId,
+        deletedAt: null,
+        OR: [
+          ...(isUuid ? [{ id: trimmedInput }] : []),
+          { name: { equals: trimmedInput, mode: 'insensitive' } },
+          { code: { equals: trimmedInput, mode: 'insensitive' } },
+        ],
+      },
+    });
+
+    // 4. Fallback search by partial name or keyword (e.g. "Developer" -> "Contributor / Developer")
+    if (!validRole) {
+      const allRoles = await this.db.role.findMany({
+        where: { tenantId, deletedAt: null },
+      });
+      const search = trimmedInput.toLowerCase();
+      validRole =
+        allRoles.find(
+          (r) =>
+            r.name.toLowerCase() === search ||
+            r.name.toLowerCase().includes(search) ||
+            search.includes(r.name.toLowerCase()) ||
+            r.code.toLowerCase().includes(search)
+        ) || null;
+    }
+
+    if (!validRole) {
+      throw new NotFoundException(`Role '${roleIdOrName}' not found for this workspace`);
+    }
+
+    // 5. Update user roles and job title
     await this.db.userRole.deleteMany({ where: { userId } });
     await this.db.userRole.create({
       data: { userId, roleId: validRole.id },
     });
-    return { success: true };
+
+    await this.db.user.update({
+      where: { id: userId },
+      data: { jobTitle: validRole.name },
+    });
+
+    return {
+      success: true,
+      userId,
+      role: validRole.name,
+      roleId: validRole.id,
+      code: validRole.code,
+    };
   }
 
   // Roles Management
   async getTenantRoles(tenantId: string) {
-    let roles = await this.db.role.findMany({
+    const defaultRoles = [
+      {
+        name: 'Tenant Administrator',
+        code: `admin_${tenantId.replace(/-/g, '_')}`,
+        description: 'Full workspace administrator access and policy management',
+        isSystem: true,
+        perms: [
+          'project.view', 'project.create', 'project.edit', 'project.update', 'project.delete',
+          'sprint.view', 'sprint.manage', 'board.reorder',
+          'issue.view', 'issue.create', 'issue.edit_own', 'issue.edit_all', 'issue.assign', 'issue.delete',
+          'subtask.manage', 'comments.create', 'attachments.upload', 'team.view',
+          'role.view', 'role.manage', 'user.view', 'user.manage', 'settings.update',
+          'tenant.update', 'tenant.billing', 'audit.view', 'audit.export',
+        ],
+      },
+      {
+        name: 'Project Lead / Manager',
+        code: `${tenantId.slice(0, 8)}_manager`,
+        description: 'Manage sprints, backlogs, team workloads, and project roadmaps',
+        isSystem: false,
+        perms: [
+          'project.view', 'project.create', 'project.update',
+          'sprint.view', 'sprint.manage', 'board.reorder',
+          'issue.view', 'issue.create', 'issue.edit_own', 'issue.edit_all', 'issue.assign', 'issue.delete',
+          'subtask.manage', 'comments.create', 'attachments.upload', 'team.view',
+        ],
+      },
+      {
+        name: 'Contributor / Developer',
+        code: `${tenantId.slice(0, 8)}_developer`,
+        description: 'Create and update assigned work items, decompose sub-tasks, and log work',
+        isSystem: false,
+        perms: [
+          'project.view', 'sprint.view',
+          'issue.view', 'issue.create', 'issue.edit_own', 'issue.assign',
+          'subtask.manage', 'comments.create', 'attachments.upload', 'team.view',
+        ],
+      },
+      {
+        name: 'DevOps / Release Engineer',
+        code: `${tenantId.slice(0, 8)}_devops`,
+        description: 'Manage deployments, infrastructure sub-tasks, build tags, and release pipelines',
+        isSystem: false,
+        perms: [
+          'project.view', 'sprint.view', 'board.reorder',
+          'issue.view', 'issue.create', 'issue.edit_own', 'issue.edit_all', 'issue.assign',
+          'subtask.manage', 'comments.create', 'attachments.upload',
+        ],
+      },
+      {
+        name: 'Viewer / Stakeholder',
+        code: `${tenantId.slice(0, 8)}_viewer`,
+        description: 'Read-only access to boards, roadmaps, sprint burndowns, and progress metrics',
+        isSystem: false,
+        perms: ['project.view', 'sprint.view', 'issue.view', 'team.view'],
+      },
+    ];
+
+    // Ensure all standard workspace roles exist for this tenant
+    for (const dr of defaultRoles) {
+      let role = await this.db.role.findFirst({
+        where: {
+          tenantId,
+          deletedAt: null,
+          OR: [{ code: dr.code }, { name: dr.name }],
+        },
+      });
+
+      if (!role) {
+        role = await this.db.role
+          .create({
+            data: {
+              tenantId,
+              name: dr.name,
+              code: dr.code,
+              description: dr.description,
+              isSystem: dr.isSystem,
+            },
+          })
+          .catch(async () => {
+            return this.db.role.findFirst({
+              where: { tenantId, OR: [{ code: dr.code }, { name: dr.name }] },
+            });
+          });
+      }
+
+      if (role && dr.perms && dr.perms.length > 0) {
+        const perms = await this.db.permission.findMany({
+          where: { code: { in: dr.perms } },
+        });
+        for (const p of perms) {
+          await this.db.rolePermission
+            .upsert({
+              where: { roleId_permissionId: { roleId: role.id, permissionId: p.id } },
+              update: {},
+              create: { roleId: role.id, permissionId: p.id },
+            })
+            .catch(() => {});
+        }
+      }
+    }
+
+    const roles = await this.db.role.findMany({
       where: {
         tenantId,
         deletedAt: null,
@@ -453,90 +633,60 @@ export class TenantService {
         userRoles: true,
         rolePermissions: { include: { permission: true } },
       },
+      orderBy: [
+        { isSystem: 'desc' },
+        { createdAt: 'asc' },
+      ],
     });
 
-    if (roles.length === 0) {
-      const defaultRoles = [
-        {
-          name: 'Tenant Administrator',
-          code: `admin_${tenantId.replace(/-/g, '_')}`,
-          description: 'Full workspace administrator access',
-          isSystem: true,
-        },
-        {
-          name: 'Project Lead / Manager',
-          code: `${tenantId.slice(0, 8)}_manager`,
-          description: 'Manage sprints, backlogs, and roadmaps',
-          isSystem: false,
-        },
-        {
-          name: 'Contributor / Developer',
-          code: `${tenantId.slice(0, 8)}_developer`,
-          description: 'Create and update assigned work items',
-          isSystem: false,
-        },
-        {
-          name: 'DevOps / Release Engineer',
-          code: `${tenantId.slice(0, 8)}_devops`,
-          description: 'Manage deployments and technical sub-tasks',
-          isSystem: false,
-        },
-        {
-          name: 'Viewer / Stakeholder',
-          code: `${tenantId.slice(0, 8)}_viewer`,
-          description: 'Read-only access to boards and charts',
-          isSystem: false,
-        },
-      ];
-
-      for (const dr of defaultRoles) {
-        await this.db.role
-          .upsert({
-            where: { code: dr.code },
-            create: {
-              tenantId,
-              name: dr.name,
-              code: dr.code,
-              description: dr.description,
-              isSystem: dr.isSystem,
-            },
-            update: { tenantId },
-          })
-          .catch(() => { });
-      }
-
-      roles = await this.db.role.findMany({
-        where: { tenantId, deletedAt: null },
-        include: {
-          userRoles: true,
-          rolePermissions: { include: { permission: true } },
-        },
-      });
-    }
-
-    return roles.map((r) => ({
-      id: r.id,
-      name: r.name,
-      description: r.description || '',
-      isSystem: r.isSystem,
-      userCount: r.userRoles.length,
-      permissions: [
-        {
-          module: 'Issues',
-          read: true,
-          create: true,
-          update: true,
-          delete: !r.isSystem,
-        },
-        {
-          module: 'Projects',
-          read: true,
-          create: true,
-          update: true,
-          delete: false,
-        },
-      ],
-    }));
+    return roles.map((r) => {
+      const permCodes = r.rolePermissions.map((rp: any) => rp.permission.code);
+      return {
+        id: r.id,
+        name: r.name,
+        code: r.code,
+        description: r.description || '',
+        isSystem: r.isSystem,
+        userCount: r.userRoles.length,
+        permissions: [
+          {
+            module: 'Issues',
+            read: permCodes.some((c: string) => c.startsWith('issue.view')),
+            create: permCodes.some((c: string) => c === 'issue.create'),
+            update: permCodes.some((c: string) => c === 'issue.update' || c === 'issue.edit_own' || c === 'issue.edit_all'),
+            delete: permCodes.some((c: string) => c === 'issue.delete'),
+          },
+          {
+            module: 'Projects',
+            read: permCodes.some((c: string) => c.startsWith('project.view')),
+            create: permCodes.some((c: string) => c === 'project.create'),
+            update: permCodes.some((c: string) => c.startsWith('project.update') || c.startsWith('project.edit')),
+            delete: permCodes.some((c: string) => c === 'project.delete'),
+          },
+          {
+            module: 'Sprints',
+            read: permCodes.some((c: string) => c.startsWith('sprint.view')),
+            create: permCodes.some((c: string) => c.startsWith('sprint.manage')),
+            update: permCodes.some((c: string) => c.startsWith('sprint.manage') || c.startsWith('board.reorder')),
+            delete: permCodes.some((c: string) => c.startsWith('sprint.manage')),
+          },
+          {
+            module: 'Teams',
+            read: permCodes.some((c: string) => c.startsWith('team.view')),
+            create: permCodes.some((c: string) => c === 'user.manage'),
+            update: permCodes.some((c: string) => c === 'user.manage'),
+            delete: permCodes.some((c: string) => c === 'user.manage'),
+          },
+          {
+            module: 'Settings',
+            read: permCodes.some((c: string) => c.startsWith('settings.') || c.startsWith('tenant.')),
+            create: permCodes.some((c: string) => c.startsWith('settings.')),
+            update: permCodes.some((c: string) => c.startsWith('settings.') || c.startsWith('tenant.')),
+            delete: permCodes.some((c: string) => c === 'tenant.delete'),
+          },
+        ],
+      };
+    });
   }
 
   async createTenantRole(tenantId: string, data: any) {

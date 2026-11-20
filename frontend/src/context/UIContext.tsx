@@ -890,15 +890,46 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   // Keyboard shortcut listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      // Cmd+K / Ctrl+K: Command Palette
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setIsCommandPaletteOpen((prev) => !prev);
+        return;
       }
-      if ((e.metaKey || e.ctrlKey) && e.key === 'b') {
+
+      // Cmd+B / Ctrl+B: Toggle Sidebar
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
         e.preventDefault();
         setSidebarCollapsed((prev) => !prev);
+        return;
       }
-      if (e.key === 'c' && !['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement).tagName)) {
+
+      // STRICT: Never intercept Ctrl+C or Cmd+C so standard copy works everywhere!
+      if (e.ctrlKey || e.metaKey) {
+        return;
+      }
+
+      // Check if user is typing in an editable field
+      const target = e.target as HTMLElement | null;
+      const isInput =
+        target &&
+        (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+          target.isContentEditable ||
+          target.getAttribute('contenteditable') === 'true');
+
+      if (isInput) {
+        return;
+      }
+
+      // Quick Create Issue: Alt+C, Alt+N, or Shift+C (only if no text is selected)
+      const isAltTrigger = e.altKey && ['c', 'n'].includes(e.key.toLowerCase());
+      const isShiftTrigger =
+        e.shiftKey &&
+        !e.altKey &&
+        ['c', 'n'].includes(e.key.toLowerCase()) &&
+        !(typeof window !== 'undefined' && window.getSelection()?.toString());
+
+      if (isAltTrigger || isShiftTrigger) {
         e.preventDefault();
         if (authRole !== 'SUPER_ADMIN') {
           setIsQuickCreateOpen(true);
@@ -1383,10 +1414,73 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     loadData();
   };
 
-  const changeUserRole = async (userId: string, newRole: string) => {
-    await api.patch(`/tenant/users/${userId}/role`, { roleId: newRole });
-    addToast(`User role updated`, 'success');
-    loadData();
+  const changeUserRole = async (userId: string, newRoleIdOrName: string) => {
+    try {
+      // Find role definition from loaded roles to pass id and name cleanly
+      const matchedRole = roles.find(
+        (r) =>
+          r.id === newRoleIdOrName ||
+          r.name.toLowerCase() === newRoleIdOrName.toLowerCase() ||
+          r.code?.toLowerCase() === newRoleIdOrName.toLowerCase()
+      );
+      const roleIdToSend = matchedRole?.id || newRoleIdOrName;
+      const roleName = matchedRole?.name || newRoleIdOrName;
+
+      const res = await api.patch(`/tenant/users/${userId}/role`, {
+        roleId: roleIdToSend,
+        role: roleName,
+      });
+
+      const finalRoleName = res?.role || roleName;
+      const finalRoleId = res?.roleId || roleIdToSend;
+
+      // Update users array immediately
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === userId
+            ? { ...u, role: finalRoleName, roleId: finalRoleId, title: finalRoleName }
+            : u
+        )
+      );
+
+      // Update selectedUserForDetail if currently viewing this user
+      setSelectedUserForDetail((prev) =>
+        prev && prev.id === userId
+          ? { ...prev, role: finalRoleName, roleId: finalRoleId, title: finalRoleName }
+          : prev
+      );
+
+      // Update targetUserForRoleChange
+      setTargetUserForRoleChange((prev) =>
+        prev && prev.id === userId
+          ? { ...prev, role: finalRoleName, roleId: finalRoleId, title: finalRoleName }
+          : prev
+      );
+
+      // Update currentUser if updating self
+      if (currentUser?.id === userId) {
+        setCurrentUser((prev) => ({
+          ...prev,
+          role: finalRoleName,
+        }));
+      }
+
+      addToast({
+        title: 'Role Updated',
+        description: `User role has been changed to ${finalRoleName}.`,
+        type: 'success',
+      });
+
+      await loadData();
+    } catch (err: any) {
+      console.error('Failed to change user role:', err);
+      addToast({
+        title: 'Role Update Failed',
+        description: err?.message || 'Failed to update user role.',
+        type: 'error',
+      });
+      throw err;
+    }
   };
 
   // Role APIs

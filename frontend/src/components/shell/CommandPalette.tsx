@@ -64,7 +64,7 @@ export const CommandPalette: React.FC = () => {
         id: 'cmd-create-issue',
         category: 'Actions',
         title: 'Create new issue',
-        subtitle: 'Shortcut: C',
+        subtitle: 'Shortcut: Alt+C',
         icon: <Plus className="w-3.5 h-3.5 text-zinc-600" />,
         run: () => {
           setIsCommandPaletteOpen(false);

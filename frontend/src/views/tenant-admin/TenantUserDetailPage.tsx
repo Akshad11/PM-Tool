@@ -20,6 +20,7 @@ import { RoleBadge } from '@/components/common/RoleBadge';
 export const TenantUserDetailPage: React.FC = () => {
   const {
     selectedUserForDetail,
+    users,
     navigateTo,
     deactivateUser,
     updateUser,
@@ -30,7 +31,8 @@ export const TenantUserDetailPage: React.FC = () => {
     showConfirmation,
   } = useUI();
 
-  const user = selectedUserForDetail;
+  // Pick freshest user data from users list, falling back to selectedUserForDetail
+  const user = users.find((u) => u.id === selectedUserForDetail?.id) || selectedUserForDetail;
 
   if (!user) {
     return (

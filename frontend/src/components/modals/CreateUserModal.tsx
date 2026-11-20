@@ -145,6 +145,7 @@ export const CreateUserModal: React.FC = () => {
     setIsCreateUserOpen,
     createUser,
     teams,
+    roles,
     fetchPermissions,
   } = useUI();
 
@@ -160,6 +161,7 @@ export const CreateUserModal: React.FC = () => {
 
   // Permission Mode: 'preset' vs 'custom'
   const [permissionMode, setPermissionMode] = useState<'preset' | 'custom'>('preset');
+  const [selectedRoleId, setSelectedRoleId] = useState<string>('');
   const [selectedPresetRole, setSelectedPresetRole] = useState<'developer' | 'manager' | 'devops' | 'viewer' | 'admin'>('developer');
 
   // Custom Matrix State
@@ -197,6 +199,15 @@ export const CreateUserModal: React.FC = () => {
       if (teams.length > 0 && !teamId) {
         setTeamId(teams[0].id);
       }
+      if (roles.length > 0 && !selectedRoleId) {
+        const defaultRole =
+          roles.find((r) => !r.isSystem && r.name.toLowerCase().includes('developer')) ||
+          roles.find((r) => !r.isSystem) ||
+          roles[0];
+        if (defaultRole) {
+          setSelectedRoleId(defaultRole.id);
+        }
+      }
 
       // Attempt to load live permissions from backend
       fetchPermissions().then((data) => {
@@ -205,7 +216,7 @@ export const CreateUserModal: React.FC = () => {
         }
       });
     }
-  }, [isCreateUserOpen, teams]);
+  }, [isCreateUserOpen, teams, roles]);
 
   if (!isCreateUserOpen) return null;
 
@@ -250,16 +261,20 @@ export const CreateUserModal: React.FC = () => {
       const firstName = parts[0] || '';
       const lastName = parts.slice(1).join(' ') || '';
 
+      const selectedRoleObj = roles.find((r) => r.id === selectedRoleId);
+
       await createUser({
         firstName,
         lastName,
         fullName: fullName.trim(),
         email: email.trim().toLowerCase(),
-        jobTitle: jobTitle.trim(),
+        jobTitle: jobTitle.trim() || selectedRoleObj?.name || 'Developer',
         department: department.trim(),
         teamId: teamId || undefined,
         password: password || undefined,
-        presetRole: permissionMode === 'preset' ? selectedPresetRole : undefined,
+        roleId: permissionMode === 'preset' ? (selectedRoleId || undefined) : undefined,
+        role: permissionMode === 'preset' ? (selectedRoleObj?.name || selectedPresetRole) : undefined,
+        presetRole: permissionMode === 'preset' ? (selectedRoleObj?.name || selectedPresetRole) : undefined,
         customPermissions: permissionMode === 'custom' ? selectedPermissions : undefined,
         status: 'ACTIVE',
       });
@@ -268,6 +283,7 @@ export const CreateUserModal: React.FC = () => {
       setFullName('');
       setEmail('');
       setPassword('');
+      setSelectedRoleId('');
       setIsCreateUserOpen(false);
     } catch (err: any) {
       console.error(err);
@@ -473,46 +489,124 @@ export const CreateUserModal: React.FC = () => {
               </div>
             </div>
 
-            {/* TAB 1: PRESET ROLES */}
+            {/* TAB 1: WORKSPACE ROLES (ALL STANDARD + CUSTOM ROLES) */}
             {permissionMode === 'preset' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                {PRESET_ROLES_CONFIG.map((preset) => {
-                  const isSelected = selectedPresetRole === preset.id;
-                  return (
-                    <div
-                      key={preset.id}
-                      onClick={() => setSelectedPresetRole(preset.id as any)}
-                      className={`relative p-3.5 rounded-xl border transition-all cursor-pointer ${
-                        isSelected
-                          ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-500/10 ring-1 ring-blue-500'
-                          : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-800/40 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/70 hover:border-zinc-300 dark:hover:border-zinc-700'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                              isSelected ? 'border-blue-500 bg-blue-500' : 'border-zinc-400 dark:border-zinc-600'
-                            }`}
-                          >
-                            {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                          </span>
-                          <h4 className="text-xs font-semibold text-zinc-900 dark:text-white">{preset.name}</h4>
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">
+                  <span>Available Roles ({roles.length > 0 ? roles.length : PRESET_ROLES_CONFIG.length}):</span>
+                  <span>Select any standard role or custom role created for this workspace</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[340px] overflow-y-auto pr-1">
+                  {roles.length > 0 ? (
+                    roles.map((role) => {
+                      const isSelected = selectedRoleId === role.id;
+                      const isSystem = role.isSystem;
+                      const lowerName = role.name.toLowerCase();
+
+                      let badgeText = 'Custom Role';
+                      let badgeColor = 'border-purple-500/40 bg-purple-500/10 text-purple-700 dark:text-purple-300';
+                      let highlight = 'Custom permission set configured in Tenant Custom Roles';
+
+                      if (isSystem || lowerName.includes('admin')) {
+                        badgeText = 'Workspace Admin';
+                        badgeColor = 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400';
+                        highlight = 'Full workspace administrative access and settings control';
+                      } else if (lowerName.includes('manager') || lowerName.includes('lead')) {
+                        badgeText = 'Leadership';
+                        badgeColor = 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-400';
+                        highlight = 'Sprint iterations, backlog grooming, and team workload delegation';
+                      } else if (lowerName.includes('developer') || lowerName.includes('contributor')) {
+                        badgeText = 'Popular';
+                        badgeColor = 'border-blue-500/40 bg-blue-500/10 text-blue-700 dark:text-blue-400';
+                        highlight = 'Execute tasks, decompose sub-tasks, and log sprint work';
+                      } else if (lowerName.includes('devops') || lowerName.includes('release')) {
+                        badgeText = 'Operations';
+                        badgeColor = 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400';
+                        highlight = 'Deployments, infrastructure sub-tasks, and release tags';
+                      } else if (lowerName.includes('viewer') || lowerName.includes('stakeholder')) {
+                        badgeText = 'Read-only';
+                        badgeColor = 'border-zinc-400/40 bg-zinc-500/10 text-zinc-600 dark:text-zinc-400';
+                        highlight = 'Audit & observer access to boards, metrics, and roadmaps';
+                      }
+
+                      return (
+                        <div
+                          key={role.id}
+                          onClick={() => setSelectedRoleId(role.id)}
+                          className={`relative p-3.5 rounded-xl border transition-all cursor-pointer ${
+                            isSelected
+                              ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-500/10 ring-1 ring-blue-500 shadow-2xs'
+                              : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-800/40 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/70 hover:border-zinc-300 dark:hover:border-zinc-700'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2 mb-1.5">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 ${
+                                  isSelected ? 'border-blue-500 bg-blue-500' : 'border-zinc-400 dark:border-zinc-600'
+                                }`}
+                              >
+                                {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                              </span>
+                              <h4 className="text-xs font-semibold text-zinc-900 dark:text-white truncate">
+                                {role.name}
+                              </h4>
+                            </div>
+                            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${badgeColor}`}>
+                              {badgeText}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed mb-2 pl-5 line-clamp-2">
+                            {role.description || highlight}
+                          </p>
+                          <div className="pl-5 flex items-center gap-1.5 text-[10px] text-zinc-500 dark:text-zinc-400">
+                            <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                            <span className="truncate">{highlight}</span>
+                          </div>
                         </div>
-                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${preset.color}`}>
-                          {preset.badge}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed mb-2 pl-5">
-                        {preset.description}
-                      </p>
-                      <div className="pl-5 flex items-center gap-1 text-[10px] text-zinc-500 dark:text-zinc-400">
-                        <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                        <span>{preset.highlight}</span>
-                      </div>
-                    </div>
-                  );
-                })}
+                      );
+                    })
+                  ) : (
+                    PRESET_ROLES_CONFIG.map((preset) => {
+                      const isSelected = selectedPresetRole === preset.id;
+                      return (
+                        <div
+                          key={preset.id}
+                          onClick={() => setSelectedPresetRole(preset.id as any)}
+                          className={`relative p-3.5 rounded-xl border transition-all cursor-pointer ${
+                            isSelected
+                              ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-500/10 ring-1 ring-blue-500'
+                              : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-800/40 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/70 hover:border-zinc-300 dark:hover:border-zinc-700'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2 mb-1.5">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                                  isSelected ? 'border-blue-500 bg-blue-500' : 'border-zinc-400 dark:border-zinc-600'
+                                }`}
+                              >
+                                {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                              </span>
+                              <h4 className="text-xs font-semibold text-zinc-900 dark:text-white">{preset.name}</h4>
+                            </div>
+                            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${preset.color}`}>
+                              {preset.badge}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed mb-2 pl-5">
+                            {preset.description}
+                          </p>
+                          <div className="pl-5 flex items-center gap-1 text-[10px] text-zinc-500 dark:text-zinc-400">
+                            <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                            <span>{preset.highlight}</span>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
               </div>
             )}
 

@@ -246,6 +246,7 @@ export interface RolePermission {
 export interface RoleDef {
   id: string;
   name: string;
+  code?: string;
   description: string;
   isSystem: boolean;
   userCount: number;

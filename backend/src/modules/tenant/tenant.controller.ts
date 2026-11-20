@@ -62,9 +62,12 @@ export class TenantController {
     @CurrentUser() user: any,
     @Param('userId') userId: string,
     @Body('roleId') roleId: string,
+    @Body('roleId') roleId?: string,
+    @Body('role') role?: string,
   ) {
     const tenantId = user.tenantId || '00000000-0000-0000-0000-000000000001';
     return this.tenantService.changeUserRole(tenantId, userId, roleId);
+    return this.tenantService.changeUserRole(tenantId, userId, roleId || role || '');
   }
 
   // Roles

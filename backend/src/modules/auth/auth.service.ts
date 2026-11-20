@@ -431,7 +431,12 @@ export class AuthService {
       email: user.email,
       name: user.name || user.email.split('@')[0],
       avatar: user.avatar,
-      role: roles[0] || 'Developer',
+      role:
+        filteredRolesData[0]?.role?.name ||
+        filteredRolesData[0]?.role?.code ||
+        roles[0] ||
+        user.jobTitle ||
+        'Developer',
       authRole,
       roles,
       permissions: Array.from(new Set(permissions)),
