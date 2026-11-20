@@ -15,7 +15,7 @@ import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 @Controller('tenant')
 @UseGuards(JwtAuthGuard)
 export class TenantController {
-  constructor(private readonly tenantService: TenantService) {}
+  constructor(private readonly tenantService: TenantService) { }
 
   @Get('dashboard')
   async getDashboard(@CurrentUser() user: any) {
