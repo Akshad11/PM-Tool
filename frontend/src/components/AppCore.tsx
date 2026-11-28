@@ -165,7 +165,10 @@ const UserContentRouter: React.FC = () => {
     currentUser?.authRole === 'TENANT_ADMIN' ||
     currentUser?.authRole === 'SUPER_ADMIN' ||
     (currentUser?.role && currentUser?.role.toLowerCase().includes('admin')) ||
+    (currentUser?.role && (currentUser?.role.toLowerCase().includes('manager') || currentUser?.role.toLowerCase().includes('lead'))) ||
     currentUser?.permissions?.includes('project.manage') ||
+    currentUser?.permissions?.includes('project.create') ||
+    currentUser?.permissions?.includes('project.view') ||
     currentUser?.permissions?.includes('team.manage');
 
   switch (currentPage) {

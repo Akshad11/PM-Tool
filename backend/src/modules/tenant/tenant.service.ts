@@ -728,10 +728,10 @@ export class TenantService {
         isSystem: false,
         perms: [
           'feature.view', 'feature.create', 'feature.update', 'feature.delete',
-          'project.view', 'project.create', 'project.update',
+          'project.view', 'project.create', 'project.update', 'project.manage', 'project.delete', 'project.edit',
           'sprint.view', 'sprint.manage', 'board.reorder',
-          'issue.view', 'issue.create', 'issue.edit_own', 'issue.edit_all', 'issue.assign', 'issue.delete',
-          'subtask.manage', 'comments.create', 'attachments.upload', 'team.view',
+          'issue.view', 'issue.create', 'issue.update', 'issue.edit_own', 'issue.edit_all', 'issue.assign', 'issue.delete',
+          'subtask.manage', 'comments.create', 'attachments.upload', 'team.view', 'user.view', 'role.view', 'audit.view',
         ],
       },
       {
@@ -744,6 +744,7 @@ export class TenantService {
           'project.view', 'sprint.view',
           'issue.view', 'issue.create', 'issue.edit_own', 'issue.assign',
           'subtask.manage', 'comments.create', 'attachments.upload', 'team.view',
+          'user.view', 'role.view',
         ],
       },
       {
@@ -756,6 +757,7 @@ export class TenantService {
           'project.view', 'sprint.view', 'board.reorder',
           'issue.view', 'issue.create', 'issue.edit_own', 'issue.edit_all', 'issue.assign',
           'subtask.manage', 'comments.create', 'attachments.upload',
+          'user.view', 'role.view',
         ],
       },
       {
@@ -763,7 +765,7 @@ export class TenantService {
         code: `${tenantId.slice(0, 8)}_viewer`,
         description: 'Read-only access to boards, roadmaps, sprint burndowns, and progress metrics',
         isSystem: false,
-        perms: ['feature.view', 'project.view', 'sprint.view', 'issue.view', 'team.view'],
+        perms: ['feature.view', 'project.view', 'sprint.view', 'issue.view', 'team.view', 'user.view', 'role.view'],
       },
     ];
 

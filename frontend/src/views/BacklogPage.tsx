@@ -161,10 +161,10 @@ export const BacklogPage: React.FC = () => {
         priority: 'MEDIUM',
       });
       setInlineNewStoryTitle('');
-      setAddingStoryToFeatureId(null);
-      // Auto-expand parent feature
+      // Auto-expand parent feature and keep inline add ready for next story
       setExpandedFeatureIds((prev) => ({ ...prev, [parentFeatureId]: true }));
-      addToast('User story linked to Feature', 'success');
+    } catch (err: any) {
+      addToast(`Failed to add story: ${err.message}`, 'error');
     } finally {
       setIsAddingStory(false);
     }

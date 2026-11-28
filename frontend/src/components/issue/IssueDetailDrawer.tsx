@@ -40,6 +40,7 @@ export const IssueDetailDrawer: React.FC = () => {
     selectedIssueId,
     setSelectedIssueId,
     issues,
+    createIssue,
     updateIssue,
     deleteIssue,
     users,
@@ -64,6 +65,13 @@ export const IssueDetailDrawer: React.FC = () => {
   const [isAddingSubtask, setIsAddingSubtask] = useState(false);
   const [newLabelInput, setNewLabelInput] = useState('');
   const [showAddLabel, setShowAddLabel] = useState(false);
+
+  // Child Story state for Feature work items
+  const [isAddingChildStory, setIsAddingChildStory] = useState(false);
+  const [newStoryTitle, setNewStoryTitle] = useState('');
+  const [newStoryPoints, setNewStoryPoints] = useState<number>(3);
+  const [newStoryAssigneeId, setNewStoryAssigneeId] = useState<string>('');
+  const [isSavingStory, setIsSavingStory] = useState(false);
 
   const issue = issues.find((i) => i.id === selectedIssueId);
 
@@ -95,6 +103,27 @@ export const IssueDetailDrawer: React.FC = () => {
     });
     setNewSubtaskTitle('');
     setIsAddingSubtask(false);
+  };
+
+  const handleAddChildStorySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newStoryTitle.trim()) return;
+    setIsSavingStory(true);
+    try {
+      await createIssue({
+        projectId: issue.projectId,
+        parentId: issue.id,
+        title: newStoryTitle.trim(),
+        type: 'STORY',
+        status: 'TODO',
+        priority: 'MEDIUM',
+        storyPoints: newStoryPoints,
+        assigneeId: newStoryAssigneeId || currentUser.id,
+      });
+      setNewStoryTitle('');
+    } finally {
+      setIsSavingStory(false);
+    }
   };
 
   const handleAddLabel = () => {
@@ -348,7 +377,7 @@ export const IssueDetailDrawer: React.FC = () => {
         </div>
 
         {/* Parent Work Item in Azure DevOps Hierarchy */}
-        {issue.type !== 'FEATURE' && (
+        {issue.type !== 'FEATURE' ? (
           <div>
             <label className="text-[11px] font-medium text-zinc-500 dark:text-slate-400 block mb-1">
               Parent Work Item
@@ -364,7 +393,32 @@ export const IssueDetailDrawer: React.FC = () => {
                   (p) =>
                     p.projectId === issue.projectId &&
                     p.id !== issue.id &&
-                    (issue.type === 'TASK' ? ['STORY', 'BUG'].includes(p.type) : p.type === 'FEATURE')
+                    (issue.type === 'TASK' ? ['STORY', 'BUG'].includes(p.type) : ['FEATURE', 'EPIC'].includes(p.type))
+                )
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    [{p.type}] {p.key}: {p.title}
+                  </option>
+                ))}
+            </select>
+          </div>
+        ) : (
+          <div>
+            <label className="text-[11px] font-medium text-zinc-500 dark:text-slate-400 block mb-1">
+              Parent Epic
+            </label>
+            <select
+              value={issue.parentId || ''}
+              onChange={(e) => updateIssue(issue.id, { parentId: e.target.value || null })}
+              className="w-full h-8 px-2.5 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded text-xs text-zinc-800 dark:text-slate-100 focus:outline-none"
+            >
+              <option value="">No Parent Epic</option>
+              {issues
+                .filter(
+                  (p) =>
+                    p.projectId === issue.projectId &&
+                    p.id !== issue.id &&
+                    p.type === 'EPIC'
                 )
                 .map((p) => (
                   <option key={p.id} value={p.id}>
@@ -375,39 +429,6 @@ export const IssueDetailDrawer: React.FC = () => {
           </div>
         )}
 
-        {/* Child Work Items Rollup */}
-        {issue.children && issue.children.length > 0 && (
-          <div className="space-y-2 pt-2 border-t border-zinc-100 dark:border-slate-800">
-            <div className="flex items-center justify-between text-xs font-bold text-zinc-800 dark:text-slate-200 uppercase tracking-wider">
-              <span>Child Work Items ({issue.children.length})</span>
-              <span className="text-[11px] font-mono text-zinc-400 font-normal">
-                {issue.children.filter((c: any) => c.status === 'DONE').length} of {issue.children.length} closed
-              </span>
-            </div>
-            <div className="space-y-1.5">
-              {issue.children.map((child: any) => (
-                <div
-                  key={child.id}
-                  onClick={() => setSelectedIssueId(child.id)}
-                  className="p-2 rounded-lg bg-zinc-50/70 hover:bg-zinc-100/80 dark:bg-slate-900 dark:hover:bg-slate-800 border border-zinc-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2 cursor-pointer transition-colors"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <IssueTypeIcon type={child.type} size="xs" />
-                    <span className="font-mono text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
-                      {child.key}
-                    </span>
-                    <span className="truncate text-xs font-medium text-zinc-800 dark:text-slate-200">
-                      {child.title}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <StatusBadge status={child.status} size="xs" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
 
         {/* Labels Tag Manager */}
         <div>
@@ -472,7 +493,192 @@ export const IssueDetailDrawer: React.FC = () => {
           />
         </div>
 
-        {/* Azure DevOps-Style Child Work Items / Sub-tasks */}
+        {/* Child User Stories (for FEATURE work items) */}
+        {issue.type === 'FEATURE' && (() => {
+          const childStories = issues.filter(
+            (i) => i.parentId === issue.id && (i.type === 'STORY' || i.type === 'BUG' || i.type === 'TASK')
+          );
+          const completedStories = childStories.filter(
+            (s) => s.status === 'DONE' || s.status === 'COMPLETED'
+          );
+          const totalPts = childStories.reduce((acc, s) => acc + (s.storyPoints || 0), 0);
+          const completedPts = completedStories.reduce((acc, s) => acc + (s.storyPoints || 0), 0);
+          const percent =
+            totalPts > 0
+              ? Math.round((completedPts / totalPts) * 100)
+              : childStories.length > 0
+                ? Math.round((completedStories.length / childStories.length) * 100)
+                : 0;
+
+          return (
+            <div className="border border-zinc-200 dark:border-slate-800 rounded-[8px] p-4 bg-zinc-50/70 dark:bg-slate-800/50 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xs">
+                    <Trophy className="w-3.5 h-3.5" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-zinc-900 dark:text-white">
+                      User Stories & Requirements ({childStories.length})
+                    </span>
+                    <span className="ml-2 text-[11px] font-semibold text-zinc-500 dark:text-slate-400">
+                      {completedStories.length} of {childStories.length} completed ({percent}%)
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-mono text-zinc-500 dark:text-slate-400 bg-white dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 px-2 py-0.5 rounded-full">
+                    {completedPts}/{totalPts} pts
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => setIsAddingChildStory(!isAddingChildStory)}
+                    leftIcon={<Plus className="w-3 h-3" />}
+                  >
+                    {isAddingChildStory ? 'Close' : 'Add Story'}
+                  </Button>
+                </div>
+              </div>
+
+              {/* Progress Roll-up Bar */}
+              {childStories.length > 0 && (
+                <div className="w-full bg-zinc-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full transition-all duration-300 ${percent === 100 ? 'bg-emerald-500' : 'bg-amber-500'}`}
+                    style={{ width: `${percent}%` }}
+                  />
+                </div>
+              )}
+
+              {/* Inline Fast-Add Story Form */}
+              {isAddingChildStory && (
+                <form
+                  onSubmit={handleAddChildStorySubmit}
+                  className="p-3 bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-800/80 rounded-lg space-y-2 shadow-xs"
+                >
+                  <input
+                    type="text"
+                    placeholder="Enter user story title... (e.g. As a user, I can reset my password)"
+                    value={newStoryTitle}
+                    onChange={(e) => setNewStoryTitle(e.target.value)}
+                    className="w-full h-8 px-3 text-xs bg-zinc-50 dark:bg-slate-900 border border-zinc-300 dark:border-slate-700 rounded-md focus:outline-none focus:border-amber-500 text-zinc-900 dark:text-white"
+                    autoFocus
+                  />
+                  <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1">
+                        <span className="text-[11px] text-zinc-500 dark:text-slate-400 font-medium">Points:</span>
+                        <input
+                          type="number"
+                          min="1"
+                          max="100"
+                          value={newStoryPoints}
+                          onChange={(e) => setNewStoryPoints(parseInt(e.target.value, 10) || 3)}
+                          className="w-14 h-7 px-2 text-[11px] bg-zinc-50 dark:bg-slate-900 border border-zinc-200 dark:border-slate-700 rounded text-center focus:outline-none text-zinc-900 dark:text-slate-100 font-mono"
+                        />
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span className="text-[11px] text-zinc-500 dark:text-slate-400 font-medium">Assignee:</span>
+                        <select
+                          value={newStoryAssigneeId}
+                          onChange={(e) => setNewStoryAssigneeId(e.target.value)}
+                          className="h-7 px-2 text-[11px] bg-zinc-50 dark:bg-slate-900 border border-zinc-200 dark:border-slate-700 rounded focus:outline-none cursor-pointer text-zinc-900 dark:text-slate-100"
+                        >
+                          <option value="">Unassigned</option>
+                          {users.map((u) => (
+                            <option key={u.id} value={u.id}>{u.name}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="xs"
+                        onClick={() => setIsAddingChildStory(false)}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        variant="primary"
+                        size="xs"
+                        isLoading={isSavingStory}
+                      >
+                        Add Story
+                      </Button>
+                    </div>
+                  </div>
+                </form>
+              )}
+
+              {/* Story list */}
+              {childStories.length === 0 && !isAddingChildStory && (
+                <div className="text-center py-4 border border-dashed border-zinc-200 dark:border-slate-800 rounded-lg bg-white/50 dark:bg-slate-800/30 text-zinc-400 dark:text-slate-500 text-xs">
+                  No User Stories linked yet. Click "Add Story" to decompose this feature.
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                {childStories.map((story) => {
+                  const storyAssignee = users.find((u) => u.id === story.assigneeId);
+                  const isDone = story.status === 'DONE' || story.status === 'COMPLETED';
+
+                  return (
+                    <div
+                      key={story.id}
+                      className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-zinc-200/90 dark:border-slate-700/80 shadow-2xs hover:border-zinc-300 dark:hover:border-slate-600 flex items-center justify-between gap-2 transition-all"
+                    >
+                      <div
+                        className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer"
+                        onClick={() => setSelectedIssueId(story.id)}
+                      >
+                        <IssueTypeIcon type={story.type} size="xs" />
+                        <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                          {story.key}
+                        </span>
+                        <span className={`text-xs font-medium text-zinc-800 dark:text-slate-200 truncate ${isDone ? 'line-through text-zinc-400 dark:text-slate-500' : ''}`}>
+                          {story.title}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-slate-700 text-zinc-600 dark:text-slate-300">
+                          {story.storyPoints || 0} pts
+                        </span>
+                        <select
+                          value={story.status}
+                          onChange={(e) => updateIssue(story.id, { status: e.target.value as IssueStatus })}
+                          className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-50 dark:bg-slate-900 border border-zinc-200 dark:border-slate-700 text-zinc-800 dark:text-slate-200 font-medium focus:outline-none cursor-pointer"
+                        >
+                          <option value="TODO">To Do</option>
+                          <option value="IN_PROGRESS">In Progress</option>
+                          <option value="IN_REVIEW">In Review</option>
+                          <option value="DONE">Done</option>
+                        </select>
+                        <UserAvatar user={storyAssignee} size="xs" />
+                        <button
+                          type="button"
+                          onClick={() => updateIssue(story.id, { parentId: null })}
+                          className="p-1 text-zinc-400 hover:text-rose-500 rounded cursor-pointer"
+                          title="Unlink from this feature"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Azure DevOps-Style Child Work Items / Sub-tasks (for non-FEATURE items) */}
+        {issue.type !== 'FEATURE' && (
         <div className="border border-zinc-200 dark:border-slate-800 rounded-[8px] p-4 bg-zinc-50/70 dark:bg-slate-800/50 space-y-3">
           {/* Section Header & Rollup Metrics */}
           {(() => {
@@ -803,6 +1009,7 @@ export const IssueDetailDrawer: React.FC = () => {
             )}
           </div>
         </div>
+        )}
 
         {/* Activity & Comments Tabs */}
         <div className="border-t border-zinc-200 dark:border-slate-800 pt-4">

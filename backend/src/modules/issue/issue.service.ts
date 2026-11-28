@@ -3,7 +3,7 @@ import { DatabaseService } from '../../database/database.service';
 
 @Injectable()
 export class IssueService {
-  constructor(private readonly db: DatabaseService) {}
+  constructor(private readonly db: DatabaseService) { }
 
   async getEmployeeProjectIds(userId: string, tenantId: string): Promise<string[] | null> {
     const userRoles = await this.db.userRole.findMany({
@@ -17,9 +17,12 @@ export class IssueService {
         code.includes('admin') ||
         name.includes('admin') ||
         code.includes('owner') ||
-        name.includes('owner')
+        name.includes('owner') ||
+        code.includes('manager') ||
+        name.includes('manager') ||
+        name.includes('lead')
       ) {
-        return null; // Admin has full access to all projects
+        return null; // Admin and Project Manager have full access to all projects and work items
       }
     }
     const tenant = await this.db.tenant.findUnique({
@@ -307,10 +310,19 @@ export class IssueService {
     });
     if (!project) throw new NotFoundException('Project not found');
 
-    const projectIssues = await this.db.issue.count({
+    const existingIssues = await this.db.issue.findMany({
       where: { tenantId, projectId: project.id },
+      select: { key: true },
     });
-    const nextNum = 100 + projectIssues + 1;
+    let maxNum = 100;
+    for (const iss of existingIssues) {
+      const match = iss.key.match(/-(\d+)$/);
+      if (match) {
+        const num = parseInt(match[1], 10);
+        if (num > maxNum) maxNum = num;
+      }
+    }
+    const nextNum = maxNum + 1;
     const key = `${project.key}-${nextNum}`;
 
     const maxPositionIssue = await this.db.issue.findFirst({
@@ -325,20 +337,20 @@ export class IssueService {
         projectId: project.id,
         sprintId:
           data.sprintId &&
-          typeof data.sprintId === 'string' &&
-          data.sprintId.trim() !== ''
+            typeof data.sprintId === 'string' &&
+            data.sprintId.trim() !== ''
             ? data.sprintId.trim()
             : null,
         epicId:
           data.epicId &&
-          typeof data.epicId === 'string' &&
-          data.epicId.trim() !== ''
+            typeof data.epicId === 'string' &&
+            data.epicId.trim() !== ''
             ? data.epicId.trim()
             : null,
         parentId:
           data.parentId &&
-          typeof data.parentId === 'string' &&
-          data.parentId.trim() !== ''
+            typeof data.parentId === 'string' &&
+            data.parentId.trim() !== ''
             ? data.parentId.trim()
             : null,
         key,
@@ -353,8 +365,8 @@ export class IssueService {
         completedHours: data.completedHours ? Number(data.completedHours) : null,
         assigneeId:
           data.assigneeId &&
-          typeof data.assigneeId === 'string' &&
-          data.assigneeId.trim() !== ''
+            typeof data.assigneeId === 'string' &&
+            data.assigneeId.trim() !== ''
             ? data.assigneeId.trim()
             : userId || null,
         reporterId: userId,
@@ -372,6 +384,19 @@ export class IssueService {
         action: 'created issue',
       },
     });
+
+    // If a child story/bug/task is added to a parent feature/story that was COMPLETED, re-open the parent
+    if (issue.parentId) {
+      const parent = await this.db.issue.findFirst({
+        where: { id: issue.parentId, tenantId },
+      });
+      if (parent && ['COMPLETED', 'DONE', 'RESOLVED'].includes(parent.status)) {
+        await this.db.issue.update({
+          where: { id: parent.id },
+          data: { status: 'IN_PROGRESS' },
+        });
+      }
+    }
 
     return this.findOne(tenantId, issue.id);
   }
@@ -481,6 +506,23 @@ export class IssueService {
       ) {
         const parentId = data.parentId || issue.parentId;
         await this.checkAndCompleteParentFeature(tenantId, userId, parentId);
+      }
+
+      // 3. If child is reopened (not DONE), reopen parent if it was auto-completed
+      if (
+        !['DONE', 'COMPLETED', 'RESOLVED'].includes(data.status) &&
+        (issue.parentId || data.parentId)
+      ) {
+        const parentId = data.parentId || issue.parentId;
+        const parent = await this.db.issue.findFirst({
+          where: { id: parentId, tenantId },
+        });
+        if (parent && ['COMPLETED', 'DONE', 'RESOLVED'].includes(parent.status)) {
+          await this.db.issue.update({
+            where: { id: parent.id },
+            data: { status: 'IN_PROGRESS' },
+          });
+        }
       }
     }
 

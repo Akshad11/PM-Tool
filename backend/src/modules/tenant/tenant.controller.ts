@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  Req,
   UseGuards,
   ForbiddenException,
 } from '@nestjs/common';
@@ -20,8 +21,9 @@ import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 export class TenantController {
   constructor(private readonly tenantService: TenantService) { }
 
-  private getTenantId(user: any): string {
-    const tenantId = user?.tenantId;
+  private getTenantId(user: any, req?: any): string {
+    const headerTenant = req?.headers?.['x-tenant-id'] || req?.headers?.['tenant-id'] || req?.tenantId;
+    const tenantId = user?.tenantId || (user?.roles?.includes('super_admin') ? headerTenant : null) || headerTenant;
     if (!tenantId) {
       throw new ForbiddenException('Tenant context is required for this operation');
     }
@@ -29,8 +31,8 @@ export class TenantController {
   }
 
   @Get('dashboard')
-  async getDashboard(@CurrentUser() user: any) {
-    const tenantId = this.getTenantId(user);
+  async getDashboard(@CurrentUser() user: any, @Req() req: any) {
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.getDashboardMetrics(tenantId);
   }
 
@@ -39,18 +41,17 @@ export class TenantController {
     return this.tenantService.getPermissions();
   }
 
-  // Users
+  // Users - Any authenticated tenant member can view workspace members
   @Get('users')
-  @Permissions('user.view')
-  async getUsers(@CurrentUser() user: any) {
-    const tenantId = this.getTenantId(user);
+  async getUsers(@CurrentUser() user: any, @Req() req: any) {
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.getTenantUsers(tenantId);
   }
 
   @Post('users')
   @Permissions('user.manage')
-  async createUser(@CurrentUser() user: any, @Body() body: any) {
-    const tenantId = this.getTenantId(user);
+  async createUser(@CurrentUser() user: any, @Body() body: any, @Req() req: any) {
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.createTenantUser(tenantId, body, user.id);
   }
 
@@ -60,15 +61,16 @@ export class TenantController {
     @CurrentUser() user: any,
     @Param('userId') userId: string,
     @Body() body: any,
+    @Req() req: any,
   ) {
-    const tenantId = this.getTenantId(user);
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.updateTenantUser(tenantId, userId, body, user.id);
   }
 
   @Delete('users/:userId')
   @Permissions('user.manage')
-  async deleteUser(@CurrentUser() user: any, @Param('userId') userId: string) {
-    const tenantId = this.getTenantId(user);
+  async deleteUser(@CurrentUser() user: any, @Param('userId') userId: string, @Req() req: any) {
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.deleteTenantUser(tenantId, userId, user.id);
   }
 
@@ -79,8 +81,9 @@ export class TenantController {
     @Param('userId') userId: string,
     @Body('roleId') roleId?: string,
     @Body('role') role?: string,
+    @Req() req?: any,
   ) {
-    const tenantId = this.getTenantId(user);
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.changeUserRole(tenantId, userId, roleId || role || '', user.id);
   }
 
@@ -90,8 +93,9 @@ export class TenantController {
     @CurrentUser() user: any,
     @Param('userId') userId: string,
     @Body('password') password?: string,
+    @Req() req?: any,
   ) {
-    const tenantId = this.getTenantId(user);
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.changeTenantUserPassword(tenantId, userId, password, user.id);
   }
 
@@ -101,23 +105,23 @@ export class TenantController {
     @CurrentUser() user: any,
     @Param('userId') userId: string,
     @Body('password') password?: string,
+    @Req() req?: any,
   ) {
-    const tenantId = this.getTenantId(user);
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.changeTenantUserPassword(tenantId, userId, password, user.id);
   }
 
-  // Roles
+  // Roles - Any authenticated tenant member can view workspace roles
   @Get('roles')
-  @Permissions('role.view')
-  async getRoles(@CurrentUser() user: any) {
-    const tenantId = this.getTenantId(user);
+  async getRoles(@CurrentUser() user: any, @Req() req: any) {
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.getTenantRoles(tenantId);
   }
 
   @Post('roles')
   @Permissions('role.manage')
-  async createRole(@CurrentUser() user: any, @Body() body: any) {
-    const tenantId = this.getTenantId(user);
+  async createRole(@CurrentUser() user: any, @Body() body: any, @Req() req: any) {
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.createTenantRole(tenantId, body, user.id);
   }
 
@@ -127,30 +131,31 @@ export class TenantController {
     @CurrentUser() user: any,
     @Param('roleId') roleId: string,
     @Body() body: any,
+    @Req() req: any,
   ) {
-    const tenantId = this.getTenantId(user);
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.updateTenantRole(tenantId, roleId, body, user.id);
   }
 
   @Delete('roles/:roleId')
   @Permissions('role.manage')
-  async deleteRole(@CurrentUser() user: any, @Param('roleId') roleId: string) {
-    const tenantId = this.getTenantId(user);
+  async deleteRole(@CurrentUser() user: any, @Param('roleId') roleId: string, @Req() req: any) {
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.deleteTenantRole(tenantId, roleId, user.id);
   }
 
   // Invitations
   @Get('invitations')
   @Permissions('user.manage')
-  async getInvitations(@CurrentUser() user: any) {
-    const tenantId = this.getTenantId(user);
+  async getInvitations(@CurrentUser() user: any, @Req() req: any) {
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.getInvitations(tenantId);
   }
 
   @Post('invitations')
   @Permissions('user.manage')
-  async createInvitation(@CurrentUser() user: any, @Body() body: any) {
-    const tenantId = this.getTenantId(user);
+  async createInvitation(@CurrentUser() user: any, @Body() body: any, @Req() req: any) {
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.createInvitation(tenantId, body, user.id);
   }
 
@@ -159,23 +164,24 @@ export class TenantController {
   async cancelInvitation(
     @CurrentUser() user: any,
     @Param('invitationId') invitationId: string,
+    @Req() req: any,
   ) {
-    const tenantId = this.getTenantId(user);
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.cancelInvitation(tenantId, invitationId, user.id);
   }
 
   // Settings
   @Get('settings')
   @Permissions('settings.update')
-  async getSettings(@CurrentUser() user: any) {
-    const tenantId = this.getTenantId(user);
+  async getSettings(@CurrentUser() user: any, @Req() req: any) {
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.getTenantSettings(tenantId);
   }
 
   @Patch('settings')
   @Permissions('settings.update')
-  async updateSettings(@CurrentUser() user: any, @Body() body: any) {
-    const tenantId = this.getTenantId(user);
+  async updateSettings(@CurrentUser() user: any, @Body() body: any, @Req() req: any) {
+    const tenantId = this.getTenantId(user, req);
     return this.tenantService.updateTenantSettings(tenantId, body, user.id);
   }
 }

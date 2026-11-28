@@ -22,11 +22,17 @@ export class ProjectService {
       return true;
     }
 
-    // Tenant Admin check
+    // Tenant Admin & Project Manager check
     return user.userRoles.some((ur) => {
       const code = ur.role?.code?.toLowerCase() || '';
       const name = ur.role?.name?.toLowerCase() || '';
-      return code.includes('admin') || name.includes('admin');
+      return (
+        code.includes('admin') ||
+        name.includes('admin') ||
+        code.includes('manager') ||
+        name.includes('manager') ||
+        name.includes('lead')
+      );
     });
   }
 

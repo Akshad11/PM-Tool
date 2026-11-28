@@ -19,7 +19,9 @@ export const ProjectsPage: React.FC = () => {
     authRole === 'TENANT_ADMIN' ||
     authRole === 'SUPER_ADMIN' ||
     hasPermission('project.create') ||
-    hasPermission('CREATE_PROJECT');
+    hasPermission('CREATE_PROJECT') ||
+    hasPermission('project.manage') ||
+    hasPermission('project.update');
 
   return (
     <div className="space-y-6">

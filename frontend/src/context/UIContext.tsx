@@ -1390,6 +1390,12 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     if (code === 'manage_subtasks' || code === 'subtask.manage') {
       return perms.includes('subtask.manage');
     }
+    if (code === 'manage_projects' || code === 'manage.projects' || code === 'project.manage') {
+      return perms.includes('project.manage') || perms.includes('project.update') || perms.includes('project.create');
+    }
+    if (code === 'create_project' || code === 'create.project' || code === 'project.create') {
+      return perms.includes('project.create') || perms.includes('project.manage');
+    }
 
     return perms.some(
       (p) =>
@@ -1750,8 +1756,11 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       ...data,
       projectId: data.projectId || activeProjectId,
     });
-    addToast(`Created issue ${res.key}`, 'success');
-    loadData();
+    if (res && res.id) {
+      setIssues((prev) => [res, ...prev.filter((i) => i.id !== res.id)]);
+      addToast(`Created issue ${res.key}`, 'success');
+    }
+    await loadData();
     return res;
   };
 

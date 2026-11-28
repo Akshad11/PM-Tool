@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import { RoleService } from './role.service';
@@ -20,13 +21,12 @@ export class RoleController {
   constructor(private readonly roleService: RoleService) {}
 
   @Get()
-  @Permissions('role.manage')
-  async findAll(@CurrentUser() user: any) {
-    return this.roleService.findAll(user?.tenantId);
+  async findAll(@CurrentUser() user: any, @Req() req: any) {
+    const tenantId = user?.tenantId || req?.headers?.['x-tenant-id'] || req?.tenantId;
+    return this.roleService.findAll(tenantId);
   }
 
   @Get(':id')
-  @Permissions('role.manage')
   async findOne(@Param('id') id: string) {
     return this.roleService.findOne(id);
   }
