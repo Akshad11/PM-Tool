@@ -459,7 +459,7 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch (_) {}
+        } catch (_) { }
       }
     }
     return null;
@@ -478,7 +478,7 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     confirmLabel: 'Confirm',
     cancelLabel: 'Cancel',
     variant: 'primary',
-    onConfirm: () => {},
+    onConfirm: () => { },
   });
   const [toasts, setToasts] = useState<Toast[]>([]);
 
@@ -751,7 +751,7 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const logout = async () => {
     try {
       const rfToken = getRefreshToken();
-      await api.post('/auth/logout', { refreshToken: rfToken }).catch(() => {});
+      await api.post('/auth/logout', { refreshToken: rfToken }).catch(() => { });
     } finally {
       clearAuthTokens();
       setHeaderTenantId(null);
@@ -790,7 +790,7 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
             return found || publicWorkspaces[0];
           });
         }
-      } catch (_) {}
+      } catch (_) { }
 
       const token = getAuthToken();
       const rfToken = getRefreshToken();
@@ -1948,12 +1948,12 @@ export const UIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );
-    await api.patch(`/notifications/${id}/read`).catch(() => {});
+    await api.patch(`/notifications/${id}/read`).catch(() => { });
   };
 
   const markAllNotificationsAsRead = async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-    await api.post('/notifications/read-all').catch(() => {});
+    await api.post('/notifications/read-all').catch(() => { });
   };
 
   const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
